@@ -105,7 +105,7 @@ export function Projects() {
                   <div>
                     <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">{project.type}</p>
                     <h2 className="mt-1 text-lg font-semibold">{project.name}</h2>
-                    <p className="text-sm text-muted-foreground">{project.address}</p>
+                    <p className="text-sm text-muted-foreground">{project.address || 'Address not set'}</p>
                   </div>
                   <RowMenu
                     label={`Actions for ${project.name}`}
@@ -118,9 +118,9 @@ export function Projects() {
                 </div>
                 <div className="mt-4 flex items-center justify-between">
                   <StatusChip status={project.status} />
-                  <p className="text-sm font-medium">{formatInr(project.expectedBudget)}</p>
+                  <p className="text-sm font-medium">{formatInr(Number(project.expectedBudget) || 0)}</p>
                 </div>
-                <p className="mt-2 text-sm text-muted-foreground">{formatInr(project.pricePerSqft)} / sq ft · starts {formatDate(project.startDate)}</p>
+                <p className="mt-2 text-sm text-muted-foreground">{formatInr(Number(project.pricePerSqft) || 0)} / sq ft · starts {formatDate(project.startDate || '')}</p>
               </article>
             ))}
           </div>
@@ -166,7 +166,7 @@ export function Projects() {
             <DetailRow label="Price per sq ft" value={formatInr(selected.pricePerSqft)} />
             <DetailRow label="Start date" value={formatDate(selected.startDate)} />
             <DetailRow label="Address" value={selected.address} />
-            <DetailRow label="Amenities" value={selected.amenities.length ? selected.amenities.join(', ') : '—'} />
+            <DetailRow label="Amenities" value={selected.amenities?.length ? selected.amenities.join(', ') : '—'} />
             <DetailRow label="Progress" value={`${selected.progress}%`} />
             <Button className="mt-5 w-full" onClick={() => navigate(`/projects/${selected.id}`)}>Edit project</Button>
           </div>

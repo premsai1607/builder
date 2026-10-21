@@ -32,27 +32,27 @@ export const sidebarGroups: { label: string; items: NavLink[] }[] = [
   {
     label: 'Sales',
     items: [
-      { label: 'Customers', icon: Contact },
-      { label: 'Follow-ups', icon: ClipboardList },
-      { label: 'Bookings', icon: Building2 },
+      { label: 'Customers', to: '/customers', icon: Contact },
+      { label: 'Follow-ups', to: '/follow-ups', icon: ClipboardList },
+      { label: 'Bookings', to: '/bookings', icon: Building2 },
     ],
   },
   {
     label: 'People',
     items: [
       { label: 'Employees', to: '/employees', icon: Users },
-      { label: 'Workers', icon: HardHat },
-      { label: 'Contractors', icon: Truck },
-      { label: 'Suppliers', icon: Package },
+      { label: 'Workers', to: '/workers', icon: HardHat },
+      { label: 'Contractors', to: '/contractors', icon: Truck },
+      { label: 'Suppliers', to: '/suppliers', icon: Package },
     ],
   },
   {
     label: 'Materials',
     items: [
-      { label: 'Items', icon: Package },
-      { label: 'Purchase request', icon: ClipboardList },
-      { label: 'Stock entry', icon: Package },
-      { label: 'Stock issue', icon: Truck },
+      { label: 'Items', to: '/items', icon: Package },
+      { label: 'Purchase request', to: '/purchase-requests', icon: ClipboardList },
+      { label: 'Stock entry', to: '/stock-entries', icon: Package },
+      { label: 'Stock issue', to: '/stock-issues', icon: Truck },
     ],
   },
   {

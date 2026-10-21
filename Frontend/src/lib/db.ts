@@ -1,14 +1,34 @@
 import assignmentsJson from '@/data/assignments.json'
+import bookingsJson from '@/data/bookings.json'
+import contractorsJson from '@/data/contractors.json'
+import customersJson from '@/data/customers.json'
 import dashboardJson from '@/data/dashboard.json'
 import employeesJson from '@/data/employees.json'
+import followUpsJson from '@/data/follow-ups.json'
+import itemsJson from '@/data/items.json'
 import lookupsJson from '@/data/lookups.json'
 import projectsJson from '@/data/projects.json'
-import type { AppNotification, Assignment, Employee, Project } from '@/types'
+import purchaseRequestsJson from '@/data/purchase-requests.json'
+import stockEntriesJson from '@/data/stock-entries.json'
+import stockIssuesJson from '@/data/stock-issues.json'
+import suppliersJson from '@/data/suppliers.json'
+import workersJson from '@/data/workers.json'
+import type { AppNotification, Assignment, Booking, Contractor, Customer, Employee, FollowUp, Item, Project, PurchaseRequest, PurchaseRequestStatus, StockEntry, StockIssue, Supplier, Worker } from '@/types'
 
 const STORAGE_KEY = 'buildpro.data.v1'
 
 export type Store = {
   employees: Employee[]
+  workers: Worker[]
+  contractors: Contractor[]
+  suppliers: Supplier[]
+  items: Item[]
+  purchaseRequests: PurchaseRequest[]
+  stockEntries: StockEntry[]
+  stockIssues: StockIssue[]
+  customers: Customer[]
+  followUps: FollowUp[]
+  bookings: Booking[]
   projects: Project[]
   assignments: Assignment[]
   departments: string[]
@@ -26,6 +46,16 @@ type RemovedEmployee = {
 function seedStore(): Store {
   return {
     employees: employeesJson as Employee[],
+    workers: workersJson as Worker[],
+    contractors: contractorsJson as Contractor[],
+    suppliers: suppliersJson as Supplier[],
+    items: itemsJson as Item[],
+    purchaseRequests: purchaseRequestsJson as PurchaseRequest[],
+    stockEntries: stockEntriesJson as StockEntry[],
+    stockIssues: stockIssuesJson as StockIssue[],
+    customers: customersJson as Customer[],
+    followUps: followUpsJson as FollowUp[],
+    bookings: bookingsJson as Booking[],
     projects: projectsJson as Project[],
     assignments: assignmentsJson as Assignment[],
     departments: [...lookupsJson.departments],
@@ -44,6 +74,16 @@ function readStore(): Store {
     const parsed = JSON.parse(raw) as Partial<Store>
     return {
       employees: parsed.employees?.length ? parsed.employees : seed.employees,
+      workers: parsed.workers?.length ? parsed.workers : seed.workers,
+      contractors: parsed.contractors?.length ? parsed.contractors : seed.contractors,
+      suppliers: parsed.suppliers?.length ? parsed.suppliers : seed.suppliers,
+      items: parsed.items?.length ? parsed.items : seed.items,
+      purchaseRequests: parsed.purchaseRequests?.length ? parsed.purchaseRequests : seed.purchaseRequests,
+      stockEntries: parsed.stockEntries?.length ? parsed.stockEntries : seed.stockEntries,
+      stockIssues: parsed.stockIssues?.length ? parsed.stockIssues : seed.stockIssues,
+      customers: parsed.customers?.length ? parsed.customers : seed.customers,
+      followUps: parsed.followUps?.length ? parsed.followUps : seed.followUps,
+      bookings: parsed.bookings?.length ? parsed.bookings : seed.bookings,
       projects: parsed.projects?.length ? parsed.projects : seed.projects,
       assignments: parsed.assignments ?? seed.assignments,
       departments: parsed.departments?.length ? parsed.departments : seed.departments,
@@ -60,6 +100,51 @@ function readStore(): Store {
 function nextEmployeeCode(employees: Employee[]) {
   const numbers = employees.map((employee) => Number(employee.employeeCode.replace(/\D/g, '')) || 0)
   return `EMP-${Math.max(2400, ...numbers) + 1}`
+}
+
+function nextCustomerCode(customers: Customer[]) {
+  const numbers = customers.map((customer) => Number(customer.customerCode.replace(/\D/g, '')) || 0)
+  return `CUST-${Math.max(1000, ...numbers) + 1}`
+}
+
+function nextBookingCode(bookings: Booking[]) {
+  const numbers = bookings.map((booking) => Number(booking.bookingCode.replace(/\D/g, '')) || 0)
+  return `BKG-${Math.max(100, ...numbers) + 1}`
+}
+
+function nextWorkerCode(workers: Worker[]) {
+  const numbers = workers.map((worker) => Number(worker.workerCode.replace(/\D/g, '')) || 0)
+  return `WRK-${Math.max(200, ...numbers) + 1}`
+}
+
+function nextContractorCode(contractors: Contractor[]) {
+  const numbers = contractors.map((c) => Number(c.contractorCode.replace(/\D/g, '')) || 0)
+  return `CON-${String(Math.max(10, ...numbers) + 1).padStart(4, '0')}`
+}
+
+function nextSupplierCode(suppliers: Supplier[]) {
+  const numbers = suppliers.map((s) => Number(s.supplierCode.replace(/\D/g, '')) || 0)
+  return `SUP-${String(Math.max(10, ...numbers) + 1).padStart(4, '0')}`
+}
+
+function nextItemCode(items: Item[]) {
+  const numbers = items.map((i) => Number(i.itemCode.replace(/\D/g, '')) || 0)
+  return `ITM-${String(Math.max(10, ...numbers) + 1).padStart(4, '0')}`
+}
+
+function nextPurchaseRequestCode(purchaseRequests: PurchaseRequest[]) {
+  const numbers = purchaseRequests.map((pr) => Number(pr.requestCode.replace(/\D/g, '')) || 0)
+  return `PR-${String(Math.max(10, ...numbers) + 1).padStart(4, '0')}`
+}
+
+function nextStockEntryCode(stockEntries: StockEntry[]) {
+  const numbers = stockEntries.map((se) => Number(se.entryCode.replace(/\D/g, '')) || 0)
+  return `GRN-${String(Math.max(10, ...numbers) + 1).padStart(4, '0')}`
+}
+
+function nextStockIssueCode(stockIssues: StockIssue[]) {
+  const numbers = stockIssues.map((si) => Number(si.issueCode.replace(/\D/g, '')) || 0)
+  return `SIV-${String(Math.max(10, ...numbers) + 1).padStart(4, '0')}`
 }
 
 function uid(prefix: string) {
@@ -95,8 +180,458 @@ export function peekEmployeeCode() {
   return nextEmployeeCode(state.employees)
 }
 
+export function peekCustomerCode() {
+  return nextCustomerCode(state.customers)
+}
+
+export function peekBookingCode() {
+  return nextBookingCode(state.bookings)
+}
+
+export function peekWorkerCode() {
+  return nextWorkerCode(state.workers)
+}
+
+export function peekContractorCode() {
+  return nextContractorCode(state.contractors)
+}
+
+export function peekSupplierCode() {
+  return nextSupplierCode(state.suppliers)
+}
+
+export function peekItemCode() {
+  return nextItemCode(state.items)
+}
+
+export function peekPurchaseRequestCode() {
+  return nextPurchaseRequestCode(state.purchaseRequests)
+}
+
+export function peekStockEntryCode() {
+  return nextStockEntryCode(state.stockEntries)
+}
+
+export function peekStockIssueCode() {
+  return nextStockIssueCode(state.stockIssues)
+}
+
 export const db = {
   listEmployees: () => [...state.employees],
+  listWorkers: () => [...state.workers],
+  listContractors: () => [...state.contractors],
+  listSuppliers: () => [...state.suppliers],
+  listItems: () => [...state.items],
+  listPurchaseRequests: () => [...state.purchaseRequests],
+  listCustomers: () => [...state.customers],
+  listBookings: () => [...state.bookings],
+  addPurchaseRequest(input: Omit<PurchaseRequest, 'id' | 'requestCode' | 'createdAt'>) {
+    const pr: PurchaseRequest = {
+      ...input,
+      id: uid('pr'),
+      requestCode: nextPurchaseRequestCode(state.purchaseRequests),
+      createdAt: new Date().toISOString().slice(0, 10),
+    }
+    state = { ...state, purchaseRequests: [pr, ...state.purchaseRequests] }
+    emit()
+    return pr
+  },
+  updatePurchaseRequest(id: string, patch: Partial<Omit<PurchaseRequest, 'id' | 'requestCode'>>) {
+    const current = state.purchaseRequests.find((item) => item.id === id)
+    if (!current) return null
+    const next: PurchaseRequest = { ...current, ...patch, id, requestCode: current.requestCode }
+    state = {
+      ...state,
+      purchaseRequests: state.purchaseRequests.map((item) => (item.id === id ? next : item)),
+    }
+    emit()
+    return next
+  },
+  approvePurchaseRequest(id: string, status: PurchaseRequestStatus = 'Approved') {
+    const current = state.purchaseRequests.find((item) => item.id === id)
+    if (!current) return null
+    const next: PurchaseRequest = { ...current, status, id }
+    state = {
+      ...state,
+      purchaseRequests: state.purchaseRequests.map((item) => (item.id === id ? next : item)),
+    }
+    emit()
+    return next
+  },
+  deletePurchaseRequest(id: string) {
+    state = {
+      ...state,
+      purchaseRequests: state.purchaseRequests.filter((item) => item.id !== id),
+    }
+    emit()
+  },
+  listStockEntries: () => [...state.stockEntries],
+  addStockEntry(input: Omit<StockEntry, 'id' | 'entryCode' | 'createdAt'>) {
+    const se: StockEntry = {
+      ...input,
+      id: uid('se'),
+      entryCode: nextStockEntryCode(state.stockEntries),
+      createdAt: new Date().toISOString().slice(0, 10),
+    }
+    const updatedItems = state.items.map((item) => {
+      if (item.id === input.itemId) {
+        return {
+          ...item,
+          currentStock: Math.max(0, item.currentStock + input.acceptedQuantity),
+          standardRate: input.unitRate > 0 ? input.unitRate : item.standardRate,
+        }
+      }
+      return item
+    })
+    state = {
+      ...state,
+      stockEntries: [se, ...state.stockEntries],
+      items: updatedItems,
+    }
+    emit()
+    return se
+  },
+  updateStockEntry(id: string, patch: Partial<Omit<StockEntry, 'id' | 'entryCode'>>) {
+    const current = state.stockEntries.find((item) => item.id === id)
+    if (!current) return null
+    const next: StockEntry = { ...current, ...patch, id, entryCode: current.entryCode }
+    let updatedItems = state.items
+    const oldQty = current.acceptedQuantity || 0
+    const newQty = next.acceptedQuantity || 0
+    const diff = newQty - oldQty
+    if (diff !== 0) {
+      updatedItems = updatedItems.map((item) => {
+        if (item.id === next.itemId) {
+          return {
+            ...item,
+            currentStock: Math.max(0, item.currentStock + diff),
+          }
+        }
+        return item
+      })
+    }
+    state = {
+      ...state,
+      stockEntries: state.stockEntries.map((item) => (item.id === id ? next : item)),
+      items: updatedItems,
+    }
+    emit()
+    return next
+  },
+  deleteStockEntry(id: string) {
+    const current = state.stockEntries.find((item) => item.id === id)
+    let updatedItems = state.items
+    if (current) {
+      updatedItems = updatedItems.map((item) => {
+        if (item.id === current.itemId) {
+          return {
+            ...item,
+            currentStock: Math.max(0, item.currentStock - current.acceptedQuantity),
+          }
+        }
+        return item
+      })
+    }
+    state = {
+      ...state,
+      stockEntries: state.stockEntries.filter((item) => item.id !== id),
+      items: updatedItems,
+    }
+    emit()
+  },
+  listStockIssues: () => [...state.stockIssues],
+  addStockIssue(input: Omit<StockIssue, 'id' | 'issueCode' | 'createdAt'>) {
+    const si: StockIssue = {
+      ...input,
+      id: uid('si'),
+      issueCode: nextStockIssueCode(state.stockIssues),
+      createdAt: new Date().toISOString().slice(0, 10),
+    }
+    const updatedItems = state.items.map((item) => {
+      if (item.id === input.itemId) {
+        return {
+          ...item,
+          currentStock: Math.max(0, item.currentStock - input.issueQuantity),
+        }
+      }
+      return item
+    })
+    state = {
+      ...state,
+      stockIssues: [si, ...state.stockIssues],
+      items: updatedItems,
+    }
+    emit()
+    return si
+  },
+  updateStockIssue(id: string, patch: Partial<Omit<StockIssue, 'id' | 'issueCode'>>) {
+    const current = state.stockIssues.find((item) => item.id === id)
+    if (!current) return null
+    const next: StockIssue = { ...current, ...patch, id, issueCode: current.issueCode }
+    let updatedItems = state.items
+    const oldQty = current.issueQuantity || 0
+    const newQty = next.issueQuantity || 0
+    const diff = newQty - oldQty
+    if (diff !== 0) {
+      updatedItems = updatedItems.map((item) => {
+        if (item.id === next.itemId) {
+          return {
+            ...item,
+            currentStock: Math.max(0, item.currentStock - diff),
+          }
+        }
+        return item
+      })
+    }
+    state = {
+      ...state,
+      stockIssues: state.stockIssues.map((item) => (item.id === id ? next : item)),
+      items: updatedItems,
+    }
+    emit()
+    return next
+  },
+  deleteStockIssue(id: string) {
+    const current = state.stockIssues.find((item) => item.id === id)
+    let updatedItems = state.items
+    if (current) {
+      updatedItems = updatedItems.map((item) => {
+        if (item.id === current.itemId) {
+          return {
+            ...item,
+            currentStock: Math.max(0, item.currentStock + current.issueQuantity),
+          }
+        }
+        return item
+      })
+    }
+    state = {
+      ...state,
+      stockIssues: state.stockIssues.filter((item) => item.id !== id),
+      items: updatedItems,
+    }
+    emit()
+  },
+  addItem(input: Omit<Item, 'id' | 'itemCode' | 'createdAt'>) {
+    const item: Item = {
+      ...input,
+      id: uid('itm'),
+      itemCode: nextItemCode(state.items),
+      createdAt: new Date().toISOString().slice(0, 10),
+    }
+    state = { ...state, items: [item, ...state.items] }
+    emit()
+    return item
+  },
+  updateItem(id: string, patch: Partial<Omit<Item, 'id' | 'itemCode'>>) {
+    const current = state.items.find((item) => item.id === id)
+    if (!current) return null
+    const next: Item = { ...current, ...patch, id, itemCode: current.itemCode }
+    state = {
+      ...state,
+      items: state.items.map((item) => (item.id === id ? next : item)),
+    }
+    emit()
+    return next
+  },
+  deleteItem(id: string) {
+    state = {
+      ...state,
+      items: state.items.filter((item) => item.id !== id),
+    }
+    emit()
+  },
+  addSupplier(input: Omit<Supplier, 'id' | 'supplierCode' | 'createdAt'>) {
+    const supplier: Supplier = {
+      ...input,
+      id: uid('sup'),
+      supplierCode: nextSupplierCode(state.suppliers),
+      createdAt: new Date().toISOString().slice(0, 10),
+    }
+    state = { ...state, suppliers: [supplier, ...state.suppliers] }
+    emit()
+    return supplier
+  },
+  updateSupplier(id: string, patch: Partial<Omit<Supplier, 'id' | 'supplierCode'>>) {
+    const current = state.suppliers.find((item) => item.id === id)
+    if (!current) return null
+    const next: Supplier = { ...current, ...patch, id, supplierCode: current.supplierCode }
+    state = {
+      ...state,
+      suppliers: state.suppliers.map((item) => (item.id === id ? next : item)),
+    }
+    emit()
+    return next
+  },
+  deleteSupplier(id: string) {
+    state = {
+      ...state,
+      suppliers: state.suppliers.filter((item) => item.id !== id),
+    }
+    emit()
+  },
+  addContractor(input: Omit<Contractor, 'id' | 'contractorCode' | 'createdAt'>) {
+    const contractor: Contractor = {
+      ...input,
+      id: uid('con'),
+      contractorCode: nextContractorCode(state.contractors),
+      createdAt: new Date().toISOString().slice(0, 10),
+    }
+    state = { ...state, contractors: [contractor, ...state.contractors] }
+    emit()
+    return contractor
+  },
+  updateContractor(id: string, patch: Partial<Omit<Contractor, 'id' | 'contractorCode'>>) {
+    const current = state.contractors.find((item) => item.id === id)
+    if (!current) return null
+    const next: Contractor = { ...current, ...patch, id, contractorCode: current.contractorCode }
+    state = {
+      ...state,
+      contractors: state.contractors.map((item) => (item.id === id ? next : item)),
+    }
+    emit()
+    return next
+  },
+  deleteContractor(id: string) {
+    state = {
+      ...state,
+      contractors: state.contractors.filter((item) => item.id !== id),
+    }
+    emit()
+  },
+  addWorker(input: Omit<Worker, 'id' | 'workerCode' | 'createdAt'>) {
+    const worker: Worker = {
+      ...input,
+      id: uid('wrk'),
+      workerCode: nextWorkerCode(state.workers),
+      createdAt: new Date().toISOString().slice(0, 10),
+    }
+    state = { ...state, workers: [worker, ...state.workers] }
+    emit()
+    return worker
+  },
+  updateWorker(id: string, patch: Partial<Omit<Worker, 'id' | 'workerCode'>>) {
+    const current = state.workers.find((item) => item.id === id)
+    if (!current) return null
+    const next: Worker = { ...current, ...patch, id, workerCode: current.workerCode }
+    state = {
+      ...state,
+      workers: state.workers.map((item) => (item.id === id ? next : item)),
+    }
+    emit()
+    return next
+  },
+  deleteWorker(id: string) {
+    state = {
+      ...state,
+      workers: state.workers.filter((item) => item.id !== id),
+    }
+    emit()
+  },
+  addBooking(input: Omit<Booking, 'id' | 'bookingCode' | 'createdAt'>) {
+    const booking: Booking = {
+      ...input,
+      id: uid('bkg'),
+      bookingCode: nextBookingCode(state.bookings),
+      createdAt: new Date().toISOString().slice(0, 10),
+    }
+    state = { ...state, bookings: [booking, ...state.bookings] }
+    emit()
+    return booking
+  },
+  updateBooking(id: string, patch: Partial<Omit<Booking, 'id' | 'bookingCode'>>) {
+    const current = state.bookings.find((item) => item.id === id)
+    if (!current) return null
+    const next: Booking = { ...current, ...patch, id, bookingCode: current.bookingCode }
+    state = {
+      ...state,
+      bookings: state.bookings.map((item) => (item.id === id ? next : item)),
+    }
+    emit()
+    return next
+  },
+  deleteBooking(id: string) {
+    state = {
+      ...state,
+      bookings: state.bookings.filter((item) => item.id !== id),
+    }
+    emit()
+  },
+  addCustomer(input: Omit<Customer, 'id' | 'customerCode' | 'createdAt'>) {
+    const customer: Customer = {
+      ...input,
+      id: uid('cust'),
+      customerCode: nextCustomerCode(state.customers),
+      createdAt: new Date().toISOString().slice(0, 10),
+    }
+    state = { ...state, customers: [customer, ...state.customers] }
+    emit()
+    return customer
+  },
+  updateCustomer(id: string, patch: Partial<Omit<Customer, 'id' | 'customerCode'>>) {
+    const current = state.customers.find((customer) => customer.id === id)
+    if (!current) return null
+    const next: Customer = { ...current, ...patch, id, customerCode: current.customerCode }
+    state = {
+      ...state,
+      customers: state.customers.map((customer) => (customer.id === id ? next : customer)),
+    }
+    emit()
+    return next
+  },
+  deleteCustomer(id: string) {
+    state = {
+      ...state,
+      customers: state.customers.filter((customer) => customer.id !== id),
+      followUps: state.followUps.filter((f) => f.customerId !== id),
+      bookings: state.bookings.filter((b) => b.customerId !== id),
+    }
+    emit()
+  },
+  listFollowUps: () => [...state.followUps],
+  addFollowUp(input: Omit<FollowUp, 'id' | 'createdAt'>) {
+    const followUp: FollowUp = {
+      ...input,
+      id: uid('flw'),
+      createdAt: new Date().toISOString().slice(0, 10),
+    }
+    state = { ...state, followUps: [followUp, ...state.followUps] }
+    emit()
+    return followUp
+  },
+  updateFollowUp(id: string, patch: Partial<Omit<FollowUp, 'id'>>) {
+    const current = state.followUps.find((item) => item.id === id)
+    if (!current) return null
+    const next: FollowUp = { ...current, ...patch, id }
+    state = {
+      ...state,
+      followUps: state.followUps.map((item) => (item.id === id ? next : item)),
+    }
+    emit()
+    return next
+  },
+  completeFollowUp(id: string, discussion?: string) {
+    const current = state.followUps.find((item) => item.id === id)
+    if (!current) return null
+    const next: FollowUp = {
+      ...current,
+      status: 'Completed',
+      discussion: discussion ? `${current.discussion}\n[Completed]: ${discussion}`.trim() : current.discussion,
+    }
+    state = {
+      ...state,
+      followUps: state.followUps.map((item) => (item.id === id ? next : item)),
+    }
+    emit()
+    return next
+  },
+  deleteFollowUp(id: string) {
+    state = {
+      ...state,
+      followUps: state.followUps.filter((item) => item.id !== id),
+    }
+    emit()
+  },
   addEmployee(input: Omit<Employee, 'id' | 'employeeCode'>) {
     const employee: Employee = {
       ...input,
@@ -158,6 +693,13 @@ export const db = {
       ...state,
       projects: state.projects.filter((project) => project.id !== id),
       assignments: state.assignments.filter((assignment) => assignment.projectId !== id),
+      bookings: state.bookings.filter((booking) => booking.projectId !== id),
+      workers: state.workers.map((w) => (w.projectId === id ? { ...w, projectId: '', projectName: 'Unassigned' } : w)),
+      contractors: state.contractors.map((c) => (c.projectId === id ? { ...c, projectId: '', projectName: 'Unassigned' } : c)),
+      suppliers: state.suppliers.map((s) => (s.projectId === id ? { ...s, projectId: '', projectName: 'Unassigned' } : s)),
+      purchaseRequests: state.purchaseRequests.filter((pr) => pr.projectId !== id),
+      stockEntries: state.stockEntries.filter((se) => se.projectId !== id),
+      stockIssues: state.stockIssues.filter((si) => si.projectId !== id),
       projectFilter: state.projectFilter === id ? 'all' : state.projectFilter,
     }
     emit()

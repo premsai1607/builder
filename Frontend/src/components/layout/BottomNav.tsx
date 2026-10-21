@@ -21,7 +21,7 @@ export function BottomNav() {
 
   return (
     <>
-      <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card pb-[env(safe-area-inset-bottom)] lg:hidden" aria-label="Primary">
+      <nav className="fixed inset-x-0 bottom-0 z-[80] border-t border-border bg-card pb-[env(safe-area-inset-bottom)] lg:hidden" aria-label="Primary">
         <ul className="grid grid-cols-5">
           {tabs.map((tab) => {
             const Icon = tab.icon
@@ -37,7 +37,13 @@ export function BottomNav() {
               )
             }
             const sectionOn =
-              (tab.sheet === 'more' && (pathname.startsWith('/employees') || pathname.startsWith('/assign'))) || false
+              (tab.sheet === 'sales' &&
+                (pathname.startsWith('/customers') ||
+                  pathname.startsWith('/follow-ups') ||
+                  pathname.startsWith('/bookings'))) ||
+              (tab.sheet === 'materials' && (pathname.startsWith('/items') || pathname.startsWith('/purchase-requests') || pathname.startsWith('/stock-entries') || pathname.startsWith('/stock-issues'))) ||
+              (tab.sheet === 'more' && (pathname.startsWith('/employees') || pathname.startsWith('/workers') || pathname.startsWith('/contractors') || pathname.startsWith('/suppliers') || pathname.startsWith('/assign'))) ||
+              false
             return (
               <li key={tab.label}>
                 <button

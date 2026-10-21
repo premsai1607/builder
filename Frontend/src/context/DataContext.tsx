@@ -1,10 +1,42 @@
 import { createContext, useContext, useMemo, useSyncExternalStore, type ReactNode } from 'react'
 import dashboardJson from '@/data/dashboard.json'
 import { db, getSnapshot, subscribe } from '@/lib/db'
-import type { Assignment, DashboardSeed, Employee, Project } from '@/types'
+import type { Assignment, Booking, Contractor, Customer, DashboardSeed, Employee, FollowUp, Item, Project, PurchaseRequest, PurchaseRequestStatus, StockEntry, StockIssue, Supplier, Worker } from '@/types'
 
 type DataValue = ReturnType<typeof getSnapshot> & {
   stats: DashboardSeed
+  addStockEntry: (input: Omit<StockEntry, 'id' | 'entryCode' | 'createdAt'>) => StockEntry
+  updateStockEntry: (id: string, input: Partial<Omit<StockEntry, 'id' | 'entryCode'>>) => void
+  deleteStockEntry: (id: string) => void
+  addStockIssue: (input: Omit<StockIssue, 'id' | 'issueCode' | 'createdAt'>) => StockIssue
+  updateStockIssue: (id: string, input: Partial<Omit<StockIssue, 'id' | 'issueCode'>>) => void
+  deleteStockIssue: (id: string) => void
+  addPurchaseRequest: (input: Omit<PurchaseRequest, 'id' | 'requestCode' | 'createdAt'>) => PurchaseRequest
+  updatePurchaseRequest: (id: string, input: Partial<Omit<PurchaseRequest, 'id' | 'requestCode'>>) => void
+  approvePurchaseRequest: (id: string, status?: PurchaseRequestStatus) => void
+  deletePurchaseRequest: (id: string) => void
+  addItem: (input: Omit<Item, 'id' | 'itemCode' | 'createdAt'>) => Item
+  updateItem: (id: string, input: Partial<Omit<Item, 'id' | 'itemCode'>>) => void
+  deleteItem: (id: string) => void
+  addSupplier: (input: Omit<Supplier, 'id' | 'supplierCode' | 'createdAt'>) => Supplier
+  updateSupplier: (id: string, input: Partial<Omit<Supplier, 'id' | 'supplierCode'>>) => void
+  deleteSupplier: (id: string) => void
+  addContractor: (input: Omit<Contractor, 'id' | 'contractorCode' | 'createdAt'>) => Contractor
+  updateContractor: (id: string, input: Partial<Omit<Contractor, 'id' | 'contractorCode'>>) => void
+  deleteContractor: (id: string) => void
+  addCustomer: (input: Omit<Customer, 'id' | 'customerCode' | 'createdAt'>) => Customer
+  updateCustomer: (id: string, input: Partial<Omit<Customer, 'id' | 'customerCode'>>) => void
+  deleteCustomer: (id: string) => void
+  addWorker: (input: Omit<Worker, 'id' | 'workerCode' | 'createdAt'>) => Worker
+  updateWorker: (id: string, input: Partial<Omit<Worker, 'id' | 'workerCode'>>) => void
+  deleteWorker: (id: string) => void
+  addFollowUp: (input: Omit<FollowUp, 'id' | 'createdAt'>) => FollowUp
+  updateFollowUp: (id: string, input: Partial<Omit<FollowUp, 'id'>>) => void
+  completeFollowUp: (id: string, discussion?: string) => void
+  deleteFollowUp: (id: string) => void
+  addBooking: (input: Omit<Booking, 'id' | 'bookingCode' | 'createdAt'>) => Booking
+  updateBooking: (id: string, input: Partial<Omit<Booking, 'id' | 'bookingCode'>>) => void
+  deleteBooking: (id: string) => void
   addEmployee: (input: Omit<Employee, 'id' | 'employeeCode'>) => Employee
   updateEmployee: (id: string, input: Omit<Employee, 'id' | 'employeeCode'>) => void
   deleteEmployee: (id: string) => void
@@ -31,6 +63,38 @@ export function DataProvider({ children }: { children: ReactNode }) {
     () => ({
       ...store,
       stats: seedStats,
+      addStockEntry: (input) => db.addStockEntry(input),
+      updateStockEntry: (id, input) => db.updateStockEntry(id, input),
+      deleteStockEntry: (id) => db.deleteStockEntry(id),
+      addStockIssue: (input) => db.addStockIssue(input),
+      updateStockIssue: (id, input) => db.updateStockIssue(id, input),
+      deleteStockIssue: (id) => db.deleteStockIssue(id),
+      addPurchaseRequest: (input) => db.addPurchaseRequest(input),
+      updatePurchaseRequest: (id, input) => db.updatePurchaseRequest(id, input),
+      approvePurchaseRequest: (id, status) => db.approvePurchaseRequest(id, status),
+      deletePurchaseRequest: (id) => db.deletePurchaseRequest(id),
+      addItem: (input) => db.addItem(input),
+      updateItem: (id, input) => db.updateItem(id, input),
+      deleteItem: (id) => db.deleteItem(id),
+      addSupplier: (input) => db.addSupplier(input),
+      updateSupplier: (id, input) => db.updateSupplier(id, input),
+      deleteSupplier: (id) => db.deleteSupplier(id),
+      addContractor: (input) => db.addContractor(input),
+      updateContractor: (id, input) => db.updateContractor(id, input),
+      deleteContractor: (id) => db.deleteContractor(id),
+      addCustomer: (input) => db.addCustomer(input),
+      updateCustomer: (id, input) => db.updateCustomer(id, input),
+      deleteCustomer: (id) => db.deleteCustomer(id),
+      addWorker: (input) => db.addWorker(input),
+      updateWorker: (id, input) => db.updateWorker(id, input),
+      deleteWorker: (id) => db.deleteWorker(id),
+      addFollowUp: (input) => db.addFollowUp(input),
+      updateFollowUp: (id, input) => db.updateFollowUp(id, input),
+      completeFollowUp: (id, discussion) => db.completeFollowUp(id, discussion),
+      deleteFollowUp: (id) => db.deleteFollowUp(id),
+      addBooking: (input) => db.addBooking(input),
+      updateBooking: (id, input) => db.updateBooking(id, input),
+      deleteBooking: (id) => db.deleteBooking(id),
       addEmployee: (input) => db.addEmployee(input),
       updateEmployee: (id, input) => {
         db.updateEmployee(id, input)

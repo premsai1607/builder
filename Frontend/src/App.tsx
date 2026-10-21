@@ -12,6 +12,25 @@ const EmployeeForm = lazy(() => import('@/pages/EmployeeForm').then((module) => 
 const Projects = lazy(() => import('@/pages/Projects').then((module) => ({ default: module.Projects })))
 const ProjectForm = lazy(() => import('@/pages/ProjectForm').then((module) => ({ default: module.ProjectForm })))
 const AssignProject = lazy(() => import('@/pages/AssignProject').then((module) => ({ default: module.AssignProject })))
+const Customers = lazy(() => import('@/pages/Customers').then((module) => ({ default: module.Customers })))
+const CustomerForm = lazy(() => import('@/pages/CustomerForm').then((module) => ({ default: module.CustomerForm })))
+const FollowUps = lazy(() => import('@/pages/FollowUps').then((module) => ({ default: module.FollowUps })))
+const Bookings = lazy(() => import('@/pages/Bookings').then((module) => ({ default: module.Bookings })))
+const BookingForm = lazy(() => import('@/pages/BookingForm').then((module) => ({ default: module.BookingForm })))
+const Workers = lazy(() => import('@/pages/Workers').then((module) => ({ default: module.Workers })))
+const WorkerForm = lazy(() => import('@/pages/WorkerForm').then((module) => ({ default: module.WorkerForm })))
+const Contractors = lazy(() => import('@/pages/Contractors').then((module) => ({ default: module.Contractors })))
+const ContractorForm = lazy(() => import('@/pages/ContractorForm').then((module) => ({ default: module.ContractorForm })))
+const Suppliers = lazy(() => import('@/pages/Suppliers').then((module) => ({ default: module.Suppliers })))
+const SupplierForm = lazy(() => import('@/pages/SupplierForm').then((module) => ({ default: module.SupplierForm })))
+const Items = lazy(() => import('@/pages/Items').then((module) => ({ default: module.Items })))
+const ItemForm = lazy(() => import('@/pages/ItemForm').then((module) => ({ default: module.ItemForm })))
+const PurchaseRequests = lazy(() => import('@/pages/PurchaseRequests').then((module) => ({ default: module.PurchaseRequests })))
+const PurchaseRequestForm = lazy(() => import('@/pages/PurchaseRequestForm').then((module) => ({ default: module.PurchaseRequestForm })))
+const StockEntries = lazy(() => import('@/pages/StockEntries').then((module) => ({ default: module.StockEntries })))
+const StockEntryForm = lazy(() => import('@/pages/StockEntryForm').then((module) => ({ default: module.StockEntryForm })))
+const StockIssues = lazy(() => import('@/pages/StockIssues').then((module) => ({ default: module.StockIssues })))
+const StockIssueForm = lazy(() => import('@/pages/StockIssueForm').then((module) => ({ default: module.StockIssueForm })))
 const DesignSystem = lazy(() => import('@/pages/DesignSystem').then((module) => ({ default: module.DesignSystem })))
 
 function RequireAuth() {
@@ -51,6 +70,34 @@ export default function App() {
             <Route path="/projects" element={<Projects />} />
             <Route path="/projects/new" element={<ProjectForm />} />
             <Route path="/projects/:id" element={<ProjectForm />} />
+            <Route path="/customers" element={<Customers />} />
+            <Route path="/customers/new" element={<CustomerForm />} />
+            <Route path="/customers/:id" element={<CustomerForm />} />
+            <Route path="/follow-ups" element={<FollowUps />} />
+            <Route path="/bookings" element={<Bookings />} />
+            <Route path="/bookings/new" element={<BookingForm />} />
+            <Route path="/bookings/:id" element={<BookingForm />} />
+            <Route path="/workers" element={<Workers />} />
+            <Route path="/workers/new" element={<WorkerForm />} />
+            <Route path="/workers/:id" element={<WorkerForm />} />
+            <Route path="/contractors" element={<Contractors />} />
+            <Route path="/contractors/new" element={<ContractorForm />} />
+            <Route path="/contractors/:id" element={<ContractorForm />} />
+            <Route path="/suppliers" element={<Suppliers />} />
+            <Route path="/suppliers/new" element={<SupplierForm />} />
+            <Route path="/suppliers/:id" element={<SupplierForm />} />
+            <Route path="/items" element={<Items />} />
+            <Route path="/items/new" element={<ItemForm />} />
+            <Route path="/items/:id" element={<ItemForm />} />
+            <Route path="/purchase-requests" element={<PurchaseRequests />} />
+            <Route path="/purchase-requests/new" element={<PurchaseRequestForm />} />
+            <Route path="/purchase-requests/:id" element={<PurchaseRequestForm />} />
+            <Route path="/stock-entries" element={<StockEntries />} />
+            <Route path="/stock-entries/new" element={<StockEntryForm />} />
+            <Route path="/stock-entries/:id" element={<StockEntryForm />} />
+            <Route path="/stock-issues" element={<StockIssues />} />
+            <Route path="/stock-issues/new" element={<StockIssueForm />} />
+            <Route path="/stock-issues/:id" element={<StockIssueForm />} />
             <Route path="/assign" element={<AssignProject />} />
           </Route>
           <Route path="*" element={<Navigate to="/dashboard" replace />} />

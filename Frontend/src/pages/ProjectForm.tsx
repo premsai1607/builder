@@ -148,7 +148,7 @@ export function ProjectForm() {
             </legend>
             <div className="mt-2 flex flex-wrap gap-2">
               {amenities.map((item) => {
-                const on = draft.amenities.includes(item)
+                const on = (draft.amenities ?? []).includes(item)
                 return (
                   <button
                     key={item}
@@ -192,16 +192,16 @@ export function ProjectForm() {
   )
 }
 
-function toDraft(project: { type: ProjectType; name: string; about: string; status: ProjectStatus; expectedBudget: number; pricePerSqft: number; startDate: string; address: string; amenities: string[] }): Draft {
+function toDraft(project: { type: ProjectType; name: string; about: string; status: ProjectStatus; expectedBudget: number; pricePerSqft: number; startDate: string; address: string; amenities?: string[] | null }): Draft {
   return {
-    type: project.type,
-    name: project.name,
-    about: project.about,
-    status: project.status,
-    budget: formatNumber(project.expectedBudget),
-    price: formatNumber(project.pricePerSqft),
-    startDate: project.startDate,
-    address: project.address,
-    amenities: project.amenities,
+    type: project.type === 'internal' ? 'internal' : 'client',
+    name: project.name ?? '',
+    about: project.about ?? '',
+    status: project.status || 'Pending',
+    budget: formatNumber(Number(project.expectedBudget) || 0),
+    price: formatNumber(Number(project.pricePerSqft) || 0),
+    startDate: project.startDate ?? '',
+    address: project.address ?? '',
+    amenities: Array.isArray(project.amenities) ? project.amenities : [],
   }
 }

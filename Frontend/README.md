@@ -18,5 +18,5 @@ These accounts are in `src/data/users.json`.
 
 | Name | Email | Password | Role |
 | --- | --- | --- | --- |
-| Arjun Mehta | arjun.mehta@buildpro.in | Admin123 | Admin |
+| Srinivas | srinivas@buildpro.in | Admin123 | Admin |
 | Meera Iyer | meera.iyer@buildpro.in | Manager123 | Project Manager |

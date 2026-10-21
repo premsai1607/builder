@@ -9,6 +9,18 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <title>BuildPro</title>
+    <script>
+      (function () {
+        function hideNetlifyChrome() {
+          document.querySelectorAll('iframe').forEach(function (frame) {
+            var src = frame.getAttribute('src') || ''
+            if (src.indexOf('netlify') !== -1) frame.setAttribute('hidden', '')
+          })
+        }
+        hideNetlifyChrome()
+        new MutationObserver(hideNetlifyChrome).observe(document.documentElement, { childList: true, subtree: true })
+      })()
+    </script>
   </head>
   <body>
     <div id="root"></div>

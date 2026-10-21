@@ -6,3 +6,6 @@ dist-ssr
 !.env.example
 *.local
 .DS_Store
+
+# Local Netlify folder
+.netlify

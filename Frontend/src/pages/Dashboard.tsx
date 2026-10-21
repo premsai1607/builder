@@ -79,7 +79,7 @@ export function Dashboard() {
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">{today}. Here is what needs a decision.</p>
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="hidden flex-wrap gap-2 lg:flex">
           <Button variant="secondary" onClick={() => navigate('/employees/new')}>Add employee</Button>
           <Button variant="secondary" onClick={() => navigate('/projects/new')}>New project</Button>
           <Button variant="secondary" onClick={() => navigate('/assign')}>Assign project</Button>

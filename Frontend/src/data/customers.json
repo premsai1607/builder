@@ -1,0 +1,72 @@
+[
+  {
+    "id": "cust-001",
+    "customerCode": "CUST-1001",
+    "name": "Rajesh Sharma",
+    "email": "rajesh.sharma@gmail.com",
+    "phone": "9845012345",
+    "address": "Flat 402, Green Woods Apartment, Indiranagar",
+    "city": "Bengaluru",
+    "referredBy": "Vikram Patel",
+    "referredPhone": "9880011223",
+    "additionalNotes": "Looking for a 3BHK luxury villa or duplex. Prefers completion by early next year.",
+    "status": "Active",
+    "createdAt": "2026-08-15"
+  },
+  {
+    "id": "cust-002",
+    "customerCode": "CUST-1002",
+    "name": "Pooja Hegde",
+    "email": "pooja.hegde@outlook.com",
+    "phone": "9741234567",
+    "address": "12, 4th Cross, Koramangala 5th Block",
+    "city": "Bengaluru",
+    "referredBy": "Ananya Rao",
+    "referredPhone": "9845199887",
+    "additionalNotes": "Interested in commercial workspace interior fit-outs.",
+    "status": "Prospect",
+    "createdAt": "2026-09-02"
+  },
+  {
+    "id": "cust-003",
+    "customerCode": "CUST-1003",
+    "name": "Suresh Krishnan",
+    "email": "suresh.krishnan@yahoo.com",
+    "phone": "9940123987",
+    "address": "28, Harrington Road, Chetpet",
+    "city": "Chennai",
+    "referredBy": "Self Inquiry (Walk-in)",
+    "referredPhone": "",
+    "additionalNotes": "Visited site directly during open house. Interested in residential plots.",
+    "status": "Lead",
+    "createdAt": "2026-09-20"
+  },
+  {
+    "id": "cust-004",
+    "customerCode": "CUST-1004",
+    "name": "Kavitha Reddy",
+    "email": "kavitha.reddy@gmail.com",
+    "phone": "9866543210",
+    "address": "Road No. 36, Jubilee Hills",
+    "city": "Hyderabad",
+    "referredBy": "Dr. R. K. Varma",
+    "referredPhone": "9849054321",
+    "additionalNotes": "High priority client. Ready to finalize contract upon floor plan approval.",
+    "status": "Active",
+    "createdAt": "2026-10-05"
+  },
+  {
+    "id": "cust-005",
+    "customerCode": "CUST-1005",
+    "name": "Amit Deshmukh",
+    "email": "amit.deshmukh@rediffmail.com",
+    "phone": "9822098765",
+    "address": "Plot 89, Baner Road",
+    "city": "Pune",
+    "referredBy": "Digital Ads / Website",
+    "referredPhone": "",
+    "additionalNotes": "Currently exploring options. Requested brochure and price quote.",
+    "status": "Inactive",
+    "createdAt": "2026-07-11"
+  }
+]

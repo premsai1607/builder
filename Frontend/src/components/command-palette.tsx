@@ -13,7 +13,7 @@ export function CommandPalette() {
   const favorites = useUi((state) => state.favorites)
   const recent = useUi((state) => state.recent)
   const navigate = useNavigate()
-  const { employees, projects } = useData()
+  const { employees, projects, customers, bookings, workers, contractors, suppliers, items, purchaseRequests, stockEntries, stockIssues } = useData()
 
   const favoritePeople = useMemo(
     () => favorites.map((id) => employees.find((employee) => employee.id === id)).filter((employee) => employee != null),
@@ -55,7 +55,16 @@ export function CommandPalette() {
         <Command.Empty className="px-3 py-6 text-center text-sm text-muted-foreground">No matches. Try an employee, a project, or “Add”.</Command.Empty>
         <Command.Group heading="Actions" className="[&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-2 [&_[cmdk-group-heading]]:text-xs [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:tracking-wide [&_[cmdk-group-heading]]:text-muted-foreground [&_[cmdk-group-heading]]:uppercase">
           <PaletteItem value="Add employee" onSelect={() => go('/employees/new')}>Add employee</PaletteItem>
-          <PaletteItem value="Add customer" onSelect={() => run(() => soon('Customers'))}>Add customer</PaletteItem>
+          <PaletteItem value="Add worker" onSelect={() => go('/workers/new')}>Add worker</PaletteItem>
+          <PaletteItem value="Add contractor" onSelect={() => go('/contractors/new')}>Add contractor</PaletteItem>
+          <PaletteItem value="Add supplier" onSelect={() => go('/suppliers/new')}>Add supplier</PaletteItem>
+          <PaletteItem value="Add material item" onSelect={() => go('/items/new')}>Add material item</PaletteItem>
+          <PaletteItem value="Record stock entry GRN inward" onSelect={() => go('/stock-entries/new')}>Record stock entry (GRN)</PaletteItem>
+          <PaletteItem value="Issue stock material SIV" onSelect={() => go('/stock-issues/new')}>Issue stock (SIV)</PaletteItem>
+          <PaletteItem value="Raise purchase request" onSelect={() => go('/purchase-requests/new')}>Raise purchase request</PaletteItem>
+          <PaletteItem value="Add customer" onSelect={() => go('/customers/new')}>Add customer</PaletteItem>
+          <PaletteItem value="New booking" onSelect={() => go('/bookings/new')}>New booking</PaletteItem>
+          <PaletteItem value="Schedule follow-up" onSelect={() => go('/follow-ups')}>Schedule follow-up</PaletteItem>
           <PaletteItem value="Issue stock" onSelect={() => run(() => soon('Stock issue'))}>Issue stock</PaletteItem>
           <PaletteItem value="New project" onSelect={() => go('/projects/new')}>New project</PaletteItem>
           <PaletteItem value="Assign project" onSelect={() => go('/assign')}>Assign project</PaletteItem>
@@ -108,6 +117,92 @@ export function CommandPalette() {
             <PaletteItem key={employee.id} value={`Employee ${employee.name} ${employee.employeeCode} ${employee.department}`} onSelect={() => go(`/employees?open=${employee.id}`)}>
               {employee.name}
               <span className="ml-2 text-xs text-muted-foreground">{employee.employeeCode}</span>
+            </PaletteItem>
+          ))}
+          {workers.map((worker) => (
+            <PaletteItem
+              key={worker.id}
+              value={`Worker ${worker.name} ${worker.workerCode} ${worker.trade} ${worker.projectName || ''}`}
+              onSelect={() => go(`/workers?open=${worker.id}`)}
+            >
+              {worker.name}
+              <span className="ml-2 text-xs text-muted-foreground">{worker.workerCode} • {worker.trade}</span>
+            </PaletteItem>
+          ))}
+          {contractors.map((contractor) => (
+            <PaletteItem
+              key={contractor.id}
+              value={`Contractor ${contractor.companyName} ${contractor.contractorCode} ${contractor.contactPerson} ${contractor.category}`}
+              onSelect={() => go(`/contractors?open=${contractor.id}`)}
+            >
+              {contractor.companyName}
+              <span className="ml-2 text-xs text-muted-foreground">{contractor.contractorCode} • {contractor.category}</span>
+            </PaletteItem>
+          ))}
+          {suppliers.map((supplier) => (
+            <PaletteItem
+              key={supplier.id}
+              value={`Supplier ${supplier.vendorName} ${supplier.supplierCode} ${supplier.contactPerson} ${supplier.category}`}
+              onSelect={() => go(`/suppliers?open=${supplier.id}`)}
+            >
+              {supplier.vendorName}
+              <span className="ml-2 text-xs text-muted-foreground">{supplier.supplierCode} • {supplier.category}</span>
+            </PaletteItem>
+          ))}
+          {items.map((item) => (
+            <PaletteItem
+              key={item.id}
+              value={`Item ${item.name} ${item.itemCode} ${item.category} ${item.storageLocation}`}
+              onSelect={() => go(`/items?open=${item.id}`)}
+            >
+              {item.name}
+              <span className="ml-2 text-xs text-muted-foreground">{item.itemCode} • {item.currentStock} {item.uom}</span>
+            </PaletteItem>
+          ))}
+          {customers.map((customer) => (
+            <PaletteItem key={customer.id} value={`Customer ${customer.name} ${customer.customerCode} ${customer.city}`} onSelect={() => go(`/customers?open=${customer.id}`)}>
+              {customer.name}
+              <span className="ml-2 text-xs text-muted-foreground">{customer.customerCode} • {customer.city}</span>
+            </PaletteItem>
+          ))}
+          {bookings.map((booking) => (
+            <PaletteItem
+              key={booking.id}
+              value={`Booking ${booking.bookingCode} ${booking.unitNumber} ${booking.customerName} ${booking.projectName}`}
+              onSelect={() => go(`/bookings?open=${booking.id}`)}
+            >
+              {booking.unitNumber}
+              <span className="ml-2 text-xs text-muted-foreground">{booking.bookingCode} • {booking.customerName}</span>
+            </PaletteItem>
+          ))}
+          {purchaseRequests.map((pr) => (
+            <PaletteItem
+              key={pr.id}
+              value={`Purchase Request ${pr.requestCode} ${pr.itemName} ${pr.projectName} ${pr.requestedBy} ${pr.status} ${pr.priority}`}
+              onSelect={() => go(`/purchase-requests?open=${pr.id}`)}
+            >
+              {pr.itemName}
+              <span className="ml-2 text-xs text-muted-foreground">{pr.requestCode} • {pr.quantity} {pr.uom} ({pr.status})</span>
+            </PaletteItem>
+          ))}
+          {stockEntries.map((se) => (
+            <PaletteItem
+              key={se.id}
+              value={`Stock Entry GRN ${se.entryCode} ${se.itemName} ${se.itemCode} ${se.projectName} ${se.supplierName} ${se.challanNumber} ${se.vehicleNumber}`}
+              onSelect={() => go(`/stock-entries?open=${se.id}`)}
+            >
+              {se.itemName}
+              <span className="ml-2 text-xs text-muted-foreground">{se.entryCode} • +{se.acceptedQuantity} {se.uom} ({se.projectName})</span>
+            </PaletteItem>
+          ))}
+          {stockIssues.map((si) => (
+            <PaletteItem
+              key={si.id}
+              value={`Stock Issue SIV ${si.issueCode} ${si.itemName} ${si.itemCode} ${si.projectName} ${si.contractorName || ''} ${si.issuedToPerson} ${si.stage}`}
+              onSelect={() => go(`/stock-issues?open=${si.id}`)}
+            >
+              {si.itemName}
+              <span className="ml-2 text-xs text-muted-foreground">{si.issueCode} • -{si.issueQuantity} {si.uom} ({si.projectName})</span>
             </PaletteItem>
           ))}
         </Command.Group>

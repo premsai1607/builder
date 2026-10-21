@@ -189,3 +189,10 @@ input[type="checkbox"] {
     scroll-behavior: auto !important;
   }
 }
+
+iframe[src*="netlify.com"],
+#netlify-drawer,
+#netlify-drawer-app,
+[id*="netlify-drawer"] {
+  display: none !important;
+}
