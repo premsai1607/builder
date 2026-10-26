@@ -1,7 +1,7 @@
 import { createContext, useContext, useMemo, useState, type ReactNode } from 'react';
 import usersJson from '@/data/users.json';
 import type { UserAccount, RoleName } from '@/types';
-import { tenantApi, type TenantUser } from '@/services/tenantApi';
+import { tenantApi } from '@/services/tenantApi';
 
 const users: UserAccount[] = (usersJson as UserAccount[]).map((account) => ({ ...account }));
 const SESSION_KEY = 'buildpro.session';

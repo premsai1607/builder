@@ -6,21 +6,15 @@ import {
   Building2,
   Plus,
   Search,
-  Filter,
   RefreshCw,
   LogOut,
   ExternalLink,
-  Activity,
   CheckCircle2,
   AlertTriangle,
   Clock,
-  MoreVertical,
   Trash2,
   Eye,
-  Server,
-  Layers,
-  ArrowUpRight,
-  HardDrive
+  Server
 } from 'lucide-react';
 import { useSuperAdmin } from '@/context/SuperAdminContext';
 import { superAdminApi, type Company, type AuditLog } from '@/services/superAdminApi';

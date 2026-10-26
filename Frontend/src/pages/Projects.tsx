@@ -42,11 +42,9 @@ export function Projects() {
 
   // Tenant state
   const [tenantProjects, setTenantProjects] = useState<Project[]>([])
-  const [tenantLoading, setTenantLoading] = useState(false)
 
   const loadTenantProjects = async () => {
     if (!tenantSlug || !tenantToken) return
-    setTenantLoading(true)
     try {
       const data = await tenantApi.listProjects(tenantSlug, tenantToken)
       const mapped: Project[] = data.map((item) => ({
@@ -55,8 +53,8 @@ export function Projects() {
         name: item.name,
         about: item.about || '',
         status: (item.status as any) || 'Active',
-        expectedBudget: item.budget || 0,
-        pricePerSqft: item.pricePerSqFt || 0,
+        expectedBudget: Number(item.budget) || 0,
+        pricePerSqft: Number(item.pricePerSqFt) || 0,
         startDate: item.startDate ? item.startDate.slice(0, 10) : '',
         address: item.address || '',
         amenities: item.amenities ? item.amenities.split(',').map((s: string) => s.trim()).filter(Boolean) : [],
@@ -65,8 +63,6 @@ export function Projects() {
       setTenantProjects(mapped)
     } catch (err: any) {
       toast.error(err.message || 'Failed to load projects from company database')
-    } finally {
-      setTenantLoading(false)
     }
   }
 

@@ -1,8 +1,15 @@
 const API_BASE = 'http://localhost:5000';
 
-function getAuthHeader() {
+function getAuthHeader(): Record<string, string> {
   const token = localStorage.getItem('superadmin.token') || sessionStorage.getItem('superadmin.token');
   return token ? { Authorization: `Bearer ${token}` } : {};
+}
+
+function getMasterHeaders(): Record<string, string> {
+  return {
+    'Content-Type': 'application/json',
+    ...getAuthHeader()
+  };
 }
 
 async function handleResponse<T>(res: Response): Promise<T> {
@@ -80,10 +87,7 @@ export const superAdminApi = {
 
   async getProfile() {
     const res = await fetch(`${API_BASE}/api/v1/master/auth/me`, {
-      headers: {
-        'Content-Type': 'application/json',
-        ...getAuthHeader()
-      }
+      headers: getMasterHeaders()
     });
     return handleResponse<{
       success: boolean;
@@ -99,10 +103,7 @@ export const superAdminApi = {
     if (params.status) url.searchParams.set('status', params.status);
 
     const res = await fetch(url.toString(), {
-      headers: {
-        'Content-Type': 'application/json',
-        ...getAuthHeader()
-      }
+      headers: getMasterHeaders()
     });
     return handleResponse<{
       success: boolean;
@@ -115,10 +116,7 @@ export const superAdminApi = {
 
   async getCompany(idOrSlug: string) {
     const res = await fetch(`${API_BASE}/api/v1/master/companies/${encodeURIComponent(idOrSlug)}`, {
-      headers: {
-        'Content-Type': 'application/json',
-        ...getAuthHeader()
-      }
+      headers: getMasterHeaders()
     });
     return handleResponse<{
       success: boolean;
@@ -133,10 +131,7 @@ export const superAdminApi = {
   async createCompany(payload: CreateCompanyPayload) {
     const res = await fetch(`${API_BASE}/api/v1/master/companies`, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        ...getAuthHeader()
-      },
+      headers: getMasterHeaders(),
       body: JSON.stringify(payload)
     });
     return handleResponse<{
@@ -151,10 +146,7 @@ export const superAdminApi = {
       `${API_BASE}/api/v1/master/companies/${encodeURIComponent(idOrSlug)}/suspend`,
       {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          ...getAuthHeader()
-        },
+        headers: getMasterHeaders(),
         body: JSON.stringify({ reason })
       }
     );
@@ -170,10 +162,7 @@ export const superAdminApi = {
       `${API_BASE}/api/v1/master/companies/${encodeURIComponent(idOrSlug)}/activate`,
       {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          ...getAuthHeader()
-        }
+        headers: getMasterHeaders()
       }
     );
     return handleResponse<{
@@ -188,10 +177,7 @@ export const superAdminApi = {
       `${API_BASE}/api/v1/master/companies/${encodeURIComponent(idOrSlug)}?dropDatabase=${dropDatabase}`,
       {
         method: 'DELETE',
-        headers: {
-          'Content-Type': 'application/json',
-          ...getAuthHeader()
-        }
+        headers: getMasterHeaders()
       }
     );
     return handleResponse<{ success: boolean; message: string }>(res);
@@ -204,10 +190,7 @@ export const superAdminApi = {
     if (params.action) url.searchParams.set('action', params.action);
 
     const res = await fetch(url.toString(), {
-      headers: {
-        'Content-Type': 'application/json',
-        ...getAuthHeader()
-      }
+      headers: getMasterHeaders()
     });
     return handleResponse<{
       success: boolean;

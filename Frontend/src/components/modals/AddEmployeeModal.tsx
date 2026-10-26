@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { X, User, Landmark, RotateCcw, Sparkles, Loader2, AlertCircle } from 'lucide-react';
+import { X, User, Landmark, RotateCcw, Loader2, AlertCircle } from 'lucide-react';
 import { tenantApi, type EmployeePayload } from '@/services/tenantApi';
 import { useAuth } from '@/context/AuthContext';
 import { toast } from 'sonner';

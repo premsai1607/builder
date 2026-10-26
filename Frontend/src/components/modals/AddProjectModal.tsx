@@ -6,7 +6,6 @@ import {
   User,
   MapPin,
   Sparkles,
-  Calendar,
   Banknote,
   FileText,
   Loader2,
@@ -38,7 +37,6 @@ export function AddProjectModal({ isOpen, onClose, onSuccess }: Props) {
   const [amenities, setAmenities] = useState('');
 
   const [customers, setCustomers] = useState<CustomerPayload[]>([]);
-  const [loadingCustomers, setLoadingCustomers] = useState(false);
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -50,14 +48,11 @@ export function AddProjectModal({ isOpen, onClose, onSuccess }: Props) {
   }, [isOpen, tenantSlug, tenantToken]);
 
   async function loadCustomers() {
-    setLoadingCustomers(true);
     try {
       const list = await tenantApi.listCustomers(tenantSlug ?? undefined, tenantToken ?? undefined);
       setCustomers(list);
     } catch {
       // ignore
-    } finally {
-      setLoadingCustomers(false);
     }
   }
 

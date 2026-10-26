@@ -41,7 +41,7 @@ export function AssignProject() {
   const [page, setPage] = useState(1)
   const [open, setOpen] = useState(false)
   const [isAddModalOpen, setIsAddModalOpen] = useState(false)
-  const [editing, setEditing] = useState<Assignment | null>(null)
+  const [editing] = useState<Assignment | null>(null)
   const [draft, setDraft] = useState<Draft>(emptyDraft)
   const [touched, setTouched] = useState(false)
   const [deleteId, setDeleteId] = useState<string | null>(null)
@@ -50,18 +50,14 @@ export function AssignProject() {
 
   // Tenant state
   const [tenantAssignments, setTenantAssignments] = useState<AssignmentPayload[]>([])
-  const [tenantLoading, setTenantLoading] = useState(false)
 
   const loadTenantAssignments = async () => {
     if (!tenantSlug || !tenantToken) return
-    setTenantLoading(true)
     try {
       const items = await tenantApi.listAssignments(tenantSlug, tenantToken)
       setTenantAssignments(items)
     } catch (err: any) {
       toast.error(err.message || 'Failed to load assignments')
-    } finally {
-      setTenantLoading(false)
     }
   }
 
@@ -130,21 +126,6 @@ export function AssignProject() {
   const selected = rowsSource.find((row) => row.assignment.id === selectedId) ?? null
   const pendingDelete = rowsSource.find((row) => row.assignment.id === deleteId) ?? null
 
-  function openForm(assignment?: Assignment) {
-    setEditing(assignment ?? null)
-    setDraft(
-      assignment
-        ? {
-            employeeId: assignment.employeeId,
-            projectId: assignment.projectId,
-            effectiveDate: assignment.effectiveDate,
-            status: assignment.status,
-          }
-        : emptyDraft,
-    )
-    setTouched(false)
-    setOpen(true)
-  }
 
   const duplicate = data.assignments.some(
     (item) => item.employeeId === draft.employeeId && item.projectId === draft.projectId && item.id !== editing?.id,

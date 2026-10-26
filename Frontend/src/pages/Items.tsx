@@ -63,11 +63,9 @@ export function Items() {
 
   // Tenant State
   const [tenantItems, setTenantItems] = useState<Item[]>([])
-  const [tenantLoading, setTenantLoading] = useState(false)
 
   const loadTenantItems = async () => {
     if (!tenantSlug || !tenantToken) return
-    setTenantLoading(true)
     try {
       const list = await tenantApi.listItems(tenantSlug, tenantToken)
       const mapped: Item[] = list.map((i) => ({
@@ -92,8 +90,6 @@ export function Items() {
       setTenantItems(mapped)
     } catch (err: any) {
       toast.error(err.message || 'Failed to load items')
-    } finally {
-      setTenantLoading(false)
     }
   }
 

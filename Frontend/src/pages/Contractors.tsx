@@ -31,7 +31,7 @@ import { formatDate, formatInr, formatPhone } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import type { Contractor, ContractorCategory } from '@/types'
 import { useAuth } from '@/context/AuthContext'
-import { tenantApi, type ContractorPayload } from '@/services/tenantApi'
+import { tenantApi } from '@/services/tenantApi'
 import { AddContractorModal } from '@/components/modals/AddContractorModal'
 
 const pageSize = 6
@@ -67,11 +67,9 @@ export function Contractors() {
 
   // Tenant state
   const [tenantContractors, setTenantContractors] = useState<Contractor[]>([])
-  const [tenantLoading, setTenantLoading] = useState(false)
 
   const loadTenantContractors = async () => {
     if (!tenantSlug || !tenantToken) return
-    setTenantLoading(true)
     try {
       const items = await tenantApi.listContractors(tenantSlug, tenantToken)
       const mapped: Contractor[] = items.map((c) => ({
@@ -101,8 +99,6 @@ export function Contractors() {
       setTenantContractors(mapped)
     } catch (err: any) {
       toast.error(err.message || 'Failed to load contractors')
-    } finally {
-      setTenantLoading(false)
     }
   }
 

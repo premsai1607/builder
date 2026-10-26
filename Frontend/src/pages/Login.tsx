@@ -1,33 +1,26 @@
-import { useQuery } from '@tanstack/react-query';
 import { useState, useEffect, type FormEvent } from 'react';
 import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Skeleton } from '@/components/ui/skeleton';
 import { useAuth } from '@/context/AuthContext';
 import { isEmailValid } from '@/lib/validation';
 import { tenantApi, type PublicCompany } from '@/services/tenantApi';
-import { Building2, Database, Shield, Sparkles, CheckCircle2 } from 'lucide-react';
+import { Building2, Database, Shield } from 'lucide-react';
 import { toast } from 'sonner';
-
-type Mode = 'sign-in' | 'reset';
 
 export function Login() {
   const { user, login } = useAuth();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
 
-  const [mode, setMode] = useState<Mode>('sign-in');
   const [companySlug, setCompanySlug] = useState(searchParams.get('company') || searchParams.get('slug') || '');
   const [email, setEmail] = useState(searchParams.get('email') || '');
   const [password, setPassword] = useState('');
-  const [confirm, setConfirm] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
 
   // Available companies for quick selection
   const [companies, setCompanies] = useState<PublicCompany[]>([]);
-  const [loadingCompanies, setLoadingCompanies] = useState(true);
 
   useEffect(() => {
     async function loadCompanies() {
@@ -40,8 +33,6 @@ export function Login() {
         }
       } catch (err) {
         console.warn('Could not fetch public companies:', err);
-      } finally {
-        setLoadingCompanies(false);
       }
     }
     loadCompanies();

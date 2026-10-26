@@ -1,11 +1,11 @@
 import { useState, useEffect, type FormEvent } from 'react';
-import { Shield, UserPlus, Database, Trash2, Mail, Lock, User, Phone, CheckCircle2, AlertCircle, Loader2 } from 'lucide-react';
+import { Shield, UserPlus, Database, Trash2, Mail, Lock, AlertCircle, Loader2 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { tenantApi, type TenantUser, type CreateTenantUserPayload } from '@/services/tenantApi';
 import { toast } from 'sonner';
 
 export function CompanyAdmins() {
-  const { user, tenantSlug, tenantToken, isTenantUser } = useAuth();
+  const { user, tenantSlug, tenantToken } = useAuth();
   const [users, setUsers] = useState<TenantUser[]>([]);
   const [loading, setLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);

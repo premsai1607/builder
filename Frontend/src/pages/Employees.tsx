@@ -64,16 +64,14 @@ export function Employees() {
 
   // Tenant state
   const [tenantEmployees, setTenantEmployees] = useState<Employee[]>([])
-  const [tenantLoading, setTenantLoading] = useState(false)
 
   const loadTenantEmployees = async () => {
     if (!tenantSlug || !tenantToken) return
-    setTenantLoading(true)
     try {
       const data = await tenantApi.listEmployees(tenantSlug, tenantToken)
       const mapped: Employee[] = data.map((item) => ({
-        id: item.id || item.employeeId,
-        employeeCode: item.employeeId,
+        id: item.id || item.employeeId || '',
+        employeeCode: item.employeeId || item.id || '',
         name: item.name,
         email: item.email,
         password: item.password || '******',
@@ -97,8 +95,6 @@ export function Employees() {
       setTenantEmployees(mapped)
     } catch (err: any) {
       toast.error(err.message || 'Failed to load employees from company database')
-    } finally {
-      setTenantLoading(false)
     }
   }
 

@@ -41,7 +41,7 @@ export function AddAssignmentModal({ isOpen, onClose, onSuccess }: Props) {
       setEmployees(empList);
       setProjects(projList);
       if (empList.length > 0 && !employeeId) {
-        setEmployeeId(empList[0].id || empList[0].employeeId);
+        setEmployeeId(empList[0].id || empList[0].employeeId || '');
       }
       if (projList.length > 0 && !projectId) {
         setProjectId(projList[0].id || '');

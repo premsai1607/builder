@@ -30,7 +30,7 @@ import { formatDate, formatInr, formatPhone, maskAccount } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import type { Supplier, SupplierCategory } from '@/types'
 import { useAuth } from '@/context/AuthContext'
-import { tenantApi, type SupplierPayload } from '@/services/tenantApi'
+import { tenantApi } from '@/services/tenantApi'
 import { AddSupplierModal } from '@/components/modals/AddSupplierModal'
 
 const pageSize = 6
@@ -66,11 +66,9 @@ export function Suppliers() {
 
   // Tenant state
   const [tenantSuppliers, setTenantSuppliers] = useState<Supplier[]>([])
-  const [tenantLoading, setTenantLoading] = useState(false)
 
   const loadTenantSuppliers = async () => {
     if (!tenantSlug || !tenantToken) return
-    setTenantLoading(true)
     try {
       const items = await tenantApi.listSuppliers(tenantSlug, tenantToken)
       const mapped: Supplier[] = items.map((s) => ({
@@ -102,8 +100,6 @@ export function Suppliers() {
       setTenantSuppliers(mapped)
     } catch (err: any) {
       toast.error(err.message || 'Failed to load suppliers')
-    } finally {
-      setTenantLoading(false)
     }
   }
 

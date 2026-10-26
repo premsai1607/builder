@@ -53,11 +53,9 @@ export function Customers() {
 
   // Tenant state
   const [tenantCustomers, setTenantCustomers] = useState<Customer[]>([])
-  const [tenantLoading, setTenantLoading] = useState(false)
 
   const loadTenantCustomers = async () => {
     if (!tenantSlug || !tenantToken) return
-    setTenantLoading(true)
     try {
       const data = await tenantApi.listCustomers(tenantSlug, tenantToken)
       const mapped: Customer[] = data.map((c) => ({
@@ -71,14 +69,12 @@ export function Customers() {
         referredBy: c.referredBy,
         referredPhone: c.referredPhone,
         additionalNotes: c.additionalNotes || '',
-        status: (c.status as any) || 'Active',
+        status: ((c as any).status as any) || 'Active',
         createdAt: c.createdAt || new Date().toISOString()
       }))
       setTenantCustomers(mapped)
     } catch (err: any) {
       toast.error(err.message || 'Failed to load customers from company database')
-    } finally {
-      setTenantLoading(false)
     }
   }
 
