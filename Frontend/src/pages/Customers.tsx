@@ -29,13 +29,17 @@ import { StatusChip } from '@/components/ui/status-chip'
 import { useData } from '@/context/DataContext'
 import { formatDate, formatPhone } from '@/lib/format'
 import { cn } from '@/lib/utils'
-import type { FollowUpType } from '@/types'
+import type { Customer, FollowUpType } from '@/types'
+import { useAuth } from '@/context/AuthContext'
+import { tenantApi } from '@/services/tenantApi'
+import { AddCustomerModal } from '@/components/modals/AddCustomerModal'
 
 const pageSize = 6
 
 export function Customers() {
   const navigate = useNavigate()
   const [params, setParams] = useSearchParams()
+  const { isTenantUser, tenantSlug, tenantToken } = useAuth()
   const { customers, deleteCustomer, followUps, addFollowUp, completeFollowUp } = useData()
 
   const [mode, setMode] = useState<'grid' | 'list'>('grid')
@@ -45,6 +49,55 @@ export function Customers() {
   const [page, setPage] = useState(1)
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [deleteId, setDeleteId] = useState<string | null>(null)
+  const [isAddModalOpen, setIsAddModalOpen] = useState(false)
+
+  // Tenant state
+  const [tenantCustomers, setTenantCustomers] = useState<Customer[]>([])
+  const [tenantLoading, setTenantLoading] = useState(false)
+
+  const loadTenantCustomers = async () => {
+    if (!tenantSlug || !tenantToken) return
+    setTenantLoading(true)
+    try {
+      const data = await tenantApi.listCustomers(tenantSlug, tenantToken)
+      const mapped: Customer[] = data.map((c) => ({
+        id: c.id || '',
+        customerCode: (c.id || 'CUST').slice(0, 8).toUpperCase(),
+        name: c.name,
+        email: c.email,
+        phone: c.phone,
+        address: c.address,
+        city: c.city,
+        referredBy: c.referredBy,
+        referredPhone: c.referredPhone,
+        additionalNotes: c.additionalNotes || '',
+        status: (c.status as any) || 'Active',
+        createdAt: c.createdAt || new Date().toISOString()
+      }))
+      setTenantCustomers(mapped)
+    } catch (err: any) {
+      toast.error(err.message || 'Failed to load customers from company database')
+    } finally {
+      setTenantLoading(false)
+    }
+  }
+
+  useEffect(() => {
+    if (isTenantUser) {
+      loadTenantCustomers()
+    }
+  }, [isTenantUser, tenantSlug, tenantToken])
+
+  useEffect(() => {
+    if (params.get('new') === '1') {
+      setIsAddModalOpen(true)
+      const next = new URLSearchParams(params)
+      next.delete('new')
+      setParams(next, { replace: true })
+    }
+  }, [params, setParams])
+
+  const activeCustomers = isTenantUser ? tenantCustomers : customers
 
   // Drawer follow-up modal state
   const [flwModalOpen, setFlwModalOpen] = useState(false)
@@ -68,24 +121,24 @@ export function Customers() {
   // Extract unique cities
   const cities = useMemo(() => {
     const list = Array.from(
-      new Set(customers.map((c) => c.city.trim()).filter(Boolean)),
+      new Set(activeCustomers.map((c) => c.city.trim()).filter(Boolean)),
     ).sort()
     return [{ value: 'all', label: 'All cities' }, ...list.map((c) => ({ value: c, label: c }))]
-  }, [customers])
+  }, [activeCustomers])
 
   // Overview stats
   const stats = useMemo(() => {
-    const total = customers.length
-    const leads = customers.filter((c) => c.status === 'Lead').length
-    const prospects = customers.filter((c) => c.status === 'Prospect').length
-    const active = customers.filter((c) => c.status === 'Active').length
+    const total = activeCustomers.length
+    const leads = activeCustomers.filter((c) => c.status === 'Lead').length
+    const prospects = activeCustomers.filter((c) => c.status === 'Prospect').length
+    const active = activeCustomers.filter((c) => c.status === 'Active').length
     return { total, leads, prospects, active }
-  }, [customers])
+  }, [activeCustomers])
 
   // Filtered customer list
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase()
-    return customers.filter((c) => {
+    return activeCustomers.filter((c) => {
       if (status !== 'all' && c.status !== status) return false
       if (city !== 'all' && c.city.toLowerCase() !== city.toLowerCase()) return false
       if (!q) return true
@@ -99,20 +152,30 @@ export function Customers() {
         c.additionalNotes.toLowerCase().includes(q)
       )
     })
-  }, [customers, search, status, city])
+  }, [activeCustomers, search, status, city])
 
   const pageCount = Math.max(1, Math.ceil(filtered.length / pageSize))
   const currentPage = Math.min(page, pageCount)
   const rows = filtered.slice((currentPage - 1) * pageSize, currentPage * pageSize)
 
-  const selected = customers.find((c) => c.id === selectedId) ?? null
-  const pendingDelete = customers.find((c) => c.id === deleteId) ?? null
+  const selected = activeCustomers.find((c) => c.id === selectedId) ?? null
+  const pendingDelete = activeCustomers.find((c) => c.id === deleteId) ?? null
   const filtersActive = Boolean(search || status !== 'all' || city !== 'all')
 
-  function handleDelete() {
+  async function handleDelete() {
     if (!deleteId) return
-    deleteCustomer(deleteId)
-    toast.success('Customer deleted')
+    if (isTenantUser && tenantSlug && tenantToken) {
+      try {
+        await tenantApi.deleteCustomer(tenantSlug, tenantToken, deleteId)
+        toast.success('Customer deleted from company database')
+        loadTenantCustomers()
+      } catch (err: any) {
+        toast.error(err.message || 'Failed to delete customer')
+      }
+    } else {
+      deleteCustomer(deleteId)
+      toast.success('Customer deleted')
+    }
     setDeleteId(null)
     if (selectedId === deleteId) {
       setSelectedId(null)
@@ -123,9 +186,13 @@ export function Customers() {
     <PageFrame>
       <PageHeader
         title="Customers"
-        description="Client database, leads, referral sources, and contact records."
+        description={
+          isTenantUser
+            ? `Client database stored in company database (${tenantSlug})`
+            : "Client database, leads, referral sources, and contact records."
+        }
       >
-        <Button onClick={() => navigate('/customers/new')}>Add customer</Button>
+        <Button onClick={() => setIsAddModalOpen(true)}>+ Add customer</Button>
       </PageHeader>
 
       {/* Metric Cards Banner */}
@@ -238,7 +305,11 @@ export function Customers() {
       {filtered.length === 0 ? (
         <EmptyState
           title="No customers found"
-          description="Try clearing search or filter parameters, or create a new customer record."
+          description={
+            isTenantUser
+              ? `No customers registered in ${tenantSlug} database yet.`
+              : "Try clearing search or filter parameters, or create a new customer record."
+          }
           actionLabel={filtersActive ? 'Clear filters' : 'Add customer'}
           onAction={() => {
             if (filtersActive) {
@@ -247,7 +318,7 @@ export function Customers() {
               setCity('all')
               return
             }
-            navigate('/customers/new')
+            setIsAddModalOpen(true)
           }}
         />
       ) : mode === 'grid' ? (
@@ -816,7 +887,13 @@ export function Customers() {
       />
 
       {/* Mobile Floating Action Button */}
-      <Fab label="Add customer" onClick={() => navigate('/customers/new')} />
+      <Fab label="Add customer" onClick={() => setIsAddModalOpen(true)} />
+
+      <AddCustomerModal
+        isOpen={isAddModalOpen}
+        onClose={() => setIsAddModalOpen(false)}
+        onSuccess={loadTenantCustomers}
+      />
     </PageFrame>
   )
 }

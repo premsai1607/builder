@@ -1,0 +1,33 @@
+{
+  "name": "multi-tenant-backend",
+  "version": "1.0.0",
+  "type": "module",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "nodemon src/index.js",
+    "prisma:master:generate": "prisma generate --schema=./prisma/master/schema.prisma",
+    "prisma:tenant:generate": "prisma generate --schema=./prisma/tenant/schema.prisma",
+    "prisma:generate": "npm run prisma:master:generate && npm run prisma:tenant:generate",
+    "prisma:master:push": "prisma db push --schema=./prisma/master/schema.prisma",
+    "seed:master": "node src/scripts/seedMaster.js",
+    "migrate:tenants": "node src/scripts/migrateAllTenants.js",
+    "test": "node src/scripts/testTenantFlow.js"
+  },
+  "dependencies": {
+    "@prisma/client": "^5.22.0",
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "helmet": "^8.0.0",
+    "jsonwebtoken": "^9.0.2",
+    "morgan": "^1.10.0",
+    "pg": "^8.13.1",
+    "zod": "^3.24.1"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.9",
+    "prisma": "^5.22.0"
+  }
+}

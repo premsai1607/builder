@@ -1,0 +1,100 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("MASTER_DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../../node_modules/@prisma/client-master"
+}
+
+enum SuperAdminRole {
+  SUPER_ADMIN
+  OPERATOR
+  AUDITOR
+}
+
+enum CompanyStatus {
+  ACTIVE
+  SUSPENDED
+  PROVISIONING
+  FAILED
+  DEACTIVATED
+}
+
+model SuperAdmin {
+  id           String         @id @default(uuid())
+  email        String         @unique
+  passwordHash String
+  name         String
+  role         SuperAdminRole @default(SUPER_ADMIN)
+  isActive     Boolean        @default(true)
+  lastLoginAt  DateTime?
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+
+  auditLogs    AuditLog[]
+
+  @@map("super_admins")
+}
+
+model Company {
+  id              String        @id @default(uuid())
+  name            String
+  slug            String        @unique
+  description     String?
+  status          CompanyStatus @default(PROVISIONING)
+
+  // Database connection details
+  dbHost          String
+  dbPort          Int           @default(5432)
+  dbName          String        @unique
+  dbUser          String
+  dbPassword      String
+  dbSsl           Boolean       @default(false)
+
+  // Administrative metadata
+  adminEmail      String
+  plan            String        @default("STARTER")
+  maxUsers        Int           @default(50)
+  suspendedReason String?
+  suspendedAt     DateTime?
+
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  auditLogs       AuditLog[]
+
+  @@index([slug])
+  @@index([status])
+  @@map("companies")
+}
+
+model AuditLog {
+  id          String      @id @default(uuid())
+  action      String
+  details     Json?
+  ipAddress   String?
+  userAgent   String?
+
+  adminId     String?
+  admin       SuperAdmin? @relation(fields: [adminId], references: [id], onDelete: SetNull)
+
+  companyId   String?
+  company     Company?    @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  createdAt   DateTime    @default(now())
+
+  @@index([action])
+  @@index([createdAt])
+  @@map("audit_logs")
+}
+
+model SystemSetting {
+  key         String   @id
+  value       String
+  description String?
+  updatedAt   DateTime @updatedAt
+
+  @@map("system_settings")
+}

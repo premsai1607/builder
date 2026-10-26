@@ -25,7 +25,10 @@ import { StatusChip } from '@/components/ui/status-chip'
 import { useData } from '@/context/DataContext'
 import { formatDate, formatInr } from '@/lib/format'
 import { cn } from '@/lib/utils'
-import type { ItemCategory } from '@/types'
+import type { Item, ItemCategory } from '@/types'
+import { useAuth } from '@/context/AuthContext'
+import { tenantApi } from '@/services/tenantApi'
+import { AddItemModal } from '@/components/modals/AddItemModal'
 
 const pageSize = 6
 
@@ -45,6 +48,7 @@ const categoryBadges: Record<ItemCategory, string> = {
 export function Items() {
   const navigate = useNavigate()
   const [params, setParams] = useSearchParams()
+  const { isTenantUser, tenantSlug, tenantToken } = useAuth()
   const { items, deleteItem } = useData()
 
   const [mode, setMode] = useState<'grid' | 'list'>('grid')
@@ -55,13 +59,58 @@ export function Items() {
   const [page, setPage] = useState(1)
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [deleteId, setDeleteId] = useState<string | null>(null)
+  const [isAddModalOpen, setIsAddModalOpen] = useState(false)
+
+  // Tenant State
+  const [tenantItems, setTenantItems] = useState<Item[]>([])
+  const [tenantLoading, setTenantLoading] = useState(false)
+
+  const loadTenantItems = async () => {
+    if (!tenantSlug || !tenantToken) return
+    setTenantLoading(true)
+    try {
+      const list = await tenantApi.listItems(tenantSlug, tenantToken)
+      const mapped: Item[] = list.map((i) => ({
+        id: i.id || '',
+        itemCode: (i.id || 'ITM').slice(0, 8).toUpperCase(),
+        name: i.name,
+        category: 'Cement & Concrete',
+        uom: (i.stockUnit as any) || 'Nos',
+        standardRate: 0,
+        currentStock: 0,
+        reorderLevel: i.reorderLevel || 0,
+        hsnCode: '',
+        gstRate: 18,
+        supplierId: '',
+        supplierName: '',
+        storageLocation: 'Site Store',
+        status: 'In Stock',
+        specifications: i.description || '',
+        notes: i.description || '',
+        createdAt: i.createdAt || new Date().toISOString()
+      }))
+      setTenantItems(mapped)
+    } catch (err: any) {
+      toast.error(err.message || 'Failed to load items')
+    } finally {
+      setTenantLoading(false)
+    }
+  }
+
+  useEffect(() => {
+    if (isTenantUser) {
+      loadTenantItems()
+    }
+  }, [isTenantUser, tenantSlug, tenantToken])
+
+  const activeItems = isTenantUser ? tenantItems : items
 
   useEffect(() => {
     const open = params.get('open')
-    if (open && items.some((i) => i.id === open)) {
+    if (open && activeItems.some((i) => i.id === open)) {
       setSelectedId(open)
     }
-  }, [params, items])
+  }, [params, activeItems])
 
   function handleSelectItem(id: string | null) {
     setSelectedId(id)
@@ -82,7 +131,7 @@ export function Items() {
 
   // Filter items list
   const filtered = useMemo(() => {
-    return items.filter((item) => {
+    return activeItems.filter((item) => {
       const q = search.trim().toLowerCase()
       const matchSearch =
         !q ||
@@ -98,7 +147,7 @@ export function Items() {
 
       return matchSearch && matchCategory && matchUom && matchStatus
     })
-  }, [items, search, categoryFilter, uomFilter, statusFilter])
+  }, [activeItems, search, categoryFilter, uomFilter, statusFilter])
 
   // Pagination
   const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize))
@@ -113,10 +162,10 @@ export function Items() {
 
   // KPIs
   const stats = useMemo(() => {
-    const totalCount = items.length
-    const totalInventoryValue = items.reduce((acc, i) => acc + (i.currentStock || 0) * (i.standardRate || 0), 0)
-    const lowStockCount = items.filter((i) => (i.currentStock || 0) <= (i.reorderLevel || 0) && (i.currentStock || 0) > 0).length
-    const outOfStockCount = items.filter((i) => (i.currentStock || 0) === 0).length
+    const totalCount = activeItems.length
+    const totalInventoryValue = activeItems.reduce((acc, i) => acc + (i.currentStock || 0) * (i.standardRate || 0), 0)
+    const lowStockCount = activeItems.filter((i) => (i.currentStock || 0) <= (i.reorderLevel || 0) && (i.currentStock || 0) > 0).length
+    const outOfStockCount = activeItems.filter((i) => (i.currentStock || 0) === 0).length
 
     return {
       totalCount,
@@ -124,9 +173,9 @@ export function Items() {
       lowStockCount,
       outOfStockCount,
     }
-  }, [items])
+  }, [activeItems])
 
-  const selectedItem = items.find((i) => i.id === selectedId)
+  const selectedItem = activeItems.find((i) => i.id === selectedId)
   const activeFilters = search !== '' || categoryFilter !== 'all' || uomFilter !== 'all' || statusFilter !== 'all'
 
   return (
@@ -135,13 +184,13 @@ export function Items() {
         title="Items & Inventory Master"
         description="Catalog construction materials, manage current stock on site, safety reorder levels, and unit rates"
       >
-        <Button onClick={() => navigate('/items/new')} className="gap-2">
+        <Button onClick={() => setIsAddModalOpen(true)} className="gap-2">
           <Plus size={16} />
           Add material item
         </Button>
       </PageHeader>
 
-      <Fab label="Add item" onClick={() => navigate('/items/new')} />
+      <Fab label="Add item" onClick={() => setIsAddModalOpen(true)} />
 
       {/* KPI Highlights */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -323,7 +372,7 @@ export function Items() {
               setStatusFilter('all')
               return
             }
-            navigate('/items/new')
+            setIsAddModalOpen(true)
           }}
         />
       ) : mode === 'grid' ? (
@@ -690,15 +739,31 @@ export function Items() {
         title="Delete Material Item"
         message="Are you sure you want to remove this item from the catalog? This will affect material issue and stock entry records."
         confirmLabel="Delete Item"
-        onConfirm={() => {
+        onConfirm={async () => {
           if (deleteId) {
-            deleteItem(deleteId)
-            toast.success('Material item removed from catalog.')
+            if (isTenantUser && tenantSlug && tenantToken) {
+              try {
+                await tenantApi.deleteItem(tenantSlug, tenantToken, deleteId)
+                toast.success('Material item removed from catalog.')
+                loadTenantItems()
+              } catch (err: any) {
+                toast.error(err.message || 'Failed to delete item')
+              }
+            } else {
+              deleteItem(deleteId)
+              toast.success('Material item removed from catalog.')
+            }
             if (selectedId === deleteId) handleSelectItem(null)
             setDeleteId(null)
           }
         }}
         onClose={() => setDeleteId(null)}
+      />
+
+      <AddItemModal
+        isOpen={isAddModalOpen}
+        onClose={() => setIsAddModalOpen(false)}
+        onSuccess={loadTenantItems}
       />
     </PageFrame>
   )

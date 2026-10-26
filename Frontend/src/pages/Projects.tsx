@@ -1,6 +1,6 @@
 import { LayoutGrid, List } from 'lucide-react'
-import { useMemo, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useEffect, useMemo, useState } from 'react'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
@@ -18,12 +18,17 @@ import { usePageReady } from '@/hooks/usePageReady'
 import { formatDate, formatInr } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import type { Project } from '@/types'
+import { useAuth } from '@/context/AuthContext'
+import { tenantApi } from '@/services/tenantApi'
+import { AddProjectModal } from '@/components/modals/AddProjectModal'
 
 const pageSize = 5
 
 export function Projects() {
   const ready = usePageReady()
   const navigate = useNavigate()
+  const [params, setParams] = useSearchParams()
+  const { isTenantUser, tenantSlug, tenantToken } = useAuth()
   const { projects, projectFilter, setProjectFilter, deleteProject } = useData()
   const [mode, setMode] = useState<'grid' | 'list'>('grid')
   const [search, setSearch] = useState('')
@@ -33,10 +38,58 @@ export function Projects() {
   const [page, setPage] = useState(1)
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [deleteId, setDeleteId] = useState<string | null>(null)
+  const [isAddModalOpen, setIsAddModalOpen] = useState(false)
+
+  // Tenant state
+  const [tenantProjects, setTenantProjects] = useState<Project[]>([])
+  const [tenantLoading, setTenantLoading] = useState(false)
+
+  const loadTenantProjects = async () => {
+    if (!tenantSlug || !tenantToken) return
+    setTenantLoading(true)
+    try {
+      const data = await tenantApi.listProjects(tenantSlug, tenantToken)
+      const mapped: Project[] = data.map((item) => ({
+        id: item.id || '',
+        type: (item.projectType?.toLowerCase().includes('client') ? 'client' : 'internal') as any,
+        name: item.name,
+        about: item.about || '',
+        status: (item.status as any) || 'Active',
+        expectedBudget: item.budget || 0,
+        pricePerSqft: item.pricePerSqFt || 0,
+        startDate: item.startDate ? item.startDate.slice(0, 10) : '',
+        address: item.address || '',
+        amenities: item.amenities ? item.amenities.split(',').map((s: string) => s.trim()).filter(Boolean) : [],
+        progress: item.status === 'Completed' ? 100 : (item.status === 'In Progress' ? 50 : 10)
+      }))
+      setTenantProjects(mapped)
+    } catch (err: any) {
+      toast.error(err.message || 'Failed to load projects from company database')
+    } finally {
+      setTenantLoading(false)
+    }
+  }
+
+  useEffect(() => {
+    if (isTenantUser) {
+      loadTenantProjects()
+    }
+  }, [isTenantUser, tenantSlug, tenantToken])
+
+  useEffect(() => {
+    if (params.get('new') === '1') {
+      setIsAddModalOpen(true)
+      const next = new URLSearchParams(params)
+      next.delete('new')
+      setParams(next, { replace: true })
+    }
+  }, [params, setParams])
+
+  const activeProjects = isTenantUser ? tenantProjects : projects
 
   const filtered = useMemo(() => {
     const query = search.trim().toLowerCase()
-    const next = projects.filter((project) => {
+    const next = activeProjects.filter((project) => {
       if (projectFilter !== 'all' && project.id !== projectFilter) return false
       if (type !== 'all' && project.type !== type) return false
       if (status !== 'all' && project.status !== status) return false
@@ -45,13 +98,13 @@ export function Projects() {
     })
     next.sort((a, b) => compareProject(a, b, sort))
     return next
-  }, [projects, search, type, status, sort, projectFilter])
+  }, [activeProjects, search, type, status, sort, projectFilter])
 
   const pageCount = Math.max(1, Math.ceil(filtered.length / pageSize))
   const currentPage = Math.min(page, pageCount)
   const rows = filtered.slice((currentPage - 1) * pageSize, currentPage * pageSize)
-  const selected = projects.find((project) => project.id === selectedId) ?? null
-  const pendingDelete = projects.find((project) => project.id === deleteId) ?? null
+  const selected = activeProjects.find((project) => project.id === selectedId) ?? null
+  const pendingDelete = activeProjects.find((project) => project.id === deleteId) ?? null
   const filtersActive = Boolean(search || type !== 'all' || status !== 'all' || projectFilter !== 'all')
 
   if (ready === 'loading') {
@@ -64,8 +117,15 @@ export function Projects() {
 
   return (
     <PageFrame>
-      <PageHeader title="Projects" description="Internal jobs and client work, with budget and price per sq ft.">
-        <Button onClick={() => navigate('/projects/new')}>Add project</Button>
+      <PageHeader
+        title="Projects"
+        description={
+          isTenantUser
+            ? `Projects stored in company database (${tenantSlug})`
+            : "Internal jobs and client work, with budget and price per sq ft."
+        }
+      >
+        <Button onClick={() => setIsAddModalOpen(true)}>+ Add project</Button>
       </PageHeader>
       <div className="grid gap-3 md:grid-cols-[minmax(0,1fr)_180px_200px_auto]">
         <Input label="Search" name="search" placeholder="Name or address" value={search} onChange={(event) => { setSearch(event.target.value); setPage(1) }} />
@@ -83,7 +143,11 @@ export function Projects() {
       {filtered.length === 0 ? (
         <EmptyState
           title="No projects to show"
-          description="Add a project, or clear the search and filters."
+          description={
+            isTenantUser
+              ? `No projects found in ${tenantSlug} database yet.`
+              : "Add a project, or clear the search and filters."
+          }
           actionLabel={filtersActive ? 'Clear filters' : 'Add project'}
           onAction={() => {
             if (filtersActive) {
@@ -93,7 +157,7 @@ export function Projects() {
               setProjectFilter('all')
               return
             }
-            navigate('/projects/new')
+            setIsAddModalOpen(true)
           }}
         />
       ) : mode === 'grid' ? (
@@ -155,7 +219,7 @@ export function Projects() {
           )}
         />
       )}
-      <Fab label="Add project" onClick={() => navigate('/projects/new')} />
+      <Fab label="Add project" onClick={() => setIsAddModalOpen(true)} />
       <DetailDrawer open={Boolean(selected)} onClose={() => setSelectedId(null)} title={selected?.name ?? 'Project'}>
         {selected ? (
           <div>
@@ -177,13 +241,28 @@ export function Projects() {
         title="Delete project?"
         message={pendingDelete ? `${pendingDelete.name} and its assignments will be removed.` : ''}
         onClose={() => setDeleteId(null)}
-        onConfirm={() => {
+        onConfirm={async () => {
           if (!pendingDelete) return
-          deleteProject(pendingDelete.id)
-          toast.success('Project deleted')
+          if (isTenantUser && tenantSlug && tenantToken) {
+            try {
+              await tenantApi.deleteProject(tenantSlug, tenantToken, pendingDelete.id)
+              toast.success('Project deleted from company database')
+              loadTenantProjects()
+            } catch (err: any) {
+              toast.error(err.message || 'Failed to delete project')
+            }
+          } else {
+            deleteProject(pendingDelete.id)
+            toast.success('Project deleted')
+          }
           setDeleteId(null)
           setSelectedId(null)
         }}
+      />
+      <AddProjectModal
+        isOpen={isAddModalOpen}
+        onClose={() => setIsAddModalOpen(false)}
+        onSuccess={loadTenantProjects}
       />
     </PageFrame>
   )

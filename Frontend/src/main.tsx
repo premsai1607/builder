@@ -7,6 +7,7 @@ import { ThemeSync } from '@/components/theme-sync'
 import { AuthProvider } from '@/context/AuthContext'
 import { DataProvider } from '@/context/DataContext'
 import { queryClient } from '@/lib/query-client'
+import { SuperAdminProvider } from '@/context/SuperAdminContext'
 import './index.css'
 
 const root = document.getElementById('root')
@@ -18,9 +19,11 @@ createRoot(root).render(
       <ThemeSync />
       <BrowserRouter>
         <AuthProvider>
-          <DataProvider>
-            <App />
-          </DataProvider>
+          <SuperAdminProvider>
+            <DataProvider>
+              <App />
+            </DataProvider>
+          </SuperAdminProvider>
         </AuthProvider>
       </BrowserRouter>
     </QueryClientProvider>

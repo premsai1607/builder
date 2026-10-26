@@ -24,6 +24,9 @@ import { Star, X } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
+import { useAuth } from '@/context/AuthContext'
+import { tenantApi } from '@/services/tenantApi'
+import { AddEmployeeModal } from '@/components/modals/AddEmployeeModal'
 
 const statuses = [
   { value: 'all', label: 'All statuses' },
@@ -36,6 +39,7 @@ export function Employees() {
   const navigate = useNavigate()
   const reduce = useReducedMotion()
   const [params, setParams] = useSearchParams()
+  const { isTenantUser, tenantSlug, tenantToken } = useAuth()
   const query = useEmployeesQuery()
   const patch = usePatchEmployee()
   const remove = useRemoveEmployees()
@@ -56,6 +60,62 @@ export function Employees() {
   const [filtersOpen, setFiltersOpen] = useState(false)
   const [naming, setNaming] = useState(false)
   const [viewName, setViewName] = useState('')
+  const [isAddModalOpen, setIsAddModalOpen] = useState(false)
+
+  // Tenant state
+  const [tenantEmployees, setTenantEmployees] = useState<Employee[]>([])
+  const [tenantLoading, setTenantLoading] = useState(false)
+
+  const loadTenantEmployees = async () => {
+    if (!tenantSlug || !tenantToken) return
+    setTenantLoading(true)
+    try {
+      const data = await tenantApi.listEmployees(tenantSlug, tenantToken)
+      const mapped: Employee[] = data.map((item) => ({
+        id: item.id || item.employeeId,
+        employeeCode: item.employeeId,
+        name: item.name,
+        email: item.email,
+        password: item.password || '******',
+        phone: item.phone,
+        address: item.address || '',
+        designation: item.designation || '',
+        department: item.department || 'General',
+        joiningDate: item.joiningDate ? item.joiningDate.slice(0, 10) : new Date().toISOString().slice(0, 10),
+        experience: item.experience ? Number(item.experience.replace(/\D/g, '')) || 0 : 0,
+        salary: item.salary ? Number(item.salary.replace(/[^\d.]/g, '')) || 0 : 0,
+        status: (item.status as EmployeeStatus) || 'Active',
+        bankName: item.bankName || '',
+        accountNumber: item.accountNumber || '',
+        branch: item.branchName || '',
+        pan: item.panNumber || '',
+        aadhaar: item.aadharNumber || '',
+        emergencyName: item.emergencyContact?.split('·')[0]?.trim() || item.emergencyContact || '',
+        emergencyPhone: item.emergencyContact?.split('·')[1]?.trim() || '',
+        qualifications: item.qualifications || '',
+      }))
+      setTenantEmployees(mapped)
+    } catch (err: any) {
+      toast.error(err.message || 'Failed to load employees from company database')
+    } finally {
+      setTenantLoading(false)
+    }
+  }
+
+  useEffect(() => {
+    if (isTenantUser) {
+      loadTenantEmployees()
+    }
+  }, [isTenantUser, tenantSlug, tenantToken])
+
+  useEffect(() => {
+    if (params.get('new') === '1') {
+      setIsAddModalOpen(true)
+      const next = new URLSearchParams(params)
+      next.delete('new')
+      setParams(next, { replace: true })
+    }
+  }, [params, setParams])
 
   useEffect(() => {
     const open = params.get('open')
@@ -67,7 +127,7 @@ export function Employees() {
     setParams(next, { replace: true })
   }, [params, pushRecent, setParams])
 
-  const employees = query.data ?? []
+  const employees = isTenantUser ? tenantEmployees : (query.data ?? [])
   const rows = useMemo(() => {
     const text = debounced.trim().toLowerCase()
     const scoped =
@@ -181,10 +241,17 @@ export function Employees() {
 
   return (
     <PageFrame>
-      <PageHeader title="Employees" description="People on payroll. Open a row for the private details, or edit inline.">
-        <Button onClick={() => navigate('/employees/new')}>Add employee</Button>
+      <PageHeader
+        title="Employees"
+        description={
+          isTenantUser
+            ? `Staff & payroll records stored in company database (${tenantSlug})`
+            : "People on payroll. Open a row for the private details, or edit inline."
+        }
+      >
+        <Button onClick={() => setIsAddModalOpen(true)}>+ Add employee</Button>
       </PageHeader>
-      <PullToRefresh onRefresh={() => query.refetch()}>
+      <PullToRefresh onRefresh={() => (isTenantUser ? loadTenantEmployees() : query.refetch())}>
         <div className="mb-3 flex items-center gap-2 overflow-x-auto">
           {reduce ? (
             views.map((view) => (
@@ -253,7 +320,16 @@ export function Employees() {
           )}
           empty={
             employees.length === 0 ? (
-              <EmptyState title="No employees yet" description="Add the first person on payroll. You can fill the bank details in a later step." actionLabel="Add employee" onAction={() => navigate('/employees/new')} />
+              <EmptyState
+                title="No employees yet"
+                description={
+                  isTenantUser
+                    ? `No employees registered in ${tenantSlug} database yet.`
+                    : "Add the first person on payroll. You can fill the bank details in a later step."
+                }
+                actionLabel="Add employee"
+                onAction={() => setIsAddModalOpen(true)}
+              />
             ) : (
               <EmptyState
                 title="No one matches"
@@ -290,7 +366,7 @@ export function Employees() {
           )}
         />
       </PullToRefresh>
-      <Fab label="Add employee" onClick={() => navigate('/employees/new')} />
+      <Fab label="Add employee" onClick={() => setIsAddModalOpen(true)} />
       <BottomSheet open={filtersOpen} onClose={() => setFiltersOpen(false)} title="Filters">
         <div className="grid gap-4">{filterControls}</div>
         <Button className="mt-4 w-full" onClick={() => setFiltersOpen(false)}>
@@ -328,12 +404,29 @@ export function Employees() {
         title={pendingIds.length > 1 ? `Delete ${pendingIds.length} employees?` : 'Delete this employee?'}
         message="Their project assignments will be removed too. You can undo this from the toast."
         onClose={() => setPendingIds([])}
-        onConfirm={() => {
+        onConfirm={async () => {
           const ids = pendingIds
           setPendingIds([])
           setSelectedId(null)
-          remove.mutate(ids)
+          if (isTenantUser && tenantSlug && tenantToken) {
+            try {
+              for (const id of ids) {
+                await tenantApi.deleteEmployee(tenantSlug, tenantToken, id)
+              }
+              toast.success('Employee(s) deleted from company database')
+              loadTenantEmployees()
+            } catch (err: any) {
+              toast.error(err.message || 'Failed to delete employee')
+            }
+          } else {
+            remove.mutate(ids)
+          }
         }}
+      />
+      <AddEmployeeModal
+        isOpen={isAddModalOpen}
+        onClose={() => setIsAddModalOpen(false)}
+        onSuccess={loadTenantEmployees}
       />
     </PageFrame>
   )

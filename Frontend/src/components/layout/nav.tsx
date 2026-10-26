@@ -7,6 +7,7 @@ import {
   Package,
   Palette,
   Settings,
+  Shield,
   Truck,
   UserPlus,
   Users,
@@ -40,6 +41,7 @@ export const sidebarGroups: { label: string; items: NavLink[] }[] = [
   {
     label: 'People',
     items: [
+      { label: 'Company Admins', to: '/company-admins', icon: Shield },
       { label: 'Employees', to: '/employees', icon: Users },
       { label: 'Workers', to: '/workers', icon: HardHat },
       { label: 'Contractors', to: '/contractors', icon: Truck },

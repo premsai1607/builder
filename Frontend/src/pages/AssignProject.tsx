@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
@@ -19,6 +19,9 @@ import { useIsMobile } from '@/hooks/useIsMobile'
 import { usePageReady } from '@/hooks/usePageReady'
 import { formatDate } from '@/lib/format'
 import type { Assignment, AssignmentStatus } from '@/types'
+import { useAuth } from '@/context/AuthContext'
+import { tenantApi, type AssignmentPayload } from '@/services/tenantApi'
+import { AddAssignmentModal } from '@/components/modals/AddAssignmentModal'
 
 const pageSize = 5
 
@@ -30,12 +33,14 @@ export function AssignProject() {
   const ready = usePageReady()
   const mobile = useIsMobile()
   const navigate = useNavigate()
+  const { isTenantUser, tenantSlug, tenantToken } = useAuth()
   const data = useData()
   const [search, setSearch] = useState('')
   const [status, setStatus] = useState('all')
   const [sort, setSort] = useState<SortState>({ key: 'employee', dir: 'asc' })
   const [page, setPage] = useState(1)
   const [open, setOpen] = useState(false)
+  const [isAddModalOpen, setIsAddModalOpen] = useState(false)
   const [editing, setEditing] = useState<Assignment | null>(null)
   const [draft, setDraft] = useState<Draft>(emptyDraft)
   const [touched, setTouched] = useState(false)
@@ -43,7 +48,56 @@ export function AssignProject() {
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [loadError, setLoadError] = useState(false)
 
+  // Tenant state
+  const [tenantAssignments, setTenantAssignments] = useState<AssignmentPayload[]>([])
+  const [tenantLoading, setTenantLoading] = useState(false)
+
+  const loadTenantAssignments = async () => {
+    if (!tenantSlug || !tenantToken) return
+    setTenantLoading(true)
+    try {
+      const items = await tenantApi.listAssignments(tenantSlug, tenantToken)
+      setTenantAssignments(items)
+    } catch (err: any) {
+      toast.error(err.message || 'Failed to load assignments')
+    } finally {
+      setTenantLoading(false)
+    }
+  }
+
+  useEffect(() => {
+    if (isTenantUser) {
+      loadTenantAssignments()
+    }
+  }, [isTenantUser, tenantSlug, tenantToken])
+
   const rowsSource = useMemo(() => {
+    if (isTenantUser) {
+      return tenantAssignments.map((a) => ({
+        assignment: {
+          id: a.id || '',
+          employeeId: a.employeeId,
+          projectId: a.projectId,
+          effectiveDate: a.effectiveDate ? a.effectiveDate.slice(0, 10) : '',
+          status: (a.status as AssignmentStatus) || 'Active'
+        },
+        employee: a.employee ? {
+          id: a.employee.id,
+          employeeCode: a.employee.employeeId,
+          name: a.employee.name,
+          email: a.employee.email,
+          phone: a.employee.phone,
+          department: a.employee.department || 'General'
+        } as any : undefined,
+        project: a.project ? {
+          id: a.project.id,
+          name: a.project.name,
+          address: '',
+          type: a.project.projectType
+        } as any : undefined
+      }))
+    }
+
     return data.assignments
       .map((assignment) => {
         const employee = data.employees.find((item) => item.id === assignment.employeeId)
@@ -52,7 +106,7 @@ export function AssignProject() {
       })
       .filter((row) => row.employee && row.project)
       .filter((row) => data.projectFilter === 'all' || row.project?.id === data.projectFilter)
-  }, [data.assignments, data.employees, data.projects, data.projectFilter])
+  }, [isTenantUser, tenantAssignments, data.assignments, data.employees, data.projects, data.projectFilter])
 
   const filtered = useMemo(() => {
     const query = search.trim().toLowerCase()
@@ -180,8 +234,15 @@ export function AssignProject() {
 
   return (
     <PageFrame>
-      <PageHeader title="Assign project" description="Put a person on a project from a date, and set whether that assignment is active.">
-        <Button onClick={() => openForm()}>Assign project</Button>
+      <PageHeader
+        title="Assign project"
+        description={
+          isTenantUser
+            ? `Staff project assignments stored in company database (${tenantSlug})`
+            : "Put a person on a project from a date, and set whether that assignment is active."
+        }
+      >
+        <Button onClick={() => setIsAddModalOpen(true)}>+ Add assignment</Button>
       </PageHeader>
       <div className="grid gap-3 md:grid-cols-[minmax(0,1fr)_200px]">
         <Input label="Search" name="search" placeholder="Employee or project" value={search} onChange={(event) => { setSearch(event.target.value); setPage(1) }} />
@@ -190,7 +251,11 @@ export function AssignProject() {
       {filtered.length === 0 ? (
         <EmptyState
           title="No assignments yet"
-          description="Assign an employee to a project, or clear the search to see the full list."
+          description={
+            isTenantUser
+              ? `No project assignments found in ${tenantSlug} database yet.`
+              : "Assign an employee to a project, or clear the search to see the full list."
+          }
           actionLabel={search || status !== 'all' ? 'Clear filters' : 'Assign project'}
           onAction={() => {
             if (search || status !== 'all') {
@@ -199,7 +264,7 @@ export function AssignProject() {
               data.setProjectFilter('all')
               return
             }
-            openForm()
+            setIsAddModalOpen(true)
           }}
         />
       ) : (
@@ -225,7 +290,6 @@ export function AssignProject() {
                   label={`Actions for ${row.employee?.name}`}
                   items={[
                     { label: 'View details', onSelect: () => setSelectedId(row.assignment.id) },
-                    { label: 'Edit', onSelect: () => openForm(row.assignment) },
                     { label: 'Delete', destructive: true, onSelect: () => setDeleteId(row.assignment.id) },
                   ]}
                 />
@@ -244,7 +308,6 @@ export function AssignProject() {
                     label={`Actions for ${row.employee?.name}`}
                     items={[
                       { label: 'View details', onSelect: () => setSelectedId(row.assignment.id) },
-                      { label: 'Edit', onSelect: () => openForm(row.assignment) },
                       { label: 'Delete', destructive: true, onSelect: () => setDeleteId(row.assignment.id) },
                     ]}
                   />
@@ -258,7 +321,7 @@ export function AssignProject() {
           </div>
         </>
       )}
-      <Fab label="Assign project" onClick={() => openForm()} />
+      <Fab label="Assign project" onClick={() => setIsAddModalOpen(true)} />
       {mobile ? (
         <BottomSheet open={open} onClose={() => setOpen(false)} title={editing ? 'Edit assignment' : 'Assign project'}>
           {form}
@@ -271,9 +334,9 @@ export function AssignProject() {
       <DetailDrawer open={Boolean(selected)} onClose={() => setSelectedId(null)} title="Assignment">
         {selected ? (
           <div>
-            <DetailRow label="Employee" value={`${selected.employee?.name} · ${selected.employee?.employeeCode}`} />
+            <DetailRow label="Employee" value={`${selected.employee?.name} · ${selected.employee?.employeeCode || selected.employee?.id}`} />
             <DetailRow label="Project" value={selected.project?.name} />
-            <DetailRow label="Address" value={selected.project?.address} />
+            <DetailRow label="Address" value={selected.project?.address || '—'} />
             <DetailRow label="Effective date" value={formatDate(selected.assignment.effectiveDate)} />
             <DetailRow label="Status" value={<StatusChip status={selected.assignment.status} />} />
           </div>
@@ -285,12 +348,27 @@ export function AssignProject() {
         message={pendingDelete ? `${pendingDelete.employee?.name} will no longer be assigned to ${pendingDelete.project?.name}.` : ''}
         confirmLabel="Remove"
         onClose={() => setDeleteId(null)}
-        onConfirm={() => {
+        onConfirm={async () => {
           if (!pendingDelete) return
-          data.deleteAssignment(pendingDelete.assignment.id)
-          toast.success('Assignment removed')
+          if (isTenantUser && tenantSlug && tenantToken) {
+            try {
+              await tenantApi.deleteAssignment(tenantSlug, tenantToken, pendingDelete.assignment.id)
+              toast.success('Assignment removed from company database')
+              loadTenantAssignments()
+            } catch (err: any) {
+              toast.error(err.message || 'Failed to remove assignment')
+            }
+          } else {
+            data.deleteAssignment(pendingDelete.assignment.id)
+            toast.success('Assignment removed')
+          }
           setDeleteId(null)
         }}
+      />
+      <AddAssignmentModal
+        isOpen={isAddModalOpen}
+        onClose={() => setIsAddModalOpen(false)}
+        onSuccess={loadTenantAssignments}
       />
     </PageFrame>
   )

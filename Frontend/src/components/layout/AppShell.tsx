@@ -18,6 +18,7 @@ function screenTitle(pathname: string) {
   if (pathname === '/employees/new') return { title: 'New employee', backTo: '/employees' }
   if (pathname.startsWith('/employees/')) return { title: 'Edit employee', backTo: '/employees' }
   if (pathname === '/employees') return { title: 'Employees' }
+  if (pathname === '/company-admins') return { title: 'Company Admins & Team' }
   if (pathname === '/assign') return { title: 'Assign project' }
   if (pathname === '/design') return { title: 'Design system' }
   return { title: 'BuildPro' }

@@ -32,6 +32,9 @@ const StockEntryForm = lazy(() => import('@/pages/StockEntryForm').then((module)
 const StockIssues = lazy(() => import('@/pages/StockIssues').then((module) => ({ default: module.StockIssues })))
 const StockIssueForm = lazy(() => import('@/pages/StockIssueForm').then((module) => ({ default: module.StockIssueForm })))
 const DesignSystem = lazy(() => import('@/pages/DesignSystem').then((module) => ({ default: module.DesignSystem })))
+const SuperAdminLogin = lazy(() => import('@/pages/superadmin/SuperAdminLogin').then((module) => ({ default: module.SuperAdminLogin })))
+const SuperAdminDashboard = lazy(() => import('@/pages/superadmin/SuperAdminDashboard').then((module) => ({ default: module.SuperAdminDashboard })))
+const CompanyAdmins = lazy(() => import('@/pages/CompanyAdmins').then((module) => ({ default: module.CompanyAdmins })))
 
 function RequireAuth() {
   const { user } = useAuth()
@@ -59,10 +62,16 @@ export default function App() {
         }
       >
         <Routes>
+          {/* Super Admin Routes */}
+          <Route path="/superadmin/login" element={<SuperAdminLogin />} />
+          <Route path="/superadmin" element={<SuperAdminDashboard />} />
+
+          {/* Tenant Routes */}
           <Route path="/login" element={<Login />} />
           <Route element={<RequireAuth />}>
             <Route index element={<Navigate to="/dashboard" replace />} />
             <Route path="/dashboard" element={<Dashboard />} />
+            <Route path="/company-admins" element={<CompanyAdmins />} />
             <Route path="/design" element={<DesignSystem />} />
             <Route path="/employees" element={<Employees />} />
             <Route path="/employees/new" element={<EmployeeForm />} />

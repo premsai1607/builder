@@ -28,7 +28,10 @@ import { StatusChip } from '@/components/ui/status-chip'
 import { useData } from '@/context/DataContext'
 import { formatDate, formatInr, formatPhone, maskAccount } from '@/lib/format'
 import { cn } from '@/lib/utils'
-import type { SupplierCategory } from '@/types'
+import type { Supplier, SupplierCategory } from '@/types'
+import { useAuth } from '@/context/AuthContext'
+import { tenantApi, type SupplierPayload } from '@/services/tenantApi'
+import { AddSupplierModal } from '@/components/modals/AddSupplierModal'
 
 const pageSize = 6
 
@@ -48,6 +51,7 @@ const categoryBadges: Record<SupplierCategory, string> = {
 export function Suppliers() {
   const navigate = useNavigate()
   const [params, setParams] = useSearchParams()
+  const { isTenantUser, tenantSlug, tenantToken } = useAuth()
   const { suppliers, projects, deleteSupplier } = useData()
 
   const [mode, setMode] = useState<'grid' | 'list'>('grid')
@@ -58,13 +62,65 @@ export function Suppliers() {
   const [page, setPage] = useState(1)
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [deleteId, setDeleteId] = useState<string | null>(null)
+  const [isAddModalOpen, setIsAddModalOpen] = useState(false)
+
+  // Tenant state
+  const [tenantSuppliers, setTenantSuppliers] = useState<Supplier[]>([])
+  const [tenantLoading, setTenantLoading] = useState(false)
+
+  const loadTenantSuppliers = async () => {
+    if (!tenantSlug || !tenantToken) return
+    setTenantLoading(true)
+    try {
+      const items = await tenantApi.listSuppliers(tenantSlug, tenantToken)
+      const mapped: Supplier[] = items.map((s) => ({
+        id: s.id || '',
+        supplierCode: (s.id || 'SUP').slice(0, 8).toUpperCase(),
+        vendorName: s.supplierFirmName,
+        contactPerson: s.name,
+        phone: s.mobileNumber,
+        email: s.email,
+        category: 'Cement & RMC' as any,
+        projectId: 'all',
+        projectName: 'General Procurement',
+        creditPeriodDays: 30,
+        creditLimit: 0,
+        totalBilled: 0,
+        amountPaid: 0,
+        gstin: s.gstNumber,
+        pan: '',
+        bankName: '',
+        accountNumber: '',
+        ifsc: '',
+        address: s.address,
+        city: s.city,
+        status: (s.status as any) || 'Active',
+        rating: 5,
+        notes: '',
+        createdAt: s.createdAt || new Date().toISOString()
+      }))
+      setTenantSuppliers(mapped)
+    } catch (err: any) {
+      toast.error(err.message || 'Failed to load suppliers')
+    } finally {
+      setTenantLoading(false)
+    }
+  }
+
+  useEffect(() => {
+    if (isTenantUser) {
+      loadTenantSuppliers()
+    }
+  }, [isTenantUser, tenantSlug, tenantToken])
+
+  const activeSuppliers = isTenantUser ? tenantSuppliers : suppliers
 
   useEffect(() => {
     const open = params.get('open')
-    if (open && suppliers.some((s) => s.id === open)) {
+    if (open && activeSuppliers.some((s) => s.id === open)) {
       setSelectedId(open)
     }
-  }, [params, suppliers])
+  }, [params, activeSuppliers])
 
   function handleSelectSupplier(id: string | null) {
     setSelectedId(id)
@@ -85,7 +141,7 @@ export function Suppliers() {
 
   // Filter supplier list
   const filtered = useMemo(() => {
-    return suppliers.filter((supplier) => {
+    return activeSuppliers.filter((supplier) => {
       const q = search.trim().toLowerCase()
       const matchSearch =
         !q ||
@@ -102,7 +158,7 @@ export function Suppliers() {
 
       return matchSearch && matchProject && matchCategory && matchStatus
     })
-  }, [suppliers, search, projectFilter, categoryFilter, statusFilter])
+  }, [activeSuppliers, search, projectFilter, categoryFilter, statusFilter])
 
   // Pagination
   const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize))
@@ -117,9 +173,9 @@ export function Suppliers() {
 
   // KPIs
   const stats = useMemo(() => {
-    const activeCount = suppliers.filter((s) => s.status === 'Active' || s.status === 'Preferred').length
-    const totalBilled = suppliers.reduce((acc, s) => acc + (s.totalBilled || 0), 0)
-    const totalPaid = suppliers.reduce((acc, s) => acc + (s.amountPaid || 0), 0)
+    const activeCount = activeSuppliers.filter((s) => s.status === 'Active' || s.status === 'Preferred').length
+    const totalBilled = activeSuppliers.reduce((acc, s) => acc + (s.totalBilled || 0), 0)
+    const totalPaid = activeSuppliers.reduce((acc, s) => acc + (s.amountPaid || 0), 0)
     const totalOutstanding = Math.max(0, totalBilled - totalPaid)
 
     return {
@@ -128,24 +184,28 @@ export function Suppliers() {
       totalPaid,
       totalOutstanding,
     }
-  }, [suppliers])
+  }, [activeSuppliers])
 
-  const selectedSupplier = suppliers.find((s) => s.id === selectedId)
+  const selectedSupplier = activeSuppliers.find((s) => s.id === selectedId)
   const activeFilters = search !== '' || projectFilter !== 'all' || categoryFilter !== 'all' || statusFilter !== 'all'
 
   return (
     <PageFrame>
       <PageHeader
         title="Suppliers & Vendors"
-        description="Manage building material suppliers, procurement credit lines, GST invoicing, and payables"
+        description={
+          isTenantUser
+            ? `Vendor and material procurement directory stored in company database (${tenantSlug})`
+            : "Manage building material suppliers, procurement credit lines, GST invoicing, and payables"
+        }
       >
-        <Button onClick={() => navigate('/suppliers/new')} className="gap-2">
+        <Button onClick={() => setIsAddModalOpen(true)} className="gap-2">
           <Plus size={16} />
           Add supplier
         </Button>
       </PageHeader>
 
-      <Fab label="Add supplier" onClick={() => navigate('/suppliers/new')} />
+      <Fab label="Add supplier" onClick={() => setIsAddModalOpen(true)} />
 
       {/* KPI Highlights */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -312,7 +372,9 @@ export function Suppliers() {
           description={
             activeFilters
               ? 'No material vendors match your search criteria. Try resetting filters.'
-              : 'No suppliers registered in the directory yet.'
+              : isTenantUser
+                ? `No suppliers registered in ${tenantSlug} database yet.`
+                : 'No suppliers registered in the directory yet.'
           }
           actionLabel={activeFilters ? 'Clear filters' : 'Add supplier'}
           onAction={() => {
@@ -323,7 +385,7 @@ export function Suppliers() {
               setStatusFilter('all')
               return
             }
-            navigate('/suppliers/new')
+            setIsAddModalOpen(true)
           }}
         />
       ) : mode === 'grid' ? (
@@ -710,15 +772,30 @@ export function Suppliers() {
         title="Delete Supplier Account"
         message="Are you sure you want to remove this supplier from the directory? Material procurement records and purchase history will be detached."
         confirmLabel="Delete Supplier"
-        onConfirm={() => {
-          if (deleteId) {
+        onConfirm={async () => {
+          if (!deleteId) return
+          if (isTenantUser && tenantSlug && tenantToken) {
+            try {
+              await tenantApi.deleteSupplier(tenantSlug, tenantToken, deleteId)
+              toast.success('Supplier removed from company database.')
+              loadTenantSuppliers()
+            } catch (err: any) {
+              toast.error(err.message || 'Failed to delete supplier')
+            }
+          } else {
             deleteSupplier(deleteId)
             toast.success('Supplier removed successfully.')
-            if (selectedId === deleteId) handleSelectSupplier(null)
-            setDeleteId(null)
           }
+          if (selectedId === deleteId) handleSelectSupplier(null)
+          setDeleteId(null)
         }}
         onClose={() => setDeleteId(null)}
+      />
+
+      <AddSupplierModal
+        isOpen={isAddModalOpen}
+        onClose={() => setIsAddModalOpen(false)}
+        onSuccess={loadTenantSuppliers}
       />
     </PageFrame>
   )

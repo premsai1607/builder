@@ -29,7 +29,10 @@ import { StatusChip } from '@/components/ui/status-chip'
 import { useData } from '@/context/DataContext'
 import { formatDate, formatInr, formatPhone } from '@/lib/format'
 import { cn } from '@/lib/utils'
-import type { ContractorCategory } from '@/types'
+import type { Contractor, ContractorCategory } from '@/types'
+import { useAuth } from '@/context/AuthContext'
+import { tenantApi, type ContractorPayload } from '@/services/tenantApi'
+import { AddContractorModal } from '@/components/modals/AddContractorModal'
 
 const pageSize = 6
 
@@ -49,6 +52,7 @@ const categoryBadges: Record<ContractorCategory, string> = {
 export function Contractors() {
   const navigate = useNavigate()
   const [params, setParams] = useSearchParams()
+  const { isTenantUser, tenantSlug, tenantToken } = useAuth()
   const { contractors, projects, deleteContractor } = useData()
 
   const [mode, setMode] = useState<'grid' | 'list'>('grid')
@@ -59,13 +63,63 @@ export function Contractors() {
   const [page, setPage] = useState(1)
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [deleteId, setDeleteId] = useState<string | null>(null)
+  const [isAddModalOpen, setIsAddModalOpen] = useState(false)
+
+  // Tenant state
+  const [tenantContractors, setTenantContractors] = useState<Contractor[]>([])
+  const [tenantLoading, setTenantLoading] = useState(false)
+
+  const loadTenantContractors = async () => {
+    if (!tenantSlug || !tenantToken) return
+    setTenantLoading(true)
+    try {
+      const items = await tenantApi.listContractors(tenantSlug, tenantToken)
+      const mapped: Contractor[] = items.map((c) => ({
+        id: c.id || '',
+        contractorCode: (c.id || 'CON').slice(0, 8).toUpperCase(),
+        companyName: c.name,
+        contactPerson: c.name,
+        phone: c.phone,
+        email: c.email,
+        category: 'Civil / RCC Structure' as any,
+        projectId: 'all',
+        projectName: 'General Contracting',
+        contractValue: 0,
+        amountPaid: 0,
+        gstin: '',
+        pan: c.panNumber,
+        laborStrength: 10,
+        paymentTerms: '',
+        address: c.address,
+        city: '',
+        status: (c.status as any) || 'Active',
+        startDate: '',
+        completionDate: '',
+        notes: c.description || '',
+        createdAt: c.createdAt || new Date().toISOString()
+      }))
+      setTenantContractors(mapped)
+    } catch (err: any) {
+      toast.error(err.message || 'Failed to load contractors')
+    } finally {
+      setTenantLoading(false)
+    }
+  }
+
+  useEffect(() => {
+    if (isTenantUser) {
+      loadTenantContractors()
+    }
+  }, [isTenantUser, tenantSlug, tenantToken])
+
+  const activeContractors = isTenantUser ? tenantContractors : contractors
 
   useEffect(() => {
     const open = params.get('open')
-    if (open && contractors.some((c) => c.id === open)) {
+    if (open && activeContractors.some((c) => c.id === open)) {
       setSelectedId(open)
     }
-  }, [params, contractors])
+  }, [params, activeContractors])
 
   function handleSelectContractor(id: string | null) {
     setSelectedId(id)
@@ -86,7 +140,7 @@ export function Contractors() {
 
   // Filter contractor list
   const filtered = useMemo(() => {
-    return contractors.filter((contractor) => {
+    return activeContractors.filter((contractor) => {
       const q = search.trim().toLowerCase()
       const matchSearch =
         !q ||
@@ -103,7 +157,7 @@ export function Contractors() {
 
       return matchSearch && matchProject && matchCategory && matchStatus
     })
-  }, [contractors, search, projectFilter, categoryFilter, statusFilter])
+  }, [activeContractors, search, projectFilter, categoryFilter, statusFilter])
 
   // Pagination
   const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize))
@@ -118,11 +172,11 @@ export function Contractors() {
 
   // KPIs
   const stats = useMemo(() => {
-    const activeCount = contractors.filter((c) => c.status === 'Active').length
-    const totalContractValue = contractors.reduce((acc, c) => acc + (c.contractValue || 0), 0)
-    const totalPaid = contractors.reduce((acc, c) => acc + (c.amountPaid || 0), 0)
+    const activeCount = activeContractors.filter((c) => c.status === 'Active').length
+    const totalContractValue = activeContractors.reduce((acc, c) => acc + (c.contractValue || 0), 0)
+    const totalPaid = activeContractors.reduce((acc, c) => acc + (c.amountPaid || 0), 0)
     const totalOutstanding = Math.max(0, totalContractValue - totalPaid)
-    const totalDeployedWorkers = contractors.reduce((acc, c) => acc + (c.laborStrength || 0), 0)
+    const totalDeployedWorkers = activeContractors.reduce((acc, c) => acc + (c.laborStrength || 0), 0)
 
     return {
       activeCount,
@@ -131,9 +185,9 @@ export function Contractors() {
       totalOutstanding,
       totalDeployedWorkers,
     }
-  }, [contractors])
+  }, [activeContractors])
 
-  const selectedContractor = contractors.find((c) => c.id === selectedId)
+  const selectedContractor = activeContractors.find((c) => c.id === selectedId)
   const activeFilters = search !== '' || projectFilter !== 'all' || categoryFilter !== 'all' || statusFilter !== 'all'
 
   return (
@@ -142,13 +196,13 @@ export function Contractors() {
         title="Contractors"
         description="Manage construction sub-contractors, work orders, labor strength, and billings"
       >
-        <Button onClick={() => navigate('/contractors/new')} className="gap-2">
+        <Button onClick={() => setIsAddModalOpen(true)} className="gap-2">
           <Plus size={16} />
           Add contractor
         </Button>
       </PageHeader>
 
-      <Fab label="Add contractor" onClick={() => navigate('/contractors/new')} />
+      <Fab label="Add contractor" onClick={() => setIsAddModalOpen(true)} />
 
       {/* KPI Highlights */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -328,7 +382,7 @@ export function Contractors() {
               setStatusFilter('all')
               return
             }
-            navigate('/contractors/new')
+            setIsAddModalOpen(true)
           }}
         />
       ) : mode === 'grid' ? (
@@ -715,15 +769,31 @@ export function Contractors() {
         title="Delete Contractor Agreement"
         message="Are you sure you want to remove this contractor from the directory? This action cannot be undone."
         confirmLabel="Delete Contractor"
-        onConfirm={() => {
+        onConfirm={async () => {
           if (deleteId) {
-            deleteContractor(deleteId)
-            toast.success('Contractor removed successfully.')
+            if (isTenantUser && tenantSlug && tenantToken) {
+              try {
+                await tenantApi.deleteContractor(tenantSlug, tenantToken, deleteId)
+                toast.success('Contractor removed successfully.')
+                loadTenantContractors()
+              } catch (err: any) {
+                toast.error(err.message || 'Failed to delete contractor')
+              }
+            } else {
+              deleteContractor(deleteId)
+              toast.success('Contractor removed successfully.')
+            }
             if (selectedId === deleteId) handleSelectContractor(null)
             setDeleteId(null)
           }
         }}
         onClose={() => setDeleteId(null)}
+      />
+
+      <AddContractorModal
+        isOpen={isAddModalOpen}
+        onClose={() => setIsAddModalOpen(false)}
+        onSuccess={loadTenantContractors}
       />
     </PageFrame>
   )
