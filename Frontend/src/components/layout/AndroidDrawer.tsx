@@ -78,7 +78,7 @@ const sections: DrawerSection[] = [
 
 export function AndroidDrawer() {
   const { pathname } = useLocation()
-  const { user, tenantSlug, logout } = useAuth()
+  const { user, logout } = useAuth()
   const open = useUi((state) => state.drawerOpen)
   const setOpen = useUi((state) => state.setDrawerOpen)
   const theme = useUi((state) => state.theme)
@@ -132,10 +132,9 @@ export function AndroidDrawer() {
                 </div>
               </div>
 
-              {tenantSlug ? (
-                <div className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-primary/25 bg-primary/10 px-3 py-1 font-mono text-[11px] font-medium text-primary">
-                  <span className="h-1.5 w-1.5 rounded-full bg-primary animate-pulse" />
-                  <span>tenant_{tenantSlug.replace(/-/g, '_')}</span>
+              {user?.role ? (
+                <div className="mt-2.5 inline-flex items-center gap-1.5 rounded-full border border-border bg-muted/60 px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground">
+                  <span>{user.role}</span>
                 </div>
               ) : null}
             </div>

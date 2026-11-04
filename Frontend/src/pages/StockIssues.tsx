@@ -121,7 +121,7 @@ export function StockIssues() {
 
       {/* KPI Cards */}
       <div className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <div className="rounded-2xl sm:rounded-3xl border border-border/80 bg-card p-4 shadow-xs">
+        <div className="rounded-2xl border border-border/80 bg-card p-4 shadow-xs">
           <div className="flex items-center justify-between text-muted-foreground">
             <span className="text-xs font-medium uppercase tracking-wider">Total Issue Vouchers</span>
             <Package size={18} className="text-primary" />
@@ -130,7 +130,7 @@ export function StockIssues() {
           <span className="text-xs text-muted-foreground">Store issue vouchers (SIV)</span>
         </div>
 
-        <div className="rounded-2xl sm:rounded-3xl border border-border/80 bg-card p-4 shadow-xs">
+        <div className="rounded-2xl border border-border/80 bg-card p-4 shadow-xs">
           <div className="flex items-center justify-between text-muted-foreground">
             <span className="text-xs font-medium uppercase tracking-wider">Total Consumed Value</span>
             <IndianRupee size={18} className="text-primary-dark" />
@@ -139,7 +139,7 @@ export function StockIssues() {
           <span className="text-xs text-muted-foreground">Cumulative material cost issued</span>
         </div>
 
-        <div className="rounded-2xl sm:rounded-3xl border border-border/80 bg-card p-4 shadow-xs">
+        <div className="rounded-2xl border border-border/80 bg-card p-4 shadow-xs">
           <div className="flex items-center justify-between text-muted-foreground">
             <span className="text-xs font-medium uppercase tracking-wider">Contractor Debits</span>
             <HardHat size={18} className="text-amber-500" />
@@ -150,7 +150,7 @@ export function StockIssues() {
           <span className="text-xs text-muted-foreground">{stats.chargeableCount} chargeable vouchers</span>
         </div>
 
-        <div className="rounded-2xl sm:rounded-3xl border border-border/80 bg-card p-4 shadow-xs">
+        <div className="rounded-2xl border border-border/80 bg-card p-4 shadow-xs">
           <div className="flex items-center justify-between text-muted-foreground">
             <span className="text-xs font-medium uppercase tracking-wider">Builder Scope (Free)</span>
             <Layers size={18} className="text-success" />
@@ -161,7 +161,7 @@ export function StockIssues() {
       </div>
 
       {/* Filter and View Toolbar */}
-      <div className="mt-6 flex flex-col gap-3 rounded-2xl sm:rounded-3xl border border-border/80 bg-card p-4 shadow-xs sm:flex-row sm:items-center sm:justify-between">
+      <div className="mt-6 flex flex-col gap-3 rounded-2xl border border-border/80 bg-card p-4 shadow-xs sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-1 flex-wrap items-center gap-3">
           <div className="w-full sm:w-64">
             <Input
@@ -334,7 +334,7 @@ export function StockIssues() {
             <div
               key={si.id}
               onClick={() => handleSelectIssue(si)}
-              className="cursor-pointer rounded-2xl sm:rounded-3xl border border-border/80 bg-card p-4 sm:p-5 shadow-xs transition-all hover:border-primary/40 hover:shadow-md"
+              className="cursor-pointer rounded-2xl border border-border/80 bg-card p-4 sm:p-5 shadow-xs transition-all hover:border-primary/40 hover:shadow-md"
             >
               <div className="flex items-start justify-between">
                 <div>

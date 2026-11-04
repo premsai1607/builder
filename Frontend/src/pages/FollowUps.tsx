@@ -197,7 +197,7 @@ export function FollowUps() {
 
       {/* Metric Cards Banner */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <div className="rounded-2xl sm:rounded-3xl border border-border/80 bg-card p-4 shadow-xs">
+        <div className="rounded-2xl border border-border/80 bg-card p-4 shadow-xs">
           <p className="text-xs font-medium tracking-wide text-primary-dark uppercase">Today's Due</p>
           <div className="mt-2 flex items-baseline justify-between">
             <span className="text-2xl font-bold text-primary-dark">{stats.today}</span>
@@ -205,7 +205,7 @@ export function FollowUps() {
           </div>
         </div>
 
-        <div className="rounded-2xl sm:rounded-3xl border border-border/80 bg-card p-4 shadow-xs">
+        <div className="rounded-2xl border border-border/80 bg-card p-4 shadow-xs">
           <p className="text-xs font-medium tracking-wide text-info uppercase">Scheduled</p>
           <div className="mt-2 flex items-baseline justify-between">
             <span className="text-2xl font-bold text-info">{stats.scheduled}</span>
@@ -213,7 +213,7 @@ export function FollowUps() {
           </div>
         </div>
 
-        <div className="rounded-2xl sm:rounded-3xl border border-border/80 bg-card p-4 shadow-xs">
+        <div className="rounded-2xl border border-border/80 bg-card p-4 shadow-xs">
           <p className="text-xs font-medium tracking-wide text-danger uppercase">Overdue</p>
           <div className="mt-2 flex items-baseline justify-between">
             <span className="text-2xl font-bold text-danger">{stats.overdue}</span>
@@ -221,7 +221,7 @@ export function FollowUps() {
           </div>
         </div>
 
-        <div className="rounded-2xl sm:rounded-3xl border border-border/80 bg-card p-4 shadow-xs">
+        <div className="rounded-2xl border border-border/80 bg-card p-4 shadow-xs">
           <p className="text-xs font-medium tracking-wide text-success uppercase">Completed</p>
           <div className="mt-2 flex items-baseline justify-between">
             <span className="text-2xl font-bold text-success">{stats.completed}</span>

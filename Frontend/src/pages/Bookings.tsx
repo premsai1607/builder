@@ -117,7 +117,7 @@ export function Bookings() {
 
       {/* Metrics Banner */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <div className="rounded-2xl sm:rounded-3xl border border-border/80 bg-card p-4 shadow-xs">
+        <div className="rounded-2xl border border-border/80 bg-card p-4 shadow-xs">
           <p className="text-[11px] font-bold tracking-wider text-muted-foreground uppercase">Total Bookings</p>
           <div className="mt-2 flex items-baseline justify-between">
             <span className="text-xl sm:text-2xl font-extrabold text-foreground">{stats.totalCount}</span>
@@ -127,7 +127,7 @@ export function Bookings() {
           </div>
         </div>
 
-        <div className="rounded-2xl sm:rounded-3xl border border-border/80 bg-card p-4 shadow-xs">
+        <div className="rounded-2xl border border-border/80 bg-card p-4 shadow-xs">
           <p className="text-[11px] font-bold tracking-wider text-success uppercase">Confirmed Units</p>
           <div className="mt-2 flex items-baseline justify-between">
             <span className="text-xl sm:text-2xl font-extrabold text-success">{stats.confirmed}</span>
@@ -137,7 +137,7 @@ export function Bookings() {
           </div>
         </div>
 
-        <div className="rounded-2xl sm:rounded-3xl border border-border/80 bg-card p-4 shadow-xs">
+        <div className="rounded-2xl border border-border/80 bg-card p-4 shadow-xs">
           <p className="text-[11px] font-bold tracking-wider text-primary uppercase">Total Booked Value</p>
           <div className="mt-2 flex items-baseline justify-between">
             <span className="text-lg sm:text-xl font-extrabold text-primary">{formatInr(stats.totalBookedValue)}</span>
@@ -147,7 +147,7 @@ export function Bookings() {
           </div>
         </div>
 
-        <div className="rounded-2xl sm:rounded-3xl border border-border/80 bg-card p-4 shadow-xs">
+        <div className="rounded-2xl border border-border/80 bg-card p-4 shadow-xs">
           <p className="text-[11px] font-bold tracking-wider text-emerald-600 dark:text-emerald-400 uppercase">Advance Collected</p>
           <div className="mt-2 flex items-baseline justify-between">
             <span className="text-lg sm:text-xl font-extrabold text-emerald-600 dark:text-emerald-400">{formatInr(stats.totalCollected)}</span>

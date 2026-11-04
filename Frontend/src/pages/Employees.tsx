@@ -348,7 +348,7 @@ export function Employees() {
                 { label: 'Delete', tone: 'danger', onClick: () => setPendingIds([employee.id]) },
               ]}
             >
-              <button type="button" className="w-full rounded-2xl sm:rounded-3xl border border-border/80 bg-card p-4 text-left shadow-xs hover:border-primary/40 transition-all cursor-pointer" onClick={() => { setSelectedId(employee.id); pushRecent(employee.id) }}>
+              <button type="button" className="w-full rounded-2xl border border-border/80 bg-card p-4 text-left shadow-xs hover:border-primary/40 transition-all cursor-pointer" onClick={() => { setSelectedId(employee.id); pushRecent(employee.id) }}>
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <p className="font-medium">{employee.name}</p>

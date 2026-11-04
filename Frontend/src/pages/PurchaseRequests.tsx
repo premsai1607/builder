@@ -140,7 +140,7 @@ export function PurchaseRequests() {
 
       {/* KPI Highlights */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="rounded-2xl sm:rounded-3xl border border-border/80 bg-card p-4 shadow-xs">
+        <div className="rounded-2xl border border-border/80 bg-card p-4 shadow-xs">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-muted-foreground">Total Site Indents</span>
             <div className="rounded-lg bg-primary/10 p-2 text-primary">
@@ -151,7 +151,7 @@ export function PurchaseRequests() {
           <p className="mt-1 text-xs text-muted-foreground">Requisitions across construction sites</p>
         </div>
 
-        <div className="rounded-2xl sm:rounded-3xl border border-border/80 bg-card p-4 shadow-xs">
+        <div className="rounded-2xl border border-border/80 bg-card p-4 shadow-xs">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-muted-foreground">Awaiting PM Approval</span>
             <div className="rounded-lg bg-amber-500/10 p-2 text-amber-600">
@@ -162,7 +162,7 @@ export function PurchaseRequests() {
           <p className="mt-1 text-xs text-muted-foreground">Pending verification by management</p>
         </div>
 
-        <div className="rounded-2xl sm:rounded-3xl border border-border/80 bg-card p-4 shadow-xs">
+        <div className="rounded-2xl border border-border/80 bg-card p-4 shadow-xs">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-muted-foreground">Approved & In PO Pipeline</span>
             <div className="rounded-lg bg-emerald-500/10 p-2 text-emerald-600">
@@ -173,7 +173,7 @@ export function PurchaseRequests() {
           <p className="mt-1 text-xs text-muted-foreground">Approved for vendor dispatch</p>
         </div>
 
-        <div className="rounded-2xl sm:rounded-3xl border border-border/80 bg-card p-4 shadow-xs">
+        <div className="rounded-2xl border border-border/80 bg-card p-4 shadow-xs">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-muted-foreground">Total Indent Budget</span>
             <div className="rounded-lg bg-blue-500/10 p-2 text-blue-600">

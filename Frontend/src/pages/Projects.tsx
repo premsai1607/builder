@@ -160,7 +160,7 @@ export function Projects() {
         <>
           <div className="grid gap-4 sm:grid-cols-2">
             {rows.map((project) => (
-              <article key={project.id} className="rounded-2xl sm:rounded-3xl bg-card p-4 sm:p-5 border border-border/80 shadow-xs hover:border-primary/40 transition-all">
+              <article key={project.id} className="rounded-2xl bg-card p-4 sm:p-5 border border-border/80 shadow-xs hover:border-primary/40 transition-all">
                 <div className="flex items-start justify-between gap-2">
                   <div>
                     <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">{project.type}</p>

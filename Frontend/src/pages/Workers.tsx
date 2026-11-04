@@ -136,7 +136,7 @@ export function Workers() {
 
       {/* Metrics Banner */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <div className="rounded-2xl sm:rounded-3xl border border-border/80 bg-card p-4 shadow-xs">
+        <div className="rounded-2xl border border-border/80 bg-card p-4 shadow-xs">
           <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">Total Workers</p>
           <div className="mt-2 flex items-baseline justify-between">
             <span className="text-2xl font-bold text-foreground">{stats.total}</span>
@@ -144,7 +144,7 @@ export function Workers() {
           </div>
         </div>
 
-        <div className="rounded-2xl sm:rounded-3xl border border-border/80 bg-card p-4 shadow-xs">
+        <div className="rounded-2xl border border-border/80 bg-card p-4 shadow-xs">
           <p className="text-xs font-medium tracking-wide text-success uppercase">Active On Site</p>
           <div className="mt-2 flex items-baseline justify-between">
             <span className="text-2xl font-bold text-success">{stats.active}</span>
@@ -152,7 +152,7 @@ export function Workers() {
           </div>
         </div>
 
-        <div className="rounded-2xl sm:rounded-3xl border border-border/80 bg-card p-4 shadow-xs">
+        <div className="rounded-2xl border border-border/80 bg-card p-4 shadow-xs">
           <p className="text-xs font-medium tracking-wide text-warning uppercase">On Leave</p>
           <div className="mt-2 flex items-baseline justify-between">
             <span className="text-2xl font-bold text-warning">{stats.onLeave}</span>
@@ -160,7 +160,7 @@ export function Workers() {
           </div>
         </div>
 
-        <div className="rounded-2xl sm:rounded-3xl border border-border/80 bg-card p-4 shadow-xs">
+        <div className="rounded-2xl border border-border/80 bg-card p-4 shadow-xs">
           <p className="text-xs font-medium tracking-wide text-primary-dark uppercase">Avg Daily Wage</p>
           <div className="mt-2 flex items-baseline justify-between">
             <span className="text-xl font-bold text-primary-dark">₹{stats.avgWage} <span className="text-xs font-normal text-muted-foreground">/day</span></span>
@@ -278,7 +278,7 @@ export function Workers() {
               return (
                 <div
                   key={worker.id}
-                  className="group relative flex flex-col justify-between rounded-2xl sm:rounded-3xl border border-border/80 bg-card p-4 sm:p-5 shadow-xs transition-all hover:border-primary/40 hover:shadow-md"
+                  className="group relative flex flex-col justify-between rounded-2xl border border-border/80 bg-card p-4 sm:p-5 shadow-xs transition-all hover:border-primary/40 hover:shadow-md"
                 >
                   <div>
                     {/* Card Top Row */}

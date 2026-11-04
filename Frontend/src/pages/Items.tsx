@@ -190,7 +190,7 @@ export function Items() {
 
       {/* KPI Highlights */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="rounded-2xl sm:rounded-3xl border border-border/80 bg-card p-4 shadow-xs">
+        <div className="rounded-2xl border border-border/80 bg-card p-4 shadow-xs">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-muted-foreground">Catalog SKUs</span>
             <div className="rounded-lg bg-primary/10 p-2 text-primary">
@@ -201,7 +201,7 @@ export function Items() {
           <p className="mt-1 text-xs text-muted-foreground">Active construction material types</p>
         </div>
 
-        <div className="rounded-2xl sm:rounded-3xl border border-border/80 bg-card p-4 shadow-xs">
+        <div className="rounded-2xl border border-border/80 bg-card p-4 shadow-xs">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-muted-foreground">Inventory Holding Value</span>
             <div className="rounded-lg bg-emerald-500/10 p-2 text-emerald-600">
@@ -212,7 +212,7 @@ export function Items() {
           <p className="mt-1 text-xs text-muted-foreground">Total value at current standard rates</p>
         </div>
 
-        <div className="rounded-2xl sm:rounded-3xl border border-border/80 bg-card p-4 shadow-xs">
+        <div className="rounded-2xl border border-border/80 bg-card p-4 shadow-xs">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-muted-foreground">Low Stock Warnings</span>
             <div className="rounded-lg bg-amber-500/10 p-2 text-amber-600">
@@ -223,7 +223,7 @@ export function Items() {
           <p className="mt-1 text-xs text-muted-foreground">Items below safety reorder threshold</p>
         </div>
 
-        <div className="rounded-2xl sm:rounded-3xl border border-border/80 bg-card p-4 shadow-xs">
+        <div className="rounded-2xl border border-border/80 bg-card p-4 shadow-xs">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-muted-foreground">Out of Stock</span>
             <div className="rounded-lg bg-red-500/10 p-2 text-red-600">
