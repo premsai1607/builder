@@ -120,7 +120,7 @@ export function StockEntries() {
 
       {/* KPI Cards */}
       <div className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <div className="rounded-xl border border-border bg-card p-4 shadow-card">
+        <div className="rounded-2xl sm:rounded-3xl border border-border/80 bg-card p-4 shadow-xs">
           <div className="flex items-center justify-between text-muted-foreground">
             <span className="text-xs font-medium uppercase tracking-wider">Total Inward GRNs</span>
             <Package size={18} className="text-primary" />
@@ -129,7 +129,7 @@ export function StockEntries() {
           <span className="text-xs text-muted-foreground">Goods Receipt Notes on file</span>
         </div>
 
-        <div className="rounded-xl border border-border bg-card p-4 shadow-card">
+        <div className="rounded-2xl sm:rounded-3xl border border-border/80 bg-card p-4 shadow-xs">
           <div className="flex items-center justify-between text-muted-foreground">
             <span className="text-xs font-medium uppercase tracking-wider">Total Inward Value</span>
             <IndianRupee size={18} className="text-emerald-500" />
@@ -138,7 +138,7 @@ export function StockEntries() {
           <span className="text-xs text-muted-foreground">Cumulative landed material cost</span>
         </div>
 
-        <div className="rounded-xl border border-border bg-card p-4 shadow-card">
+        <div className="rounded-2xl sm:rounded-3xl border border-border/80 bg-card p-4 shadow-xs">
           <div className="flex items-center justify-between text-muted-foreground">
             <span className="text-xs font-medium uppercase tracking-wider">Quality Passed</span>
             <ShieldCheck size={18} className="text-success" />
@@ -149,7 +149,7 @@ export function StockEntries() {
           <span className="text-xs text-muted-foreground">100% verified material lots</span>
         </div>
 
-        <div className="rounded-xl border border-border bg-card p-4 shadow-card">
+        <div className="rounded-2xl sm:rounded-3xl border border-border/80 bg-card p-4 shadow-xs">
           <div className="flex items-center justify-between text-muted-foreground">
             <span className="text-xs font-medium uppercase tracking-wider">QC Deviations / Alerts</span>
             <ShieldAlert size={18} className="text-warning" />
@@ -160,7 +160,7 @@ export function StockEntries() {
       </div>
 
       {/* Filter and View toolbar */}
-      <div className="mt-6 flex flex-col gap-3 rounded-xl border border-border bg-card p-4 shadow-card sm:flex-row sm:items-center sm:justify-between">
+      <div className="mt-6 flex flex-col gap-3 rounded-2xl sm:rounded-3xl border border-border/80 bg-card p-4 shadow-xs sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-1 flex-wrap items-center gap-3">
           <div className="w-full sm:w-64">
             <Input
@@ -340,7 +340,7 @@ export function StockEntries() {
             <div
               key={se.id}
               onClick={() => handleSelectEntry(se)}
-              className="cursor-pointer rounded-xl border border-border bg-card p-5 shadow-card transition-all hover:border-primary/40 hover:shadow-popover"
+              className="cursor-pointer rounded-2xl sm:rounded-3xl border border-border/80 bg-card p-4 sm:p-5 shadow-xs transition-all hover:border-primary/40 hover:shadow-md"
             >
               <div className="flex items-start justify-between">
                 <div>

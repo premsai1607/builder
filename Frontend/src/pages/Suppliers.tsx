@@ -205,7 +205,7 @@ export function Suppliers() {
 
       {/* KPI Highlights */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="rounded-xl border border-border bg-card p-4 shadow-xs">
+        <div className="rounded-2xl sm:rounded-3xl border border-border/80 bg-card p-4 shadow-xs">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-muted-foreground">Active Material Vendors</span>
             <div className="rounded-lg bg-primary/10 p-2 text-primary">
@@ -216,7 +216,7 @@ export function Suppliers() {
           <p className="mt-1 text-xs text-muted-foreground">Depots & stockists onboarded</p>
         </div>
 
-        <div className="rounded-xl border border-border bg-card p-4 shadow-xs">
+        <div className="rounded-2xl sm:rounded-3xl border border-border/80 bg-card p-4 shadow-xs">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-muted-foreground">Total Material Invoiced</span>
             <div className="rounded-lg bg-blue-500/10 p-2 text-blue-600">
@@ -227,7 +227,7 @@ export function Suppliers() {
           <p className="mt-1 text-xs text-muted-foreground">Cumulative purchase invoices</p>
         </div>
 
-        <div className="rounded-xl border border-border bg-card p-4 shadow-xs">
+        <div className="rounded-2xl sm:rounded-3xl border border-border/80 bg-card p-4 shadow-xs">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-muted-foreground">Payments Released</span>
             <div className="rounded-lg bg-emerald-500/10 p-2 text-emerald-600">
@@ -242,7 +242,7 @@ export function Suppliers() {
           </p>
         </div>
 
-        <div className="rounded-xl border border-border bg-card p-4 shadow-xs">
+        <div className="rounded-2xl sm:rounded-3xl border border-border/80 bg-card p-4 shadow-xs">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-muted-foreground">Outstanding Payables</span>
             <div className="rounded-lg bg-amber-500/10 p-2 text-amber-600">
@@ -398,7 +398,7 @@ export function Suppliers() {
               return (
                 <div
                   key={supplier.id}
-                  className="group relative flex flex-col justify-between rounded-xl border border-border bg-card p-5 shadow-xs transition-all hover:border-primary/40 hover:shadow-md"
+                  className="group relative flex flex-col justify-between rounded-2xl sm:rounded-3xl border border-border/80 bg-card p-4 sm:p-5 shadow-xs transition-all hover:border-primary/40 hover:shadow-md"
                 >
                   <div>
                     {/* Top Row: Code, Status, RowMenu */}

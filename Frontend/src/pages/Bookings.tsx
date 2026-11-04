@@ -117,35 +117,43 @@ export function Bookings() {
 
       {/* Metrics Banner */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <div className="rounded-xl border border-border bg-card p-4 shadow-xs">
-          <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">Total Bookings</p>
+        <div className="rounded-2xl sm:rounded-3xl border border-border/80 bg-card p-4 shadow-xs">
+          <p className="text-[11px] font-bold tracking-wider text-muted-foreground uppercase">Total Bookings</p>
           <div className="mt-2 flex items-baseline justify-between">
-            <span className="text-2xl font-bold text-foreground">{stats.totalCount}</span>
-            <Home className="size-5 text-muted-foreground" />
+            <span className="text-xl sm:text-2xl font-extrabold text-foreground">{stats.totalCount}</span>
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 text-primary">
+              <Home className="size-5" />
+            </div>
           </div>
         </div>
 
-        <div className="rounded-xl border border-border bg-card p-4 shadow-xs">
-          <p className="text-xs font-medium tracking-wide text-success uppercase">Confirmed / Agreement</p>
+        <div className="rounded-2xl sm:rounded-3xl border border-border/80 bg-card p-4 shadow-xs">
+          <p className="text-[11px] font-bold tracking-wider text-success uppercase">Confirmed Units</p>
           <div className="mt-2 flex items-baseline justify-between">
-            <span className="text-2xl font-bold text-success">{stats.confirmed}</span>
-            <ShieldCheck className="size-5 text-success" />
+            <span className="text-xl sm:text-2xl font-extrabold text-success">{stats.confirmed}</span>
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-success/10 text-success">
+              <ShieldCheck className="size-5" />
+            </div>
           </div>
         </div>
 
-        <div className="rounded-xl border border-border bg-card p-4 shadow-xs">
-          <p className="text-xs font-medium tracking-wide text-primary-dark uppercase">Total Booked Value</p>
+        <div className="rounded-2xl sm:rounded-3xl border border-border/80 bg-card p-4 shadow-xs">
+          <p className="text-[11px] font-bold tracking-wider text-primary uppercase">Total Booked Value</p>
           <div className="mt-2 flex items-baseline justify-between">
-            <span className="text-xl font-bold text-primary-dark">{formatInr(stats.totalBookedValue)}</span>
-            <IndianRupee className="size-5 text-primary" />
+            <span className="text-lg sm:text-xl font-extrabold text-primary">{formatInr(stats.totalBookedValue)}</span>
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 text-primary">
+              <IndianRupee className="size-5" />
+            </div>
           </div>
         </div>
 
-        <div className="rounded-xl border border-border bg-card p-4 shadow-xs">
-          <p className="text-xs font-medium tracking-wide text-info uppercase">Token / Advance Paid</p>
+        <div className="rounded-2xl sm:rounded-3xl border border-border/80 bg-card p-4 shadow-xs">
+          <p className="text-[11px] font-bold tracking-wider text-emerald-600 dark:text-emerald-400 uppercase">Advance Collected</p>
           <div className="mt-2 flex items-baseline justify-between">
-            <span className="text-xl font-bold text-info">{formatInr(stats.totalCollected)}</span>
-            <CreditCard className="size-5 text-info" />
+            <span className="text-lg sm:text-xl font-extrabold text-emerald-600 dark:text-emerald-400">{formatInr(stats.totalCollected)}</span>
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+              <CreditCard className="size-5" />
+            </div>
           </div>
         </div>
       </div>

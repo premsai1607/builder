@@ -193,7 +193,7 @@ export function Customers() {
 
       {/* Metric Cards Banner */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <div className="rounded-xl border border-border bg-card p-4 shadow-xs">
+        <div className="rounded-2xl sm:rounded-3xl border border-border/80 bg-card p-4 shadow-xs">
           <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">Total Customers</p>
           <div className="mt-2 flex items-baseline justify-between">
             <span className="text-2xl font-bold text-foreground">{stats.total}</span>
@@ -201,7 +201,7 @@ export function Customers() {
           </div>
         </div>
 
-        <div className="rounded-xl border border-border bg-card p-4 shadow-xs">
+        <div className="rounded-2xl sm:rounded-3xl border border-border/80 bg-card p-4 shadow-xs">
           <p className="text-xs font-medium tracking-wide text-primary-dark uppercase">Leads</p>
           <div className="mt-2 flex items-baseline justify-between">
             <span className="text-2xl font-bold text-primary-dark">{stats.leads}</span>
@@ -209,7 +209,7 @@ export function Customers() {
           </div>
         </div>
 
-        <div className="rounded-xl border border-border bg-card p-4 shadow-xs">
+        <div className="rounded-2xl sm:rounded-3xl border border-border/80 bg-card p-4 shadow-xs">
           <p className="text-xs font-medium tracking-wide text-info uppercase">Prospects</p>
           <div className="mt-2 flex items-baseline justify-between">
             <span className="text-2xl font-bold text-info">{stats.prospects}</span>
@@ -217,7 +217,7 @@ export function Customers() {
           </div>
         </div>
 
-        <div className="rounded-xl border border-border bg-card p-4 shadow-xs">
+        <div className="rounded-2xl sm:rounded-3xl border border-border/80 bg-card p-4 shadow-xs">
           <p className="text-xs font-medium tracking-wide text-success uppercase">Active Clients</p>
           <div className="mt-2 flex items-baseline justify-between">
             <span className="text-2xl font-bold text-success">{stats.active}</span>
@@ -332,7 +332,7 @@ export function Customers() {
               return (
                 <div
                   key={customer.id}
-                  className="group relative flex flex-col justify-between rounded-xl border border-border bg-card p-5 shadow-xs transition-all hover:border-primary/40 hover:shadow-md"
+                  className="group relative flex flex-col justify-between rounded-2xl sm:rounded-3xl border border-border/80 bg-card p-4 sm:p-5 shadow-xs transition-all hover:border-primary/40 hover:shadow-md"
                 >
                   <div>
                     {/* Card Top Row */}
