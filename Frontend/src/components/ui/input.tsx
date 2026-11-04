@@ -14,8 +14,8 @@ type FieldProps = {
 
 export function Field({ label, required, optional, error, valid, hint, children }: FieldProps) {
   return (
-    <label className="flex flex-col gap-1.5 text-sm">
-      <span className="font-medium text-foreground">
+    <label className="flex flex-col gap-1.5 text-xs sm:text-sm">
+      <span className="font-semibold text-foreground">
         {label}
         {required ? <span className="text-danger"> *</span> : null}
         {optional ? <span className="ml-1 font-normal text-muted-foreground">Optional</span> : null}
@@ -63,7 +63,7 @@ export function Input({ label, required, optional, error, valid, hint, secret, c
         {secret ? (
           <button
             type="button"
-            className="absolute top-1/2 right-2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground"
+            className="absolute top-1/2 right-2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground transition hover:bg-muted"
             aria-label={visible ? `Hide ${label}` : `Show ${label}`}
             onClick={() => setVisible((current) => !current)}
           >
@@ -83,20 +83,25 @@ type AreaProps = TextareaHTMLAttributes<HTMLTextAreaElement> & {
   optional?: boolean
   error?: string | null
   valid?: boolean
+  hint?: string
 }
 
-export function TextArea({ label, required, optional, error, valid, className, id, ...props }: AreaProps) {
+export function Textarea({ label, required, optional, error, valid, hint, className, id, ...props }: AreaProps) {
+  const areaId = id ?? props.name
   return (
-    <Field label={label} required={required} optional={optional} error={error} valid={valid}>
+    <Field label={label} required={required} optional={optional} error={error} valid={valid} hint={hint}>
       <textarea
-        id={id ?? props.name}
+        id={areaId}
         aria-invalid={error ? true : undefined}
-        className={cn(controlClass, 'min-h-28 py-3', error ? 'border-danger' : valid ? 'border-success' : 'border-border', className)}
+        aria-describedby={error ? `${areaId}-error` : undefined}
+        className={cn(controlClass, 'min-h-24 py-2.5', error ? 'border-danger' : valid ? 'border-success' : 'border-border', className)}
         {...props}
       />
     </Field>
   )
 }
+
+export const TextArea = Textarea;
 
 type MoneyProps = {
   label: string
@@ -107,11 +112,12 @@ type MoneyProps = {
   error?: string | null
   valid?: boolean
   name?: string
+  hint?: string
 }
 
-export function MoneyField({ label, required, optional, value, onChange, error, valid, name }: MoneyProps) {
+export function MoneyField({ label, required, optional, value, onChange, error, valid, name, hint }: MoneyProps) {
   return (
-    <Field label={label} required={required} optional={optional} error={error} valid={valid}>
+    <Field label={label} required={required} optional={optional} error={error} valid={valid} hint={hint}>
       <span className="relative">
         <span className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-sm font-medium text-muted-foreground">₹</span>
         <input
@@ -137,11 +143,12 @@ type DateProps = {
   error?: string | null
   valid?: boolean
   name?: string
+  hint?: string
 }
 
-export function DateField({ label, required, optional, value, onChange, error, valid, name }: DateProps) {
+export function DateField({ label, required, optional, value, onChange, error, valid, name, hint }: DateProps) {
   return (
-    <Field label={label} required={required} optional={optional} error={error} valid={valid}>
+    <Field label={label} required={required} optional={optional} error={error} valid={valid} hint={hint}>
       <input
         type="date"
         name={name}
@@ -153,5 +160,3 @@ export function DateField({ label, required, optional, value, onChange, error, v
     </Field>
   )
 }
-
-export const Textarea = TextArea;

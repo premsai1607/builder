@@ -1,6 +1,6 @@
 import * as Popover from '@radix-ui/react-popover'
 import { Check, ChevronDown, Plus } from 'lucide-react'
-import { useEffect, useId, useMemo, useRef, useState } from 'react'
+import { useId, useMemo, useRef, useState } from 'react'
 import { Field } from '@/components/ui/input'
 import { cn } from '@/lib/utils'
 
@@ -45,12 +45,14 @@ export function Select({
 }: SelectProps) {
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
-  const [active, setActive] = useState(0)
   const [draft, setDraft] = useState('')
   const [adding, setAdding] = useState(false)
   const listId = useId()
+  const listRef = useRef<HTMLUListElement>(null)
+
   const selected = options.find((option) => option.value === value)
-  const visible = useMemo(() => {
+
+  const visibleOptions = useMemo(() => {
     const text = query.trim().toLowerCase()
     const pin = pinned.filter((option) => options.some((item) => item.value === option.value))
     const rest = options.filter((option) => !pin.some((item) => item.value === option.value))
@@ -59,23 +61,13 @@ export function Select({
     return all.filter((option) => `${option.label} ${option.description ?? ''}`.toLowerCase().includes(text))
   }, [options, pinned, query])
 
-  useEffect(() => {
-    setActive(0)
-  }, [query, open])
-
-  const optionRefs = useRef<Array<HTMLButtonElement | null>>([])
-  useEffect(() => {
-    optionRefs.current[active]?.scrollIntoView({ block: 'nearest' })
-  }, [active])
-
-  function choose(next: string) {
-    onChange(next)
+  function selectOption(optionValue: string) {
+    onChange(optionValue)
     setOpen(false)
     setQuery('')
-    setAdding(false)
   }
 
-  function create() {
+  function handleCreate() {
     const labelText = draft.trim()
     if (!labelText || !onCreate) return
     onCreate(labelText)
@@ -103,7 +95,7 @@ export function Select({
             aria-expanded={open}
             aria-controls={listId}
             className={cn(
-              'flex min-h-12 w-full items-center justify-between gap-3 rounded-lg border bg-card px-3 text-left text-sm',
+              'flex min-h-11 sm:min-h-12 w-full items-center justify-between gap-3 rounded-xl sm:rounded-2xl border bg-card px-3.5 text-left text-xs sm:text-sm shadow-xs transition-all focus:border-primary focus:ring-2 focus:ring-primary/20',
               error ? 'border-danger' : valid ? 'border-success' : 'border-border',
             )}
           >
@@ -118,53 +110,50 @@ export function Select({
           <Popover.Content
             align="start"
             sideOffset={6}
-            className="z-50 w-[var(--radix-popover-trigger-width)] rounded-xl border border-border bg-card p-2 shadow-popover"
+            className="z-50 w-(--radix-popover-trigger-width) max-w-sm rounded-2xl border border-border bg-card p-2 shadow-popover"
           >
-            <input
-              autoFocus
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder="Search"
-              aria-label={`Search ${label}`}
-              className="mb-2 min-h-12 w-full rounded-lg border border-border px-3 text-sm outline-none"
-              onKeyDown={(event) => {
-                if (event.key === 'ArrowDown') {
-                  event.preventDefault()
-                  setActive((index) => Math.min(index + 1, Math.max(visible.length - 1, 0)))
-                }
-                if (event.key === 'ArrowUp') {
-                  event.preventDefault()
-                  setActive((index) => Math.max(index - 1, 0))
-                }
-                if (event.key === 'Enter' && visible[active]) {
-                  event.preventDefault()
-                  choose(visible[active].value)
-                }
-              }}
-            />
-            <div id={listId} role="listbox" aria-label={label} className="max-h-56 overflow-auto">
-              {visible.length === 0 ? <p className="px-2 py-3 text-sm text-muted-foreground">No matches</p> : null}
-              {visible.map((option, index) => (
-                <button
-                  key={option.value}
-                  ref={(node) => {
-                    optionRefs.current[index] = node
-                  }}
-                  type="button"
-                  role="option"
-                  aria-selected={option.value === value}
-                  className={cn(
-                    'flex min-h-12 w-full flex-col items-start justify-center rounded-lg px-3 text-left text-sm',
-                    index === active ? 'bg-primary-soft' : 'hover:bg-muted',
-                  )}
-                  onMouseEnter={() => setActive(index)}
-                  onClick={() => choose(option.value)}
-                >
-                  <span className="font-medium">{option.label}</span>
-                  {option.description ? <span className="text-xs text-muted-foreground">{option.description}</span> : null}
-                </button>
-              ))}
+            <div className="relative mb-2">
+              <input
+                type="search"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder="Search..."
+                className="w-full rounded-full border border-border bg-muted/60 px-3.5 py-2 text-xs text-foreground outline-none focus:border-primary focus:ring-1 focus:ring-primary"
+              />
             </div>
+            <ul
+              ref={listRef}
+              id={listId}
+              role="listbox"
+              tabIndex={-1}
+              className="max-h-56 overflow-auto py-1 text-xs sm:text-sm"
+            >
+              {visibleOptions.length === 0 ? (
+                <li className="px-3 py-3 text-center text-xs text-muted-foreground">No options found</li>
+              ) : (
+                visibleOptions.map((option) => {
+                  const isSelected = option.value === value
+                  return (
+                    <li
+                      key={option.value}
+                      role="option"
+                      aria-selected={isSelected}
+                      onClick={() => selectOption(option.value)}
+                      className={cn(
+                        'flex cursor-pointer items-center justify-between rounded-xl px-3 py-2.5 transition active:scale-[0.98]',
+                        isSelected ? 'bg-primary/10 font-semibold text-primary' : 'hover:bg-muted text-foreground',
+                      )}
+                    >
+                      <div className="flex flex-col">
+                        <span>{option.label}</span>
+                        {option.description ? <span className="text-[10px] text-muted-foreground">{option.description}</span> : null}
+                      </div>
+                      {isSelected ? <Check size={16} className="text-primary" /> : null}
+                    </li>
+                  )
+                })
+              )}
+            </ul>
             {creatable || onAddNew ? (
               <div className="mt-2 border-t border-border pt-2">
                 {adding ? (
@@ -174,22 +163,26 @@ export function Select({
                       onChange={(event) => setDraft(event.target.value)}
                       placeholder={`New ${label.toLowerCase()}`}
                       aria-label={`New ${label}`}
-                      className="min-h-12 flex-1 rounded-lg border border-border px-3 text-sm outline-none"
+                      className="min-h-10 flex-1 rounded-full border border-border px-3.5 text-xs outline-none focus:border-primary"
                       onKeyDown={(event) => {
                         if (event.key === 'Enter') {
                           event.preventDefault()
-                          create()
+                          handleCreate()
                         }
                       }}
                     />
-                    <button type="button" className="min-h-12 rounded-lg bg-primary px-3 text-sm font-semibold text-white" onClick={create}>
+                    <button
+                      type="button"
+                      className="min-h-10 rounded-full bg-primary px-3.5 text-xs font-semibold text-primary-foreground"
+                      onClick={handleCreate}
+                    >
                       Add
                     </button>
                   </div>
                 ) : (
                   <button
                     type="button"
-                    className="flex min-h-12 w-full items-center gap-2 rounded-lg px-3 text-left text-sm font-semibold text-primary-dark"
+                    className="flex min-h-10 w-full items-center gap-2 rounded-xl px-3 text-left text-xs font-semibold text-primary transition hover:bg-primary/10"
                     onClick={() => {
                       if (onAddNew && !creatable) {
                         setOpen(false)
@@ -199,7 +192,7 @@ export function Select({
                       setAdding(true)
                     }}
                   >
-                    <Plus size={16} /> {addLabel}
+                    <Plus size={15} /> {addLabel}
                   </button>
                 )}
               </div>
