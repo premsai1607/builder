@@ -2,6 +2,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { useEffect } from 'react'
 import { Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { CommandPalette } from '@/components/command-palette'
+import { AndroidDrawer } from '@/components/layout/AndroidDrawer'
 import { BottomNav } from '@/components/layout/BottomNav'
 import { Sidebar } from '@/components/layout/Sidebar'
 import { TopBar } from '@/components/layout/TopBar'
@@ -18,8 +19,36 @@ function screenTitle(pathname: string) {
   if (pathname === '/employees/new') return { title: 'New employee', backTo: '/employees' }
   if (pathname.startsWith('/employees/')) return { title: 'Edit employee', backTo: '/employees' }
   if (pathname === '/employees') return { title: 'Employees' }
+  if (pathname === '/customers/new') return { title: 'New customer', backTo: '/customers' }
+  if (pathname.startsWith('/customers/')) return { title: 'Customer details', backTo: '/customers' }
+  if (pathname === '/customers') return { title: 'Customers' }
+  if (pathname === '/contractors/new') return { title: 'New contractor', backTo: '/contractors' }
+  if (pathname.startsWith('/contractors/')) return { title: 'Contractor details', backTo: '/contractors' }
+  if (pathname === '/contractors') return { title: 'Contractors' }
+  if (pathname === '/suppliers/new') return { title: 'New supplier', backTo: '/suppliers' }
+  if (pathname.startsWith('/suppliers/')) return { title: 'Supplier details', backTo: '/suppliers' }
+  if (pathname === '/suppliers') return { title: 'Suppliers' }
+  if (pathname === '/items/new') return { title: 'New item', backTo: '/items' }
+  if (pathname.startsWith('/items/')) return { title: 'Item details', backTo: '/items' }
+  if (pathname === '/items') return { title: 'Items & Catalog' }
+  if (pathname === '/workers/new') return { title: 'New worker', backTo: '/workers' }
+  if (pathname.startsWith('/workers/')) return { title: 'Worker details', backTo: '/workers' }
+  if (pathname === '/workers') return { title: 'Workers' }
+  if (pathname === '/bookings/new') return { title: 'New booking', backTo: '/bookings' }
+  if (pathname.startsWith('/bookings/')) return { title: 'Booking details', backTo: '/bookings' }
+  if (pathname === '/bookings') return { title: 'Bookings' }
+  if (pathname === '/follow-ups') return { title: 'Follow-ups' }
+  if (pathname === '/purchase-requests/new') return { title: 'New purchase request', backTo: '/purchase-requests' }
+  if (pathname.startsWith('/purchase-requests/')) return { title: 'Purchase request', backTo: '/purchase-requests' }
+  if (pathname === '/purchase-requests') return { title: 'Purchase Requests' }
+  if (pathname === '/stock-entries/new') return { title: 'New stock entry', backTo: '/stock-entries' }
+  if (pathname.startsWith('/stock-entries/')) return { title: 'Stock entry', backTo: '/stock-entries' }
+  if (pathname === '/stock-entries') return { title: 'Stock Entries' }
+  if (pathname === '/stock-issues/new') return { title: 'New stock issue', backTo: '/stock-issues' }
+  if (pathname.startsWith('/stock-issues/')) return { title: 'Stock issue', backTo: '/stock-issues' }
+  if (pathname === '/stock-issues') return { title: 'Stock Issues' }
   if (pathname === '/company-admins') return { title: 'Company Admins & Team' }
-  if (pathname === '/assign') return { title: 'Assign project' }
+  if (pathname === '/assign') return { title: 'Assign project', backTo: '/projects' }
   if (pathname === '/design') return { title: 'Design system' }
   return { title: 'BuildPro' }
 }
@@ -40,7 +69,9 @@ export function AppShell() {
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
       const target = event.target
-      const typing = target instanceof HTMLElement && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)
+      const typing =
+        target instanceof HTMLElement &&
+        (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault()
         setCommandOpen(!useUi.getState().commandOpen)
@@ -66,12 +97,24 @@ export function AppShell() {
 
   return (
     <div className="min-h-screen bg-background lg:flex">
-      <a href="#content" className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded-lg focus:bg-card focus:px-3 focus:py-2">
+      <a
+        href="#content"
+        className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded-lg focus:bg-card focus:px-3 focus:py-2"
+      >
         Skip to content
       </a>
+
+      {/* Desktop Navigation Sidebar / Rail */}
       <Sidebar />
-      <div className="flex min-w-0 flex-1 flex-col">
+
+      {/* Android Slide-over Navigation Drawer */}
+      <AndroidDrawer />
+
+      {/* Main Body */}
+      <div className="flex min-w-0 flex-1 flex-col pb-[env(safe-area-inset-bottom)]">
+        {/* Android Material Top App Bar */}
         <TopBar title={screen.title} backTo={screen.backTo} />
+
         {projectSwitcher ? (
           <div className="border-b border-border bg-card px-4 py-2 lg:hidden">
             <label className="block text-xs font-medium text-muted-foreground">
@@ -79,7 +122,7 @@ export function AppShell() {
               <select
                 value={projectFilter}
                 onChange={(event) => setProjectFilter(event.target.value)}
-                className="mt-1 min-h-12 w-full rounded-lg border border-border bg-card px-3 text-sm"
+                className="mt-1 min-h-10 w-full rounded-full border border-border bg-card px-3 text-xs"
               >
                 <option value="all">All projects</option>
                 {projects.map((project) => (
@@ -91,23 +134,31 @@ export function AppShell() {
             </label>
           </div>
         ) : null}
+
         <AnimatePresence mode="wait">
           <motion.main
             id="content"
             key={pathname}
-            className={form ? 'flex-1 px-4 py-4 lg:px-8 lg:py-8' : 'flex-1 px-4 py-5 pb-28 lg:px-8 lg:py-8 lg:pb-8'}
+            className={
+              form
+                ? 'flex-1 px-3 py-4 sm:px-6 sm:py-6 lg:px-8 lg:py-8'
+                : 'flex-1 px-3 py-4 pb-26 sm:px-6 sm:py-6 sm:pb-26 lg:px-8 lg:py-8 lg:pb-8'
+            }
             initial={reduce ? false : { opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={reduce ? undefined : { opacity: 0 }}
-            transition={{ duration: 0.2, ease: 'easeOut' }}
+            transition={{ duration: 0.18, ease: 'easeOut' }}
           >
             <PageBoundary resetKey={pathname}>
               <Outlet />
             </PageBoundary>
           </motion.main>
         </AnimatePresence>
+
+        {/* Android Material Bottom Navigation Bar */}
         {form ? null : <BottomNav />}
       </div>
+
       <CommandPalette />
       <ShortcutsDialog open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
     </div>

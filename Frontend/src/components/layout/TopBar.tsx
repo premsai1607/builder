@@ -1,6 +1,6 @@
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
 import * as Popover from '@radix-ui/react-popover'
-import { ArrowLeft, Bell, ChevronDown, Search } from 'lucide-react'
+import { ArrowLeft, Bell, ChevronDown, Menu, Search } from 'lucide-react'
 import { Link, useLocation } from 'react-router-dom'
 import { useAuth } from '@/context/AuthContext'
 import { useData } from '@/context/DataContext'
@@ -8,156 +8,194 @@ import { useUi } from '@/stores/ui'
 
 const mac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform)
 
-function crumbs(pathname: string): { label: string; to?: string }[] {
-  if (pathname === '/dashboard') return [{ label: 'Dashboard' }]
-  if (pathname === '/employees') return [{ label: 'People' }, { label: 'Employees' }]
-  if (pathname === '/employees/new') return [{ label: 'Employees', to: '/employees' }, { label: 'New employee' }]
-  if (pathname.startsWith('/employees/')) return [{ label: 'Employees', to: '/employees' }, { label: 'Edit employee' }]
-  if (pathname === '/projects/new') return [{ label: 'Projects', to: '/projects' }, { label: 'New project' }]
-  if (pathname.startsWith('/projects/')) return [{ label: 'Projects', to: '/projects' }, { label: 'Project' }]
-  if (pathname === '/projects') return [{ label: 'Projects' }]
-  if (pathname === '/assign') return [{ label: 'Projects' }, { label: 'Assign' }]
-  if (pathname === '/design') return [{ label: 'Settings' }, { label: 'Design system' }]
-  return [{ label: 'BuildPro' }]
-}
-
 export function TopBar({ title, backTo }: { title: string; backTo?: string }) {
   const { pathname } = useLocation()
-  const { user, logout } = useAuth()
+  const { user, tenantSlug, logout } = useAuth()
   const { projects, projectFilter, setProjectFilter, notifications, markNotificationsRead } = useData()
   const setCommandOpen = useUi((state) => state.setCommandOpen)
-  const setShortcutsOpen = useUi((state) => state.setShortcutsOpen)
-  const theme = useUi((state) => state.theme)
+  const setDrawerOpen = useUi((state) => state.setDrawerOpen)
   const setTheme = useUi((state) => state.setTheme)
   const unread = notifications.filter((item) => !item.read).length
-  const trail = crumbs(pathname)
+
+  const initial = user?.name ? user.name.charAt(0).toUpperCase() : 'U'
 
   return (
-    <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-border bg-card/90 px-4 backdrop-blur lg:px-6">
-      {backTo ? (
-        <Link to={backTo} className="flex h-12 w-12 items-center justify-center rounded-lg transition-colors duration-200 hover:bg-muted lg:hidden" aria-label="Go back">
-          <ArrowLeft size={20} />
-        </Link>
-      ) : null}
-      <div className="min-w-0 flex-1 lg:hidden">
-        <p className="truncate text-base font-semibold">{title}</p>
-      </div>
-      <nav className="hidden min-w-0 items-center gap-2 text-sm lg:flex" aria-label="Breadcrumb">
-        {trail.map((item, index) => (
-          <span key={item.label} className="flex min-w-0 items-center gap-2">
-            {index > 0 ? <span className="text-muted-foreground">/</span> : null}
-            {item.to ? (
-              <Link to={item.to} className="truncate text-muted-foreground transition-colors duration-200 hover:text-foreground">
-                {item.label}
-              </Link>
-            ) : (
-              <span className="truncate font-medium">{item.label}</span>
-            )}
-          </span>
-        ))}
-      </nav>
-      <button
-        type="button"
-        onClick={() => setCommandOpen(true)}
-        className="hidden h-10 max-w-md flex-1 items-center gap-2 rounded-lg border border-border bg-muted px-3 text-sm text-muted-foreground transition-colors duration-200 hover:bg-background lg:flex"
-      >
-        <Search size={16} />
-        <span className="flex-1 text-left">Search or jump to…</span>
-        <kbd className="rounded-md border border-border bg-card px-1.5 py-0.5 text-[11px]">{mac ? '⌘K' : 'Ctrl K'}</kbd>
-      </button>
-      {pathname === '/employees' || pathname === '/projects' || pathname === '/assign' ? (
-      <label className="hidden min-w-48 lg:block">
-        <span className="sr-only">Project</span>
-        <span className="relative block">
-          <select
-            value={projectFilter}
-            onChange={(event) => setProjectFilter(event.target.value)}
-            className="h-10 w-full appearance-none rounded-lg border border-border bg-card pr-9 pl-3 text-sm"
-            aria-label="Project switcher"
+    <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b border-border bg-card/95 px-3 backdrop-blur-md lg:px-6 shadow-xs">
+      {/* Left Section: Android Navigation Icon (Back or Hamburger) + Title */}
+      <div className="flex min-w-0 items-center gap-2">
+        {backTo ? (
+          <Link
+            to={backTo}
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-foreground transition-colors hover:bg-muted active:scale-95"
+            aria-label="Go back"
           >
-            <option value="all">All projects</option>
-            {projects.map((project) => (
-              <option key={project.id} value={project.id}>
-                {project.name}
-              </option>
-            ))}
-          </select>
-          <ChevronDown className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-muted-foreground" size={16} />
-        </span>
-      </label>
-      ) : null}
-      <button type="button" className="flex h-12 w-12 items-center justify-center rounded-lg transition-colors duration-200 hover:bg-muted lg:hidden" aria-label="Search" onClick={() => setCommandOpen(true)}>
-        <Search size={20} />
-      </button>
-      <Popover.Root>
-        <Popover.Trigger asChild>
+            <ArrowLeft size={20} />
+          </Link>
+        ) : (
           <button
             type="button"
-            className="relative flex h-12 w-12 items-center justify-center rounded-lg transition-colors duration-200 hover:bg-muted"
-            aria-label={`Notifications${unread ? `, ${unread} unread` : ''}`}
-            onClick={markNotificationsRead}
+            onClick={() => setDrawerOpen(true)}
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-foreground transition-colors hover:bg-muted active:scale-95 cursor-pointer"
+            aria-label="Open navigation drawer"
           >
-            <Bell size={20} />
-            {unread ? <span className="absolute top-2 right-2 h-2 w-2 rounded-full bg-primary" /> : null}
+            <Menu size={22} />
           </button>
-        </Popover.Trigger>
-        <Popover.Portal>
-          <Popover.Content align="end" sideOffset={8} className="z-50 w-80 rounded-xl border border-border bg-card p-2 shadow-popover">
-            <p className="px-2 py-2 text-sm font-semibold">Notifications</p>
-            <ul>
-              {notifications.map((item) => (
-                <li key={item.id} className="rounded-lg px-2 py-3 hover:bg-muted">
-                  <p className="text-sm font-medium">{item.title}</p>
-                  <p className="text-xs text-muted-foreground">{item.body}</p>
-                  <p className="mt-1 text-xs text-muted-foreground">{item.time}</p>
-                </li>
+        )}
+
+        <div className="min-w-0">
+          <div className="flex items-center gap-2">
+            <h1 className="truncate text-base font-semibold text-foreground lg:text-lg tracking-tight">
+              {title}
+            </h1>
+            {tenantSlug ? (
+              <span className="hidden sm:inline-flex items-center gap-1 rounded-full border border-primary/20 bg-primary/10 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-primary">
+                {tenantSlug}
+              </span>
+            ) : null}
+          </div>
+        </div>
+      </div>
+
+      {/* Middle Desktop Breadcrumbs & Search */}
+      <div className="hidden min-w-0 flex-1 items-center justify-center gap-3 px-4 lg:flex">
+        <button
+          type="button"
+          onClick={() => setCommandOpen(true)}
+          className="flex h-9 w-full max-w-sm items-center gap-2.5 rounded-full border border-border/80 bg-muted/60 px-3.5 text-xs text-muted-foreground transition-colors hover:bg-background hover:text-foreground shadow-xs cursor-pointer"
+        >
+          <Search size={15} />
+          <span className="flex-1 text-left">Search anything…</span>
+          <kbd className="rounded-md border border-border bg-card px-1.5 py-0.5 text-[10px] font-mono">{mac ? '⌘K' : 'Ctrl K'}</kbd>
+        </button>
+
+        {pathname === '/employees' || pathname === '/projects' || pathname === '/assign' ? (
+          <div className="relative">
+            <select
+              value={projectFilter}
+              onChange={(event) => setProjectFilter(event.target.value)}
+              className="h-9 appearance-none rounded-full border border-border bg-card pr-8 pl-3 text-xs font-medium text-foreground shadow-xs cursor-pointer"
+              aria-label="Project switcher"
+            >
+              <option value="all">All projects</option>
+              {projects.map((project) => (
+                <option key={project.id} value={project.id}>
+                  {project.name}
+                </option>
               ))}
-            </ul>
-          </Popover.Content>
-        </Popover.Portal>
-      </Popover.Root>
-      <DropdownMenu.Root>
-        <DropdownMenu.Trigger asChild>
-          <button type="button" className="flex min-h-12 items-center gap-2 rounded-lg px-1 transition-colors duration-200 hover:bg-muted lg:px-2" aria-label="Profile menu">
-            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary text-sm font-semibold text-primary-foreground">{user?.name.slice(0, 1)}</span>
-            <span className="hidden text-left lg:block">
-              <span className="block text-sm font-semibold">{user?.name}</span>
-              <span className="block text-xs text-muted-foreground">{user?.role}</span>
-            </span>
-          </button>
-        </DropdownMenu.Trigger>
-        <DropdownMenu.Portal>
-          <DropdownMenu.Content align="end" className="z-50 w-60 rounded-xl border border-border bg-card p-1 shadow-popover">
-            <div className="px-3 py-2">
-              <p className="text-sm font-semibold">{user?.name}</p>
-              <p className="text-xs text-muted-foreground">{user?.email}</p>
-            </div>
-            <p className="px-3 pt-2 text-[11px] font-medium tracking-wide text-muted-foreground uppercase">Appearance</p>
-            {(['light', 'dark', 'system'] as const).map((mode) => (
-              <DropdownMenu.Item
-                key={mode}
-                className="flex min-h-10 cursor-pointer items-center justify-between rounded-lg px-3 text-sm capitalize outline-none data-[highlighted]:bg-muted"
-                onSelect={() => setTheme(mode)}
-              >
-                {mode}
-                {theme === mode ? <span aria-hidden>•</span> : null}
-              </DropdownMenu.Item>
-            ))}
-            <DropdownMenu.Item
-              className="flex min-h-10 cursor-pointer items-center rounded-lg px-3 text-sm outline-none data-[highlighted]:bg-muted"
-              onSelect={() => setShortcutsOpen(true)}
+            </select>
+            <ChevronDown className="pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2 text-muted-foreground" size={14} />
+          </div>
+        ) : null}
+      </div>
+
+      {/* Right Section: Action Buttons (Search, Notifications, Profile) */}
+      <div className="flex items-center gap-1 shrink-0">
+        <button
+          type="button"
+          className="flex h-10 w-10 items-center justify-center rounded-full text-foreground transition-colors hover:bg-muted active:scale-95 cursor-pointer lg:hidden"
+          aria-label="Search"
+          onClick={() => setCommandOpen(true)}
+        >
+          <Search size={19} />
+        </button>
+
+        {/* Notifications Popover */}
+        <Popover.Root>
+          <Popover.Trigger asChild>
+            <button
+              type="button"
+              className="relative flex h-10 w-10 items-center justify-center rounded-full text-foreground transition-colors hover:bg-muted active:scale-95 cursor-pointer"
+              aria-label={`Notifications${unread ? `, ${unread} unread` : ''}`}
+              onClick={markNotificationsRead}
             >
-              Keyboard shortcuts
-            </DropdownMenu.Item>
-            <DropdownMenu.Item
-              className="flex min-h-12 cursor-pointer items-center rounded-lg px-3 text-sm outline-none data-[highlighted]:bg-muted"
-              onSelect={() => logout()}
+              <Bell size={19} />
+              {unread ? (
+                <span className="absolute top-2 right-2 flex h-2 w-2 rounded-full bg-primary ring-2 ring-card animate-pulse" />
+              ) : null}
+            </button>
+          </Popover.Trigger>
+          <Popover.Portal>
+            <Popover.Content align="end" sideOffset={8} className="z-50 w-80 rounded-2xl border border-border bg-card p-3 shadow-popover">
+              <div className="flex items-center justify-between pb-2 border-b border-border">
+                <p className="text-xs font-semibold text-foreground uppercase tracking-wider">Notifications</p>
+                {unread ? <span className="text-[10px] bg-primary/10 text-primary font-bold px-2 py-0.5 rounded-full">{unread} new</span> : null}
+              </div>
+              <ul className="mt-2 divide-y divide-border">
+                {notifications.length === 0 ? (
+                  <li className="py-4 text-center text-xs text-muted-foreground">No notifications yet</li>
+                ) : (
+                  notifications.map((item) => (
+                    <li key={item.id} className="py-2.5 hover:bg-muted/50 rounded-lg px-2 transition">
+                      <p className="text-xs font-medium text-foreground">{item.title}</p>
+                      <p className="text-[11px] text-muted-foreground mt-0.5">{item.body}</p>
+                      <p className="mt-1 text-[10px] text-muted-foreground/80 font-mono">{item.time}</p>
+                    </li>
+                  ))
+                )}
+              </ul>
+            </Popover.Content>
+          </Popover.Portal>
+        </Popover.Root>
+
+        {/* Profile Avatar Dropdown */}
+        <DropdownMenu.Root>
+          <DropdownMenu.Trigger asChild>
+            <button
+              type="button"
+              className="flex h-10 items-center gap-2 rounded-full p-1 transition hover:bg-muted active:scale-95 cursor-pointer"
+              aria-label="Profile menu"
             >
-              Log out
-            </DropdownMenu.Item>
-          </DropdownMenu.Content>
-        </DropdownMenu.Portal>
-      </DropdownMenu.Root>
+              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-primary font-bold text-xs text-primary-foreground shadow-xs ring-2 ring-primary/20">
+                {initial}
+              </span>
+              <span className="hidden text-left lg:block pr-1">
+                <span className="block text-xs font-semibold text-foreground leading-tight">{user?.name}</span>
+                <span className="block text-[10px] text-muted-foreground">{user?.role}</span>
+              </span>
+            </button>
+          </DropdownMenu.Trigger>
+          <DropdownMenu.Portal>
+            <DropdownMenu.Content align="end" sideOffset={8} className="z-50 w-60 rounded-2xl border border-border bg-card p-2 shadow-popover">
+              <div className="px-3 py-2 border-b border-border">
+                <p className="text-xs font-semibold text-foreground">{user?.name}</p>
+                <p className="text-[11px] text-muted-foreground truncate">{user?.email}</p>
+                {tenantSlug && (
+                  <p className="text-[10px] text-primary font-mono mt-1">tenant_{tenantSlug.replace(/-/g, '_')}</p>
+                )}
+              </div>
+
+              <div className="py-1">
+                <p className="px-3 pt-1 text-[10px] font-semibold tracking-wider text-muted-foreground uppercase">Theme</p>
+                <div className="grid grid-cols-2 gap-1 p-1">
+                  <button
+                    type="button"
+                    onClick={() => setTheme('light')}
+                    className="flex h-8 items-center justify-center rounded-lg text-xs font-medium hover:bg-muted text-foreground transition cursor-pointer"
+                  >
+                    Light
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setTheme('dark')}
+                    className="flex h-8 items-center justify-center rounded-lg text-xs font-medium hover:bg-muted text-foreground transition cursor-pointer"
+                  >
+                    Dark
+                  </button>
+                </div>
+              </div>
+
+              <div className="border-t border-border pt-1">
+                <DropdownMenu.Item
+                  className="flex min-h-9 cursor-pointer items-center rounded-xl px-3 text-xs font-medium text-destructive transition hover:bg-destructive/10 outline-none"
+                  onSelect={() => logout()}
+                >
+                  Sign Out
+                </DropdownMenu.Item>
+              </div>
+            </DropdownMenu.Content>
+          </DropdownMenu.Portal>
+        </DropdownMenu.Root>
+      </div>
     </header>
   )
 }

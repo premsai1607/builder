@@ -19,7 +19,7 @@ import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { DetailDrawer, DetailRow } from '@/components/ui/detail-drawer'
 import { EmptyState, PageFrame } from '@/components/ui/empty-state'
 import { Input } from '@/components/ui/input'
-import { PageHeader } from '@/components/ui/page-header'
+import { Fab, PageHeader } from '@/components/ui/page-header'
 import { RowMenu } from '@/components/ui/row-menu'
 import { Select } from '@/components/ui/select'
 import { StatusChip } from '@/components/ui/status-chip'
@@ -538,6 +538,7 @@ export function StockEntries() {
         onConfirm={handleDeleteConfirm}
         onClose={() => setDeleteTarget(null)}
       />
+      <Fab label="Stock entry" onClick={() => navigate('/stock-entries/new')} />
     </PageFrame>
   )
 }

@@ -31,6 +31,8 @@ type UiState = {
   setCommandOpen: (open: boolean) => void
   shortcutsOpen: boolean
   setShortcutsOpen: (open: boolean) => void
+  drawerOpen: boolean
+  setDrawerOpen: (open: boolean) => void
 }
 
 const builtInViews: SavedView[] = [
@@ -73,6 +75,8 @@ export const useUi = create<UiState>()(
       setCommandOpen: (commandOpen) => set({ commandOpen }),
       shortcutsOpen: false,
       setShortcutsOpen: (shortcutsOpen) => set({ shortcutsOpen }),
+      drawerOpen: false,
+      setDrawerOpen: (drawerOpen) => set({ drawerOpen }),
     }),
     {
       name: 'buildpro.ui',

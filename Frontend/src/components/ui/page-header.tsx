@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { Plus } from 'lucide-react'
 
 export function PageHeader({
   title,
@@ -10,25 +11,37 @@ export function PageHeader({
   children?: ReactNode
 }) {
   return (
-    <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
-        {description ? <p className="mt-1 max-w-2xl text-sm text-muted-foreground">{description}</p> : null}
+        <h1 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">{title}</h1>
+        {description ? (
+          <p className="mt-1 text-xs text-muted-foreground sm:text-sm">{description}</p>
+        ) : null}
       </div>
-      <div className="hidden lg:flex lg:gap-2">{children}</div>
+      {children ? <div className="hidden sm:flex sm:items-center sm:gap-2">{children}</div> : null}
     </div>
   )
 }
 
-export function Fab({ label, onClick }: { label: string; onClick: () => void }) {
+export function Fab({
+  label,
+  onClick,
+  showLabel = false,
+}: {
+  label: string
+  onClick: () => void
+  showLabel?: boolean
+}) {
   return (
     <button
       type="button"
       aria-label={label}
+      title={label}
       onClick={onClick}
-      className="fixed right-4 bottom-24 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-primary text-2xl font-medium text-primary-foreground shadow-popover transition-transform duration-200 active:scale-95 lg:hidden"
+      className="fixed right-4 bottom-22 z-40 flex h-14 min-w-14 items-center justify-center gap-2 rounded-2xl bg-primary px-4 text-primary-foreground shadow-lg shadow-primary/30 transition-all duration-200 hover:shadow-xl active:scale-95 cursor-pointer sm:right-8 sm:bottom-22"
     >
-      +
+      <Plus size={24} className="stroke-[2.5]" />
+      {showLabel ? <span className="text-xs font-semibold">{label}</span> : null}
     </button>
   )
 }

@@ -27,7 +27,6 @@ export function Login() {
       try {
         const list = await tenantApi.listPublicCompanies();
         setCompanies(list);
-        // If query param matches or only 1 company exists, select it
         if (!companySlug && list.length > 0) {
           setCompanySlug(list[0].slug);
         }
@@ -52,7 +51,6 @@ export function Login() {
         return;
       }
 
-      // If company slug is provided, authenticate against that company's isolated database
       if (companySlug.trim()) {
         const loggedUser = await login(email, password, companySlug.trim());
         if (!loggedUser) {
@@ -65,7 +63,6 @@ export function Login() {
         return;
       }
 
-      // Fallback without slug
       const loggedUser = await login(email, password);
       if (!loggedUser) {
         setError('Invalid credentials.');
@@ -81,40 +78,39 @@ export function Login() {
   }
 
   return (
-    <main className="grid min-h-screen place-items-center bg-background px-4 py-10">
+    <main className="grid min-h-screen place-items-center bg-background px-4 py-8">
       <form
         onSubmit={submit}
-        className="w-full max-w-[440px] rounded-2xl border border-border bg-card p-8 shadow-card space-y-5"
+        className="w-full max-w-[440px] rounded-3xl border border-border/80 bg-card p-6 sm:p-8 shadow-card space-y-5"
         noValidate
       >
         {/* Brand header */}
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-sm font-semibold text-primary-foreground shadow-sm">
+            <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-primary text-sm font-bold text-primary-foreground shadow-xs">
               BP
             </span>
             <div>
-              <p className="text-sm font-semibold">BuildPro</p>
-              <p className="text-xs text-muted-foreground">Multi-Tenant Construction Platform</p>
+              <p className="text-sm font-bold text-foreground">BuildPro</p>
+              <p className="text-xs text-muted-foreground">Mobile & Fleet Construction App</p>
             </div>
           </div>
 
-          {/* Quick link to Super Admin */}
           <button
             type="button"
             onClick={() => navigate('/superadmin/login')}
-            className="text-xs text-muted-foreground hover:text-primary flex items-center gap-1 cursor-pointer transition"
+            className="text-xs text-muted-foreground hover:text-primary flex items-center gap-1 cursor-pointer transition rounded-full px-2.5 py-1 hover:bg-muted"
             title="Super Admin Portal"
           >
             <Shield className="w-3.5 h-3.5 text-primary" />
-            <span className="font-medium">Master Admin</span>
+            <span className="font-medium">Master</span>
           </button>
         </div>
 
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground">Sign in to Company</h1>
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">Sign in to Company</h1>
           <p className="mt-1 text-xs text-muted-foreground">
-            Access your company's dedicated database and workspace.
+            Access your company's isolated database and operations.
           </p>
         </div>
 
@@ -127,7 +123,7 @@ export function Login() {
             </label>
             {companies.length > 0 && (
               <span className="text-[11px] text-muted-foreground">
-                {companies.length} active {companies.length === 1 ? 'company' : 'companies'}
+                {companies.length} active
               </span>
             )}
           </div>
@@ -137,7 +133,7 @@ export function Login() {
               <select
                 value={companySlug}
                 onChange={(e) => setCompanySlug(e.target.value)}
-                className="w-full h-10 rounded-xl border border-input bg-background px-3 py-1 text-sm shadow-sm focus:outline-none focus:ring-1 focus:ring-primary transition cursor-pointer"
+                className="w-full h-11 rounded-full border border-input bg-background px-4 py-1 text-xs sm:text-sm shadow-xs focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition cursor-pointer"
               >
                 <option value="">-- Select Company or Type Custom Slug --</option>
                 {companies.map((c) => (
@@ -147,7 +143,7 @@ export function Login() {
                 ))}
               </select>
 
-              <div className="flex items-center gap-1 text-[11px] text-muted-foreground font-mono">
+              <div className="flex items-center gap-1 text-[11px] text-muted-foreground font-mono px-1">
                 <Database className="w-3 h-3 text-primary" />
                 <span>Dedicated DB:</span>
                 <strong className="text-foreground">
@@ -162,7 +158,7 @@ export function Login() {
               onChange={(e) => setCompanySlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ''))}
               placeholder="e.g. acme-corp"
               required
-              className="w-full h-10 rounded-xl border border-input bg-background px-3 py-1 text-sm font-mono shadow-sm focus:outline-none focus:ring-1 focus:ring-primary transition"
+              className="w-full h-11 rounded-full border border-input bg-background px-4 py-1 text-xs sm:text-sm font-mono shadow-xs focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition"
             />
           )}
         </div>
@@ -195,18 +191,18 @@ export function Login() {
         </div>
 
         {error && (
-          <div className="p-3 bg-destructive/10 border border-destructive/20 rounded-xl text-xs text-destructive font-medium">
+          <div className="p-3 bg-destructive/10 border border-destructive/20 rounded-2xl text-xs text-destructive font-medium">
             {error}
           </div>
         )}
 
-        <Button className="w-full h-10 rounded-xl shadow-sm text-sm font-semibold" type="submit" disabled={pending}>
-          {pending ? 'Connecting to Company Database...' : 'Sign in to Company Workspace'}
+        <Button className="w-full h-12 rounded-full shadow-xs text-xs sm:text-sm font-semibold" type="submit" disabled={pending}>
+          {pending ? 'Connecting to Database...' : 'Sign in to Workspace'}
         </Button>
 
         {/* Footer Links */}
         <div className="pt-2 border-t border-border flex items-center justify-between text-xs text-muted-foreground">
-          <span>Need to provision a new company?</span>
+          <span>Need a new company?</span>
           <button
             type="button"
             onClick={() => navigate('/superadmin/login')}

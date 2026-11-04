@@ -8,11 +8,13 @@ import { ErrorState, PageFrame } from '@/components/ui/empty-state'
 import { DashboardSkeleton } from '@/components/ui/skeleton'
 import { StatCard } from '@/components/ui/stat-card'
 import { StatusChip } from '@/components/ui/status-chip'
+import { Fab } from '@/components/ui/page-header'
 import { useAuth } from '@/context/AuthContext'
 import { useData } from '@/context/DataContext'
 import { useDashboardQuery } from '@/lib/employee-api'
 import { formatInr } from '@/lib/format'
 import { soon } from '@/lib/soon'
+import { Building2, Plus, UserPlus, Package, ArrowUpRight } from 'lucide-react'
 
 function compactInr(value: number) {
   const sign = value < 0 ? '-' : ''
@@ -72,33 +74,74 @@ export function Dashboard() {
 
   return (
     <PageFrame>
-      <div className="flex flex-wrap items-end justify-between gap-3">
+      {/* Android Hero Greeting Banner */}
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
             {hello}, {firstName}
           </h1>
-          <p className="mt-1 text-sm text-muted-foreground">{today}. Here is what needs a decision.</p>
+          <p className="mt-0.5 text-xs sm:text-sm text-muted-foreground">{today}. Here is what needs attention.</p>
         </div>
+
+        {/* Desktop Action Buttons */}
         <div className="hidden flex-wrap gap-2 lg:flex">
-          <Button variant="secondary" onClick={() => navigate('/employees/new')}>Add employee</Button>
-          <Button variant="secondary" onClick={() => navigate('/projects/new')}>New project</Button>
-          <Button variant="secondary" onClick={() => navigate('/assign')}>Assign project</Button>
-          <Button variant="secondary" onClick={() => soon('Stock issue')}>Issue stock</Button>
+          <Button variant="secondary" size="sm" onClick={() => navigate('/employees/new')}>Add employee</Button>
+          <Button variant="secondary" size="sm" onClick={() => navigate('/projects/new')}>New project</Button>
+          <Button variant="secondary" size="sm" onClick={() => navigate('/assign')}>Assign project</Button>
+          <Button variant="secondary" size="sm" onClick={() => soon('Stock issue')}>Issue stock</Button>
         </div>
       </div>
 
-      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Summary">
+      {/* Android Material 3 Quick Action Chips (Mobile Horizontal Scroll) */}
+      <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-1 lg:hidden">
+        <button
+          type="button"
+          onClick={() => navigate('/projects/new')}
+          className="flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-border bg-card px-3.5 text-xs font-semibold text-foreground shadow-xs active:scale-95"
+        >
+          <Building2 size={14} className="text-primary" />
+          <span>New project</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => navigate('/employees/new')}
+          className="flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-border bg-card px-3.5 text-xs font-semibold text-foreground shadow-xs active:scale-95"
+        >
+          <UserPlus size={14} className="text-primary" />
+          <span>Add employee</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => navigate('/customers/new')}
+          className="flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-border bg-card px-3.5 text-xs font-semibold text-foreground shadow-xs active:scale-95"
+        >
+          <Plus size={14} className="text-primary" />
+          <span>New customer</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => navigate('/items/new')}
+          className="flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-border bg-card px-3.5 text-xs font-semibold text-foreground shadow-xs active:scale-95"
+        >
+          <Package size={14} className="text-primary" />
+          <span>Add item</span>
+        </button>
+      </div>
+
+      {/* Material 3 KPI Cards */}
+      <section className="grid gap-3 sm:gap-4 grid-cols-2 xl:grid-cols-4" aria-label="Summary">
         <StatCard label="Active projects" value={<CountUp value={activeCount} format={(value) => String(Math.round(value))} />} hint="On site or in progress" trend={trendLabel(trends?.projects)} spark={trends?.projects ?? []} />
         <StatCard label="Today's follow-ups" value={<CountUp value={stats.followUpsToday} format={(value) => String(Math.round(value))} />} hint="Calls and site visits" trend={trendLabel(trends?.followUps)} spark={trends?.followUps ?? []} />
         <StatCard label="Purchase requests" value={<CountUp value={stats.pendingPurchaseRequests} format={(value) => String(Math.round(value))} />} hint="Waiting for approval" trend={trendLabel(trends?.purchases)} spark={trends?.purchases ?? []} />
         <StatCard label="Payments due" value={<CountUp value={stats.paymentsDueAmount} format={(value) => formatInr(Math.round(value))} />} hint={`${stats.paymentsDue} bills this week`} trend={trendLabel(trends?.payments, true, true)} spark={trends?.payments ?? []} />
       </section>
 
+      {/* Charts & Tasks Section */}
       <section className="grid gap-4 lg:grid-cols-5">
-        <article className="rounded-xl border border-border bg-card p-5 shadow-card lg:col-span-3">
+        <article className="rounded-3xl border border-border/80 bg-card p-4 sm:p-5 shadow-xs lg:col-span-3">
           <div className="flex items-center justify-between gap-3">
-            <h2 className="text-sm font-semibold">Cash in and out</h2>
-            <p className="text-xs text-muted-foreground">
+            <h2 className="text-xs sm:text-sm font-semibold tracking-tight text-foreground">Cash in and out</h2>
+            <p className="text-[11px] text-muted-foreground">
               <span className="mr-3 inline-flex items-center gap-1"><span className="size-1.5 rounded-full bg-success" /> In</span>
               <span className="inline-flex items-center gap-1"><span className="size-1.5 rounded-full bg-primary" /> Out</span>
             </p>
@@ -107,35 +150,36 @@ export function Dashboard() {
             <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 480, height: 240 }}>
               <BarChart data={cashflow} barGap={4}>
                 <CartesianGrid stroke="var(--border)" vertical={false} />
-                <XAxis dataKey="month" tick={{ fill: 'var(--muted-foreground)', fontSize: 12 }} axisLine={false} tickLine={false} />
-                <YAxis tickFormatter={compactInr} tick={{ fill: 'var(--muted-foreground)', fontSize: 12 }} axisLine={false} tickLine={false} width={72} />
+                <XAxis dataKey="month" tick={{ fill: 'var(--muted-foreground)', fontSize: 11 }} axisLine={false} tickLine={false} />
+                <YAxis tickFormatter={compactInr} tick={{ fill: 'var(--muted-foreground)', fontSize: 11 }} axisLine={false} tickLine={false} width={64} />
                 <Tooltip
                   formatter={(value) => formatInr(Number(value ?? 0))}
-                  contentStyle={{ background: 'var(--card)', border: '1px solid var(--border)', borderRadius: 12, color: 'var(--foreground)' }}
+                  contentStyle={{ background: 'var(--card)', border: '1px solid var(--border)', borderRadius: 16, color: 'var(--foreground)' }}
                 />
-                <Bar dataKey="inflow" name="Cash in" fill="var(--success)" radius={[4, 4, 0, 0]} isAnimationActive={!reduce} />
-                <Bar dataKey="outflow" name="Cash out" fill="var(--primary)" radius={[4, 4, 0, 0]} isAnimationActive={!reduce} />
+                <Bar dataKey="inflow" name="Cash in" fill="var(--success)" radius={[6, 6, 0, 0]} isAnimationActive={!reduce} />
+                <Bar dataKey="outflow" name="Cash out" fill="var(--primary)" radius={[6, 6, 0, 0]} isAnimationActive={!reduce} />
               </BarChart>
             </ResponsiveContainer>
           </div>
         </article>
-        <article className="rounded-xl border border-border bg-card p-5 shadow-card lg:col-span-2">
-          <h2 className="text-sm font-semibold">Today's tasks</h2>
+
+        <article className="rounded-3xl border border-border/80 bg-card p-4 sm:p-5 shadow-xs lg:col-span-2">
+          <h2 className="text-xs sm:text-sm font-semibold tracking-tight text-foreground">Today's tasks</h2>
           <ul className="mt-3 space-y-1">
             {tasks.map((task) => {
               const checked = done.includes(task.id)
               return (
                 <li key={task.id}>
-                  <label className="flex min-h-12 cursor-pointer items-start gap-3 rounded-lg px-1 py-2 hover:bg-muted">
+                  <label className="flex min-h-11 cursor-pointer items-start gap-3 rounded-2xl px-2 py-2 transition hover:bg-muted/60 active:scale-[0.99]">
                     <input
                       type="checkbox"
-                      className="mt-1"
+                      className="mt-1 accent-primary rounded"
                       checked={checked}
                       onChange={() => setDone((current) => (current.includes(task.id) ? current.filter((id) => id !== task.id) : [...current, task.id]))}
                     />
                     <span>
-                      <span className={`block text-sm ${checked ? 'text-muted-foreground line-through' : 'font-medium'}`}>{task.title}</span>
-                      <span className="block text-xs text-muted-foreground">{task.detail}</span>
+                      <span className={`block text-xs sm:text-sm ${checked ? 'text-muted-foreground line-through' : 'font-medium text-foreground'}`}>{task.title}</span>
+                      <span className="block text-[11px] text-muted-foreground">{task.detail}</span>
                     </span>
                   </label>
                 </li>
@@ -145,19 +189,26 @@ export function Dashboard() {
         </article>
       </section>
 
-      <section className="grid gap-4 lg:grid-cols-3">
-        <article className="rounded-xl border border-border bg-card p-5 shadow-card">
-          <h2 className="text-sm font-semibold">Project progress</h2>
-          <ul className="mt-4 space-y-4">
-            {projectList.length === 0 ? <li className="text-sm text-muted-foreground">No projects in this view.</li> : null}
-            {projectList.map((project) => (
+      {/* Progress & Due Section */}
+      <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <article className="rounded-3xl border border-border/80 bg-card p-4 sm:p-5 shadow-xs sm:col-span-2 lg:col-span-1">
+          <div className="flex items-center justify-between">
+            <h2 className="text-xs sm:text-sm font-semibold tracking-tight text-foreground">Project progress</h2>
+            <Link to="/projects" className="text-xs font-semibold text-primary hover:underline flex items-center gap-0.5">
+              <span>View all</span>
+              <ArrowUpRight size={13} />
+            </Link>
+          </div>
+          <ul className="mt-3 space-y-3">
+            {projectList.length === 0 ? <li className="text-xs text-muted-foreground">No projects yet.</li> : null}
+            {projectList.slice(0, 4).map((project) => (
               <li key={project.id}>
-                <Link to={`/projects/${project.id}`} className="block rounded-lg transition-colors duration-200 hover:bg-muted">
-                  <span className="flex items-center justify-between gap-3 text-sm">
-                    <span className="font-medium">{project.name}</span>
+                <Link to={`/projects/${project.id}`} className="block rounded-2xl p-2 transition hover:bg-muted/60 active:scale-[0.99]">
+                  <span className="flex items-center justify-between gap-3 text-xs sm:text-sm">
+                    <span className="font-semibold text-foreground">{project.name}</span>
                     <StatusChip status={project.status} />
                   </span>
-                  <span className="mt-2 block h-1.5 overflow-hidden rounded-full bg-muted">
+                  <span className="mt-2 block h-2 overflow-hidden rounded-full bg-muted">
                     <motion.span
                       className="block h-full rounded-full bg-primary"
                       initial={reduce ? false : { width: 0 }}
@@ -165,43 +216,56 @@ export function Dashboard() {
                       transition={{ duration: 0.55, ease: 'easeOut' }}
                     />
                   </span>
-                  <span className="mt-1 block text-xs text-muted-foreground">{project.progress}% · {formatInr(Number(project.expectedBudget) || 0)}</span>
+                  <span className="mt-1 block text-[11px] text-muted-foreground">{project.progress}% completed · {formatInr(Number(project.expectedBudget) || 0)}</span>
                 </Link>
               </li>
             ))}
           </ul>
         </article>
-        <article className="rounded-xl border border-border bg-card p-5 shadow-card">
-          <h2 className="text-sm font-semibold">Low stock</h2>
-          {stock.length === 0 ? <p className="mt-4 text-sm text-muted-foreground">Nothing is below its reorder level for this project.</p> : null}
-          <ul className="mt-3 divide-y divide-border">
+
+        <article className="rounded-3xl border border-border/80 bg-card p-4 sm:p-5 shadow-xs">
+          <div className="flex items-center justify-between">
+            <h2 className="text-xs sm:text-sm font-semibold tracking-tight text-foreground">Low stock items</h2>
+            <Link to="/items" className="text-xs font-semibold text-primary hover:underline flex items-center gap-0.5">
+              <span>Inventory</span>
+              <ArrowUpRight size={13} />
+            </Link>
+          </div>
+          {stock.length === 0 ? <p className="mt-3 text-xs text-muted-foreground">All items above reorder levels.</p> : null}
+          <ul className="mt-2 divide-y divide-border">
             {stock.map((item) => (
-              <li key={item.id} className="flex items-center justify-between gap-3 py-3">
-                <span>
-                  <span className="block text-sm font-medium">{item.item}</span>
-                  <span className="block text-xs text-muted-foreground">On hand {item.onHand} · reorder {item.reorder}</span>
-                </span>
+              <li key={item.id} className="flex items-center justify-between gap-3 py-2.5">
+                <div>
+                  <span className="block text-xs sm:text-sm font-medium text-foreground">{item.item}</span>
+                  <span className="block text-[11px] text-muted-foreground">On hand: {item.onHand} · Min: {item.reorder}</span>
+                </div>
                 <StatusChip status="Low" />
               </li>
             ))}
           </ul>
         </article>
-        <article className="rounded-xl border border-border bg-card p-5 shadow-card">
-          <h2 className="text-sm font-semibold">Payments due</h2>
-          <p className="mt-1 text-2xl font-semibold tracking-tight tabular-nums">{formatInr(Number(stats.paymentsDueAmount) || 0)}</p>
-          <ul className="mt-3 divide-y divide-border">
+
+        <article className="rounded-3xl border border-border/80 bg-card p-4 sm:p-5 shadow-xs">
+          <div className="flex items-center justify-between">
+            <h2 className="text-xs sm:text-sm font-semibold tracking-tight text-foreground">Pending payments</h2>
+            <span className="text-xs font-bold font-mono text-primary">{formatInr(Number(stats.paymentsDueAmount) || 0)}</span>
+          </div>
+          <ul className="mt-2 divide-y divide-border">
             {bills.map((bill) => (
-              <li key={bill.id} className="py-3">
-                <span className="flex items-center justify-between gap-3 text-sm">
-                  <span className="font-medium">{bill.vendor}</span>
-                  <span className="tabular-nums">{formatInr(bill.amount)}</span>
+              <li key={bill.id} className="py-2.5">
+                <span className="flex items-center justify-between gap-3 text-xs sm:text-sm">
+                  <span className="font-medium text-foreground">{bill.vendor}</span>
+                  <span className="font-semibold tabular-nums text-foreground">{formatInr(bill.amount)}</span>
                 </span>
-                <span className="block text-xs text-muted-foreground">{bill.project} · {bill.due}</span>
+                <span className="block text-[11px] text-muted-foreground">{bill.project} · {bill.due}</span>
               </li>
             ))}
           </ul>
         </article>
       </section>
+
+      {/* Floating Action Button (FAB) on Dashboard */}
+      <Fab label="New Project" onClick={() => navigate('/projects/new')} />
     </PageFrame>
   )
 }

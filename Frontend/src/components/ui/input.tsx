@@ -34,7 +34,7 @@ export function Field({ label, required, optional, error, valid, hint, children 
 }
 
 const controlClass =
-  'w-full min-h-12 rounded-lg border bg-card px-3 text-sm text-foreground outline-none placeholder:text-muted-foreground'
+  'w-full min-h-11 sm:min-h-12 rounded-xl sm:rounded-2xl border bg-card px-3.5 text-xs sm:text-sm text-foreground outline-none transition-all placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/20 shadow-xs'
 
 type TextFieldProps = InputHTMLAttributes<HTMLInputElement> & {
   label: string
@@ -153,3 +153,5 @@ export function DateField({ label, required, optional, value, onChange, error, v
     </Field>
   )
 }
+
+export const Textarea = TextArea;
