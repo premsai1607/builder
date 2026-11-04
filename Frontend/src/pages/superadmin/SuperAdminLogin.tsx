@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
-import { Navigate, useNavigate, Link } from 'react-router-dom';
-import { Shield, Lock, Mail, Server, ArrowRight, Sparkles, AlertCircle } from 'lucide-react';
+import { Navigate, useNavigate } from 'react-router-dom';
+import { Lock, Mail, ArrowRight, Sparkles, AlertCircle, Building2 } from 'lucide-react';
 import { useSuperAdmin } from '@/context/SuperAdminContext';
 import { toast } from 'sonner';
 
@@ -19,7 +19,7 @@ export function SuperAdminLogin() {
 
   const handleFillDemo = () => {
     setEmail('superadmin@platform.com');
-    setPassword('SuperAdmin@Secure123!');
+    setPassword('SuperAdmin@Secure1');
     setError(null);
   };
 
@@ -38,7 +38,7 @@ export function SuperAdminLogin() {
       toast.success('Authenticated as Super Administrator');
       navigate('/superadmin');
     } catch (err: any) {
-      setError(err.message || 'Login failed');
+      setError(err.message || 'Login failed. Please check master credentials.');
       toast.error('Authentication failed');
     } finally {
       setLoading(false);
@@ -46,124 +46,117 @@ export function SuperAdminLogin() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col justify-center items-center p-4 relative overflow-hidden">
-      {/* Background radial glow */}
-      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-gradient-to-tr from-emerald-500/10 via-teal-500/15 to-cyan-500/10 rounded-full blur-3xl pointer-events-none" />
-
-      <div className="w-full max-w-md relative z-10">
+    <main className="grid min-h-screen place-items-center bg-background px-4 py-10">
+      <form
+        onSubmit={handleSubmit}
+        className="w-full max-w-[440px] rounded-2xl border border-border bg-card p-8 shadow-card space-y-5"
+        noValidate
+      >
         {/* Brand header */}
-        <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center p-3 rounded-2xl bg-gradient-to-tr from-emerald-500/20 to-teal-500/20 border border-emerald-500/30 shadow-lg shadow-emerald-500/10 mb-4">
-            <Shield className="w-8 h-8 text-emerald-400" />
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-sm font-semibold text-primary-foreground shadow-sm">
+              BP
+            </span>
+            <div>
+              <p className="text-sm font-semibold text-foreground">BuildPro</p>
+              <p className="text-xs text-muted-foreground">Master Console & Multi-Tenant Fleet</p>
+            </div>
           </div>
-          <h1 className="text-2xl font-bold tracking-tight text-white flex items-center justify-center gap-2">
-            Super Admin Console
-          </h1>
-          <p className="text-sm text-slate-400 mt-1">
-            Master Database & Multi-Tenant Fleet Management
+
+          <span className="text-[11px] bg-primary/10 border border-primary/20 text-primary font-mono px-2 py-0.5 rounded-full font-semibold">
+            SUPER ADMIN
+          </span>
+        </div>
+
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight text-foreground">Master Console Login</h1>
+          <p className="mt-1 text-xs text-muted-foreground">
+            Sign in to manage PostgreSQL databases, companies, and fleet security.
           </p>
         </div>
 
-        {/* Login Card */}
-        <div className="bg-slate-900/80 backdrop-blur-xl border border-slate-800 rounded-2xl p-6 sm:p-8 shadow-2xl">
-          {/* Quick Demo Fill Button */}
-          <div className="mb-6 bg-slate-950/60 border border-slate-800/80 rounded-xl p-3 flex items-center justify-between">
-            <div className="flex items-center gap-2 text-xs text-slate-300">
-              <Sparkles className="w-4 h-4 text-emerald-400" />
-              <span>Default Super Admin credentials</span>
-            </div>
-            <button
-              type="button"
-              onClick={handleFillDemo}
-              className="text-xs bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 px-2.5 py-1 rounded-md font-medium transition cursor-pointer"
-            >
-              Autofill
-            </button>
+        {/* Demo Credentials Quick Pill */}
+        <div className="p-3 bg-muted/60 border border-border rounded-xl flex items-center justify-between">
+          <div className="flex items-center gap-2 text-xs text-muted-foreground">
+            <Sparkles className="w-3.5 h-3.5 text-primary" />
+            <span>Default Super Admin</span>
+          </div>
+          <button
+            type="button"
+            onClick={handleFillDemo}
+            className="text-xs bg-primary/10 hover:bg-primary/20 text-primary border border-primary/20 px-2.5 py-1 rounded-lg font-medium transition cursor-pointer"
+          >
+            Autofill
+          </button>
+        </div>
+
+        {error && (
+          <div className="p-3 bg-destructive/10 border border-destructive/20 rounded-xl flex items-start gap-2.5 text-xs text-destructive">
+            <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+            <span>{error}</span>
+          </div>
+        )}
+
+        <div className="space-y-4">
+          <div className="space-y-1.5">
+            <label className="text-xs font-semibold text-foreground flex items-center gap-1.5">
+              <Mail className="w-3.5 h-3.5 text-primary" />
+              Master Admin Email
+            </label>
+            <input
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="superadmin@platform.com"
+              required
+              className="w-full h-10 rounded-xl border border-input bg-background px-3 py-1 text-sm shadow-sm placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary transition"
+            />
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1.5">
-                Master Admin Email
-              </label>
-              <div className="relative">
-                <Mail className="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                <input
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="superadmin@platform.com"
-                  required
-                  className="w-full bg-slate-950/80 border border-slate-800 rounded-xl pl-10 pr-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500 transition"
-                />
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1.5">
-                Master Password
-              </label>
-              <div className="relative">
-                <Lock className="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                <input
-                  type="password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="••••••••••••"
-                  required
-                  className="w-full bg-slate-950/80 border border-slate-800 rounded-xl pl-10 pr-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500 transition"
-                />
-              </div>
-            </div>
-
-            {error && (
-              <div className="p-3 bg-red-500/10 border border-red-500/30 rounded-xl flex items-start gap-2.5 text-xs text-red-400">
-                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
-                <span>{error}</span>
-              </div>
-            )}
-
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full mt-2 bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-semibold py-2.5 rounded-xl shadow-lg shadow-emerald-500/20 transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
-            >
-              {loading ? (
-                <>
-                  <Server className="w-4 h-4 animate-spin" />
-                  <span>Connecting to Master DB...</span>
-                </>
-              ) : (
-                <>
-                  <span>Sign In as Super Admin</span>
-                  <ArrowRight className="w-4 h-4" />
-                </>
-              )}
-            </button>
-          </form>
-
-          {/* Footer Navigation */}
-          <div className="mt-6 pt-4 border-t border-slate-800/80 flex items-center justify-between text-xs text-slate-400">
-            <span>Back to tenant portal</span>
-            <Link
-              to="/login"
-              className="text-emerald-400 hover:text-emerald-300 font-medium hover:underline flex items-center gap-1"
-            >
-              Tenant Login &rarr;
-            </Link>
+          <div className="space-y-1.5">
+            <label className="text-xs font-semibold text-foreground flex items-center gap-1.5">
+              <Lock className="w-3.5 h-3.5 text-primary" />
+              Master Password
+            </label>
+            <input
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="••••••••••••"
+              required
+              className="w-full h-10 rounded-xl border border-input bg-background px-3 py-1 text-sm shadow-sm placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary transition"
+            />
           </div>
         </div>
 
-        {/* System Meta */}
-        <div className="mt-6 text-center text-xs text-slate-600 flex items-center justify-center gap-4">
-          <span className="flex items-center gap-1.5">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-            Master Cluster Active
-          </span>
-          <span>&bull;</span>
-          <span>PostgreSQL Isolation</span>
+        <button
+          type="submit"
+          disabled={loading}
+          className="w-full h-10 bg-primary hover:bg-primary/90 text-primary-foreground text-sm font-semibold rounded-xl shadow-sm transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+        >
+          {loading ? (
+            <span>Authenticating...</span>
+          ) : (
+            <>
+              <span>Sign In to Super Admin</span>
+              <ArrowRight className="w-4 h-4" />
+            </>
+          )}
+        </button>
+
+        <div className="pt-2 border-t border-border flex items-center justify-between text-xs text-muted-foreground">
+          <button
+            type="button"
+            onClick={() => navigate('/login')}
+            className="hover:text-primary transition flex items-center gap-1.5 cursor-pointer"
+          >
+            <Building2 className="w-3.5 h-3.5 text-primary" />
+            <span>Go to Company Tenant Login</span>
+          </button>
+          <span className="font-mono text-[11px]">Port 5433 / Master</span>
         </div>
-      </div>
-    </div>
+      </form>
+    </main>
   );
 }

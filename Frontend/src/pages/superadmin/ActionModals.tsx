@@ -31,29 +31,29 @@ export function SuspendCompanyModal({ company, isOpen, onClose, onSuccess }: Sus
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-md shadow-2xl p-6 text-slate-100">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-background/80 backdrop-blur-sm animate-in fade-in duration-200">
+      <div className="bg-card border border-border rounded-2xl w-full max-w-md shadow-xl p-6 text-foreground">
         <div className="flex items-center gap-3 mb-4">
-          <div className="p-2.5 bg-amber-500/10 border border-amber-500/20 rounded-xl text-amber-400">
+          <div className="p-2.5 bg-amber-500/10 border border-amber-500/20 rounded-xl text-amber-500">
             <AlertTriangle className="w-5 h-5" />
           </div>
           <div>
-            <h3 className="text-base font-semibold text-white">Suspend Company</h3>
-            <p className="text-xs text-slate-400">{company.name} ({company.slug})</p>
+            <h3 className="text-base font-semibold text-foreground">Suspend Company</h3>
+            <p className="text-xs text-muted-foreground">{company.name} ({company.slug})</p>
           </div>
         </div>
 
-        <p className="text-xs text-slate-300 mb-4 leading-relaxed">
+        <p className="text-xs text-muted-foreground mb-4 leading-relaxed">
           Suspending this company will immediately block all company users from logging in or making API requests. Connection pools will be evicted.
         </p>
 
-        <div className="mb-5">
-          <label className="block text-xs font-medium text-slate-300 mb-1.5">Suspension Reason</label>
+        <div className="mb-5 space-y-1.5">
+          <label className="block text-xs font-semibold text-foreground">Suspension Reason</label>
           <textarea
             value={reason}
             onChange={(e) => setReason(e.target.value)}
             rows={3}
-            className="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-500 transition"
+            className="w-full bg-background border border-input rounded-xl p-2.5 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-amber-500 transition"
             placeholder="Provide a reason for suspension..."
           />
         </div>
@@ -62,14 +62,14 @@ export function SuspendCompanyModal({ company, isOpen, onClose, onSuccess }: Sus
           <button
             onClick={onClose}
             disabled={loading}
-            className="px-4 py-2 text-xs text-slate-400 hover:text-white rounded-xl hover:bg-slate-800 transition cursor-pointer"
+            className="px-4 py-2 text-xs font-semibold text-muted-foreground hover:text-foreground rounded-xl hover:bg-muted transition cursor-pointer"
           >
             Cancel
           </button>
           <button
             onClick={handleSuspend}
             disabled={loading}
-            className="px-4 py-2 text-xs font-semibold bg-amber-500 hover:bg-amber-400 text-slate-950 rounded-xl transition cursor-pointer flex items-center gap-1.5"
+            className="px-4 py-2 text-xs font-semibold bg-amber-500 hover:bg-amber-600 text-white rounded-xl transition cursor-pointer flex items-center gap-1.5 shadow-sm"
           >
             {loading && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
             Confirm Suspension
@@ -110,34 +110,34 @@ export function DeleteCompanyModal({ company, isOpen, onClose, onSuccess }: Dele
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-md shadow-2xl p-6 text-slate-100">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-background/80 backdrop-blur-sm animate-in fade-in duration-200">
+      <div className="bg-card border border-border rounded-2xl w-full max-w-md shadow-xl p-6 text-foreground">
         <div className="flex items-center gap-3 mb-4">
-          <div className="p-2.5 bg-red-500/10 border border-red-500/20 rounded-xl text-red-400">
+          <div className="p-2.5 bg-destructive/10 border border-destructive/20 rounded-xl text-destructive">
             <Trash2 className="w-5 h-5" />
           </div>
           <div>
-            <h3 className="text-base font-semibold text-white">Delete Company</h3>
-            <p className="text-xs text-slate-400">{company.name} ({company.slug})</p>
+            <h3 className="text-base font-semibold text-foreground">Delete Company</h3>
+            <p className="text-xs text-muted-foreground">{company.name} ({company.slug})</p>
           </div>
         </div>
 
-        <p className="text-xs text-slate-300 mb-4 leading-relaxed">
+        <p className="text-xs text-muted-foreground mb-4 leading-relaxed">
           Are you sure you want to delete this company from the Master Database? This action cannot be undone.
         </p>
 
         {/* Drop database checkbox */}
-        <label className="p-3 bg-red-500/10 border border-red-500/20 rounded-xl flex items-start gap-3 cursor-pointer mb-5">
+        <label className="p-3 bg-destructive/10 border border-destructive/20 rounded-xl flex items-start gap-3 cursor-pointer mb-5">
           <input
             type="checkbox"
             checked={dropDatabase}
             onChange={(e) => setDropDatabase(e.target.checked)}
-            className="mt-0.5 accent-red-500"
+            className="mt-0.5 accent-destructive"
           />
           <div className="text-xs">
-            <span className="font-semibold text-red-400 block">Drop Dedicated PostgreSQL Database</span>
-            <span className="text-slate-400 block mt-0.5">
-              Permanently execute <code className="text-red-300">DROP DATABASE "{company.dbName}"</code> on PostgreSQL. If unchecked, the physical database will be preserved.
+            <span className="font-semibold text-destructive block">Drop Dedicated PostgreSQL Database</span>
+            <span className="text-muted-foreground block mt-0.5">
+              Permanently execute <code className="text-destructive font-mono font-semibold">DROP DATABASE "{company.dbName}"</code> on PostgreSQL. If unchecked, the physical database will be preserved.
             </span>
           </div>
         </label>
@@ -146,14 +146,14 @@ export function DeleteCompanyModal({ company, isOpen, onClose, onSuccess }: Dele
           <button
             onClick={onClose}
             disabled={loading}
-            className="px-4 py-2 text-xs text-slate-400 hover:text-white rounded-xl hover:bg-slate-800 transition cursor-pointer"
+            className="px-4 py-2 text-xs font-semibold text-muted-foreground hover:text-foreground rounded-xl hover:bg-muted transition cursor-pointer"
           >
             Cancel
           </button>
           <button
             onClick={handleDelete}
             disabled={loading}
-            className="px-4 py-2 text-xs font-semibold bg-red-500 hover:bg-red-400 text-white rounded-xl transition cursor-pointer flex items-center gap-1.5"
+            className="px-4 py-2 text-xs font-semibold bg-destructive hover:bg-destructive/90 text-destructive-foreground rounded-xl transition cursor-pointer flex items-center gap-1.5 shadow-sm"
           >
             {loading && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
             Confirm Deletion

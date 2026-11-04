@@ -14,7 +14,11 @@ import {
   Clock,
   Trash2,
   Eye,
-  Server
+  Server,
+  ChevronLeft,
+  ChevronRight,
+  Menu,
+  X
 } from 'lucide-react';
 import { useSuperAdmin } from '@/context/SuperAdminContext';
 import { superAdminApi, type Company, type AuditLog } from '@/services/superAdminApi';
@@ -22,6 +26,7 @@ import { ProvisionCompanyModal } from './ProvisionCompanyModal';
 import { CompanyDetailsModal } from './CompanyDetailsModal';
 import { SuspendCompanyModal, DeleteCompanyModal } from './ActionModals';
 import { toast } from 'sonner';
+import { cn } from '@/lib/utils';
 
 type ActiveTab = 'companies' | 'health' | 'audit';
 
@@ -33,6 +38,8 @@ export function SuperAdminDashboard() {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   // Health state
   const [masterHealth, setMasterHealth] = useState<{
@@ -120,312 +127,661 @@ export function SuperAdminDashboard() {
   const suspendedCount = companies.filter((c) => c.status === 'SUSPENDED').length;
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col">
-      {/* Top Navigation Bar */}
-      <header className="border-b border-slate-800 bg-slate-900/90 backdrop-blur-md sticky top-0 z-30 px-4 sm:px-8 py-3 flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <div className="p-2 bg-emerald-500/10 border border-emerald-500/20 rounded-xl text-emerald-400">
-            <Shield className="w-5 h-5" />
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-sm font-bold text-white tracking-tight">Super Admin Console</h1>
-              <span className="text-[10px] bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 px-2 py-0.5 rounded-full font-mono font-medium">
-                MASTER
-              </span>
+    <div className="min-h-screen bg-background text-foreground flex">
+      {/* ============================================================== */}
+      {/* DESKTOP SIDEBAR (Admin UI Style)                                */}
+      {/* ============================================================== */}
+      <aside
+        className={cn(
+          'sticky top-0 hidden h-screen shrink-0 flex-col border-r border-border bg-card transition-[width] duration-200 lg:flex z-30',
+          sidebarCollapsed ? 'w-[76px]' : 'w-64'
+        )}
+      >
+        {/* Brand Header */}
+        <div className={cn('flex h-14 items-center gap-3 px-4 border-b border-border', sidebarCollapsed && 'justify-center px-2')}>
+          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-xs font-bold text-primary-foreground shadow-xs">
+            BP
+          </span>
+          {sidebarCollapsed ? null : (
+            <div>
+              <span className="block text-sm font-semibold tracking-tight">BuildPro</span>
+              <span className="block text-[11px] text-muted-foreground font-mono">Master Console</span>
             </div>
-            <p className="text-[11px] text-slate-400">Multi-Tenant Dedicated PostgreSQL Cluster</p>
-          </div>
+          )}
         </div>
 
-        {/* Master Database Status Badge & User Controls */}
-        <div className="flex items-center gap-3">
-          {masterHealth && (
-            <div className="hidden sm:flex items-center gap-2 px-3 py-1 bg-slate-950/80 border border-slate-800 rounded-full text-xs">
-              <span
-                className={`w-2 h-2 rounded-full ${
-                  masterHealth.status === 'UP' ? 'bg-emerald-400 animate-pulse' : 'bg-red-500'
-                }`}
-              />
-              <span className="text-slate-400">Master DB:</span>
-              <strong className="text-slate-200">{masterHealth.status}</strong>
-              <span className="text-[10px] text-slate-500 font-mono">({masterHealth.latencyMs}ms)</span>
+        {/* Sidebar Nav Items */}
+        <nav className="flex-1 space-y-5 overflow-y-auto px-3 py-4" aria-label="Super Admin Navigation">
+          <div>
+            {!sidebarCollapsed && (
+              <p className="px-3 pb-1.5 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
+                Fleet Management
+              </p>
+            )}
+            <ul className="space-y-1">
+              <li>
+                <button
+                  type="button"
+                  onClick={() => setTab('companies')}
+                  className={cn(
+                    'flex min-h-10 w-full items-center gap-3 rounded-xl px-3 text-xs font-medium transition-colors cursor-pointer',
+                    tab === 'companies'
+                      ? 'bg-primary text-primary-foreground font-semibold shadow-xs'
+                      : 'text-muted-foreground hover:bg-muted hover:text-foreground',
+                    sidebarCollapsed && 'justify-center px-0'
+                  )}
+                  title="Companies & Databases"
+                >
+                  <Building2 size={18} />
+                  {!sidebarCollapsed && (
+                    <div className="flex items-center justify-between flex-1">
+                      <span>Companies</span>
+                      <span className={cn(
+                        'text-[10px] px-1.5 py-0.5 rounded-full font-mono',
+                        tab === 'companies' ? 'bg-primary-foreground/20 text-primary-foreground' : 'bg-muted text-muted-foreground'
+                      )}>
+                        {companies.length}
+                      </span>
+                    </div>
+                  )}
+                </button>
+              </li>
+
+              <li>
+                <button
+                  type="button"
+                  onClick={() => setTab('health')}
+                  className={cn(
+                    'flex min-h-10 w-full items-center gap-3 rounded-xl px-3 text-xs font-medium transition-colors cursor-pointer',
+                    tab === 'health'
+                      ? 'bg-primary text-primary-foreground font-semibold shadow-xs'
+                      : 'text-muted-foreground hover:bg-muted hover:text-foreground',
+                    sidebarCollapsed && 'justify-center px-0'
+                  )}
+                  title="Master DB & Fleet Health"
+                >
+                  <Server size={18} />
+                  {!sidebarCollapsed && <span>Fleet Health</span>}
+                </button>
+              </li>
+
+              <li>
+                <button
+                  type="button"
+                  onClick={() => setTab('audit')}
+                  className={cn(
+                    'flex min-h-10 w-full items-center gap-3 rounded-xl px-3 text-xs font-medium transition-colors cursor-pointer',
+                    tab === 'audit'
+                      ? 'bg-primary text-primary-foreground font-semibold shadow-xs'
+                      : 'text-muted-foreground hover:bg-muted hover:text-foreground',
+                    sidebarCollapsed && 'justify-center px-0'
+                  )}
+                  title="System Audit Trail"
+                >
+                  <Clock size={18} />
+                  {!sidebarCollapsed && <span>Audit Trail</span>}
+                </button>
+              </li>
+            </ul>
+          </div>
+
+          <div>
+            {!sidebarCollapsed && (
+              <p className="px-3 pb-1.5 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
+                Workspaces & Users
+              </p>
+            )}
+            <ul className="space-y-1">
+              <li>
+                <Link
+                  to="/company-admins"
+                  className={cn(
+                    'flex min-h-10 w-full items-center gap-3 rounded-xl px-3 text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground transition-colors',
+                    sidebarCollapsed && 'justify-center px-0'
+                  )}
+                  title="Company Admins"
+                >
+                  <Shield size={18} />
+                  {!sidebarCollapsed && <span>Company Admins</span>}
+                </Link>
+              </li>
+
+              <li>
+                <Link
+                  to="/login"
+                  className={cn(
+                    'flex min-h-10 w-full items-center gap-3 rounded-xl px-3 text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground transition-colors',
+                    sidebarCollapsed && 'justify-center px-0'
+                  )}
+                  title="Tenant Portal Login"
+                >
+                  <ExternalLink size={18} />
+                  {!sidebarCollapsed && <span>Tenant Portal</span>}
+                </Link>
+              </li>
+            </ul>
+          </div>
+        </nav>
+
+        {/* Super Admin User Info & Collapse Toggle */}
+        <div className="border-t border-border p-3 space-y-2">
+          {!sidebarCollapsed ? (
+            <div className="flex items-center justify-between p-2 rounded-xl bg-muted/50 border border-border">
+              <div className="flex items-center gap-2 overflow-hidden">
+                <div className="h-8 w-8 rounded-lg bg-primary/10 border border-primary/20 text-primary flex items-center justify-center shrink-0">
+                  <Shield className="w-4 h-4" />
+                </div>
+                <div className="truncate">
+                  <p className="text-xs font-semibold text-foreground truncate">{admin.name}</p>
+                  <p className="text-[10px] text-muted-foreground font-mono truncate">{admin.email}</p>
+                </div>
+              </div>
+              <button
+                onClick={logout}
+                className="p-1.5 text-muted-foreground hover:text-destructive rounded-lg hover:bg-muted transition cursor-pointer"
+                title="Sign Out"
+              >
+                <LogOut className="w-4 h-4" />
+              </button>
+            </div>
+          ) : (
+            <div className="flex flex-col items-center gap-2">
+              <button
+                onClick={logout}
+                className="p-2 text-muted-foreground hover:text-destructive rounded-lg hover:bg-muted transition cursor-pointer"
+                title="Sign Out"
+              >
+                <LogOut className="w-4 h-4" />
+              </button>
             </div>
           )}
 
-          <Link
-            to="/login"
-            className="hidden md:flex items-center gap-1.5 text-xs text-slate-400 hover:text-white px-3 py-1.5 rounded-xl border border-slate-800 hover:bg-slate-800 transition"
+          <button
+            type="button"
+            onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
+            className={cn(
+              'flex w-full items-center gap-2 rounded-lg py-1.5 text-xs text-muted-foreground hover:bg-muted hover:text-foreground transition-colors cursor-pointer',
+              sidebarCollapsed ? 'justify-center' : 'px-3'
+            )}
           >
-            <span>Tenant App</span>
-            <ExternalLink className="w-3.5 h-3.5" />
-          </Link>
+            {sidebarCollapsed ? <ChevronRight size={16} /> : <ChevronLeft size={16} />}
+            {!sidebarCollapsed && <span>Collapse sidebar</span>}
+          </button>
+        </div>
+      </aside>
 
-          <div className="flex items-center gap-2 pl-3 border-l border-slate-800">
-            <div className="text-right hidden sm:block">
-              <div className="text-xs font-semibold text-white">{admin.name}</div>
-              <div className="text-[10px] text-emerald-400 font-mono">{admin.email}</div>
-            </div>
+      {/* ============================================================== */}
+      {/* MAIN CONTAINER                                                 */}
+      {/* ============================================================== */}
+      <div className="flex-1 flex flex-col min-w-0">
+        {/* TopBar (matching BuildPro TopBar) */}
+        <header className="sticky top-0 z-20 flex h-14 items-center justify-between border-b border-border bg-card/90 px-4 sm:px-6 backdrop-blur-md">
+          <div className="flex items-center gap-3">
+            {/* Mobile Menu Toggle */}
             <button
-              onClick={logout}
-              className="p-2 text-slate-400 hover:text-red-400 hover:bg-slate-800 rounded-xl transition cursor-pointer"
-              title="Sign Out"
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              className="lg:hidden p-1.5 text-muted-foreground hover:text-foreground rounded-lg hover:bg-muted cursor-pointer"
             >
-              <LogOut className="w-4 h-4" />
+              {mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
+            </button>
+
+            <div>
+              <div className="flex items-center gap-2">
+                <h1 className="text-sm font-semibold tracking-tight text-foreground">
+                  {tab === 'companies' && 'Companies & PostgreSQL Databases'}
+                  {tab === 'health' && 'Master Database & Fleet Health'}
+                  {tab === 'audit' && 'Central Administrative Audit Trail'}
+                </h1>
+                <span className="text-[10px] bg-primary/10 border border-primary/20 text-primary font-mono px-2 py-0.5 rounded-full font-semibold">
+                  SUPER ADMIN
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {/* Right Header Status Badges & Quick Action */}
+          <div className="flex items-center gap-2.5">
+            {masterHealth && (
+              <div className="hidden sm:flex items-center gap-2 px-3 py-1 bg-muted/60 border border-border rounded-full text-xs">
+                <span
+                  className={cn(
+                    'w-2 h-2 rounded-full',
+                    masterHealth.status === 'UP' ? 'bg-emerald-500 animate-pulse' : 'bg-destructive'
+                  )}
+                />
+                <span className="text-muted-foreground">Master DB:</span>
+                <strong className="text-foreground font-semibold">{masterHealth.status}</strong>
+                <span className="text-[10px] text-muted-foreground font-mono">({masterHealth.latencyMs}ms)</span>
+              </div>
+            )}
+
+            <button
+              onClick={() => setIsProvisionOpen(true)}
+              className="bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-xs px-3.5 py-1.5 rounded-xl shadow-xs transition flex items-center gap-1.5 cursor-pointer"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Provision Company</span>
+              <span className="sm:hidden">New</span>
             </button>
           </div>
-        </div>
-      </header>
+        </header>
 
-      {/* Main Content Area */}
-      <main className="flex-1 p-4 sm:p-8 max-w-7xl w-full mx-auto space-y-6">
-        {/* Navigation Tabs */}
-        <div className="flex items-center gap-2 border-b border-slate-800 pb-2">
-          <button
-            onClick={() => setTab('companies')}
-            className={`px-4 py-2 rounded-xl text-xs font-semibold transition cursor-pointer flex items-center gap-2 ${
-              tab === 'companies'
-                ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
-                : 'text-slate-400 hover:text-white hover:bg-slate-900'
-            }`}
-          >
-            <Building2 className="w-4 h-4" />
-            <span>Companies & Databases</span>
-            <span className="px-1.5 py-0.5 rounded-md bg-slate-800 text-[10px] text-slate-300">
-              {companies.length}
-            </span>
-          </button>
-
-          <button
-            onClick={() => setTab('health')}
-            className={`px-4 py-2 rounded-xl text-xs font-semibold transition cursor-pointer flex items-center gap-2 ${
-              tab === 'health'
-                ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
-                : 'text-slate-400 hover:text-white hover:bg-slate-900'
-            }`}
-          >
-            <Server className="w-4 h-4" />
-            <span>Master DB & Fleet Health</span>
-          </button>
-
-          <button
-            onClick={() => setTab('audit')}
-            className={`px-4 py-2 rounded-xl text-xs font-semibold transition cursor-pointer flex items-center gap-2 ${
-              tab === 'audit'
-                ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
-                : 'text-slate-400 hover:text-white hover:bg-slate-900'
-            }`}
-          >
-            <Clock className="w-4 h-4" />
-            <span>Central Audit Trail</span>
-          </button>
-        </div>
-
-        {/* ============================================================== */}
-        {/* TAB 1: COMPANIES & DATABASES                                    */}
-        {/* ============================================================== */}
-        {tab === 'companies' && (
-          <div className="space-y-6">
-            {/* KPI Cards Row */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-              <div className="bg-slate-900/60 border border-slate-800 rounded-2xl p-4">
-                <div className="text-slate-400 text-xs font-medium">Total Registered</div>
-                <div className="text-2xl font-bold text-white mt-1">{companies.length}</div>
-                <div className="text-[11px] text-slate-500 mt-0.5">Separate PostgreSQL DBs</div>
-              </div>
-
-              <div className="bg-slate-900/60 border border-slate-800 rounded-2xl p-4">
-                <div className="text-slate-400 text-xs font-medium">Active Tenants</div>
-                <div className="text-2xl font-bold text-emerald-400 mt-1">{activeCount}</div>
-                <div className="text-[11px] text-slate-500 mt-0.5">Online & serving requests</div>
-              </div>
-
-              <div className="bg-slate-900/60 border border-slate-800 rounded-2xl p-4">
-                <div className="text-slate-400 text-xs font-medium">Suspended</div>
-                <div className="text-2xl font-bold text-amber-400 mt-1">{suspendedCount}</div>
-                <div className="text-[11px] text-slate-500 mt-0.5">Access blocked</div>
-              </div>
-
-              <div className="bg-slate-900/60 border border-slate-800 rounded-2xl p-4">
-                <div className="text-slate-400 text-xs font-medium">Database Isolation</div>
-                <div className="text-2xl font-bold text-cyan-400 mt-1">100%</div>
-                <div className="text-[11px] text-slate-500 mt-0.5">Physical isolation</div>
-              </div>
+        {/* Mobile Navigation Drawer */}
+        {mobileMenuOpen && (
+          <div className="lg:hidden bg-card border-b border-border p-4 space-y-2">
+            <button
+              onClick={() => { setTab('companies'); setMobileMenuOpen(false); }}
+              className={cn(
+                'w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium',
+                tab === 'companies' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:bg-muted'
+              )}
+            >
+              <Building2 size={16} />
+              <span>Companies & Databases</span>
+            </button>
+            <button
+              onClick={() => { setTab('health'); setMobileMenuOpen(false); }}
+              className={cn(
+                'w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium',
+                tab === 'health' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:bg-muted'
+              )}
+            >
+              <Server size={16} />
+              <span>Fleet Health</span>
+            </button>
+            <button
+              onClick={() => { setTab('audit'); setMobileMenuOpen(false); }}
+              className={cn(
+                'w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium',
+                tab === 'audit' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:bg-muted'
+              )}
+            >
+              <Clock size={16} />
+              <span>Central Audit Trail</span>
+            </button>
+            <div className="pt-2 border-t border-border flex justify-between items-center text-xs">
+              <span className="text-muted-foreground">{admin.email}</span>
+              <button onClick={logout} className="text-destructive font-semibold">Sign Out</button>
             </div>
+          </div>
+        )}
 
-            {/* Filter and Action Bar */}
-            <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
-              <div className="flex items-center gap-2 flex-1 max-w-md">
-                <div className="relative flex-1">
-                  <Search className="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
-                  <input
-                    type="text"
-                    value={search}
-                    onChange={(e) => setSearch(e.target.value)}
-                    onKeyDown={(e) => e.key === 'Enter' && fetchCompanies()}
-                    placeholder="Search by company name or slug..."
-                    className="w-full bg-slate-900 border border-slate-800 rounded-xl pl-9 pr-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500 transition"
-                  />
+        {/* Content Body */}
+        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto space-y-6">
+          {/* ============================================================== */}
+          {/* TAB 1: COMPANIES & DATABASES                                    */}
+          {/* ============================================================== */}
+          {tab === 'companies' && (
+            <div className="space-y-6">
+              {/* Stat Cards (Admin UI Card Style) */}
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                <div className="rounded-2xl border border-border bg-card p-4 shadow-xs">
+                  <div className="text-xs font-medium text-muted-foreground">Total Companies</div>
+                  <div className="text-2xl font-bold tracking-tight text-foreground mt-1">{companies.length}</div>
+                  <div className="text-[11px] text-muted-foreground mt-0.5">Physical PostgreSQL DBs</div>
                 </div>
-                <select
-                  value={statusFilter}
-                  onChange={(e) => setStatusFilter(e.target.value)}
-                  className="bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-300 focus:outline-none focus:border-emerald-500 transition cursor-pointer"
-                >
-                  <option value="">All Statuses</option>
-                  <option value="ACTIVE">Active</option>
-                  <option value="SUSPENDED">Suspended</option>
-                  <option value="PROVISIONING">Provisioning</option>
-                </select>
-                <button
-                  onClick={fetchCompanies}
-                  className="p-2 text-slate-400 hover:text-white bg-slate-900 border border-slate-800 rounded-xl hover:bg-slate-800 transition cursor-pointer"
-                  title="Refresh"
-                >
-                  <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
-                </button>
+
+                <div className="rounded-2xl border border-border bg-card p-4 shadow-xs">
+                  <div className="text-xs font-medium text-muted-foreground">Active Tenants</div>
+                  <div className="text-2xl font-bold tracking-tight text-emerald-600 dark:text-emerald-400 mt-1">{activeCount}</div>
+                  <div className="text-[11px] text-muted-foreground mt-0.5">Online & isolated</div>
+                </div>
+
+                <div className="rounded-2xl border border-border bg-card p-4 shadow-xs">
+                  <div className="text-xs font-medium text-muted-foreground">Suspended</div>
+                  <div className="text-2xl font-bold tracking-tight text-amber-600 dark:text-amber-400 mt-1">{suspendedCount}</div>
+                  <div className="text-[11px] text-muted-foreground mt-0.5">Access blocked</div>
+                </div>
+
+                <div className="rounded-2xl border border-border bg-card p-4 shadow-xs">
+                  <div className="text-xs font-medium text-muted-foreground">Data Isolation</div>
+                  <div className="text-2xl font-bold tracking-tight text-primary mt-1">100%</div>
+                  <div className="text-[11px] text-muted-foreground mt-0.5">Database-per-tenant</div>
+                </div>
               </div>
 
-              <button
-                onClick={() => setIsProvisionOpen(true)}
-                className="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold px-4 py-2 rounded-xl text-xs flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/20 transition cursor-pointer"
-              >
-                <Plus className="w-4 h-4" />
-                <span>Provision New Company</span>
-              </button>
-            </div>
+              {/* Filter and Action Bar */}
+              <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
+                <div className="flex items-center gap-2 flex-1 max-w-md">
+                  <div className="relative flex-1">
+                    <Search className="w-4 h-4 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2" />
+                    <input
+                      type="text"
+                      value={search}
+                      onChange={(e) => setSearch(e.target.value)}
+                      onKeyDown={(e) => e.key === 'Enter' && fetchCompanies()}
+                      placeholder="Search company name or slug..."
+                      className="w-full h-10 rounded-xl border border-input bg-background pl-9 pr-3 text-xs shadow-xs placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary transition"
+                    />
+                  </div>
+                  <select
+                    value={statusFilter}
+                    onChange={(e) => setStatusFilter(e.target.value)}
+                    className="h-10 rounded-xl border border-input bg-background px-3 text-xs shadow-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary transition cursor-pointer"
+                  >
+                    <option value="">All Statuses</option>
+                    <option value="ACTIVE">Active</option>
+                    <option value="SUSPENDED">Suspended</option>
+                    <option value="PROVISIONING">Provisioning</option>
+                  </select>
+                  <button
+                    onClick={fetchCompanies}
+                    className="h-10 w-10 flex items-center justify-center text-muted-foreground hover:text-foreground bg-background border border-input rounded-xl hover:bg-muted transition cursor-pointer shadow-xs shrink-0"
+                    title="Refresh"
+                  >
+                    <RefreshCw className={cn('w-4 h-4', loading && 'animate-spin')} />
+                  </button>
+                </div>
 
-            {/* Companies Data Table */}
-            <div className="bg-slate-900/80 border border-slate-800 rounded-2xl overflow-hidden shadow-xl">
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs">
-                  <thead className="bg-slate-950/80 text-slate-400 border-b border-slate-800">
-                    <tr>
-                      <th className="py-3 px-4 font-semibold">Company & Slug</th>
-                      <th className="py-3 px-4 font-semibold">Dedicated Database</th>
-                      <th className="py-3 px-4 font-semibold">Plan</th>
-                      <th className="py-3 px-4 font-semibold">Primary Admin</th>
-                      <th className="py-3 px-4 font-semibold">Status</th>
-                      <th className="py-3 px-4 font-semibold text-right">Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-800/60">
-                    {loading ? (
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={() => setIsProvisionOpen(true)}
+                    className="bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-semibold px-4 py-2.5 rounded-xl shadow-xs transition flex items-center justify-center gap-2 cursor-pointer w-full sm:w-auto"
+                  >
+                    <Plus className="w-4 h-4" />
+                    <span>Provision New Company</span>
+                  </button>
+                </div>
+              </div>
+
+              {/* Companies Data Table */}
+              <div className="rounded-2xl border border-border bg-card overflow-hidden shadow-xs">
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-xs">
+                    <thead className="bg-muted/50 text-muted-foreground border-b border-border">
                       <tr>
-                        <td colSpan={6} className="py-12 text-center text-slate-500">
-                          <RefreshCw className="w-6 h-6 animate-spin mx-auto mb-2 text-emerald-400" />
-                          Loading multi-tenant companies...
-                        </td>
+                        <th className="py-3 px-4 font-semibold">Company & Slug</th>
+                        <th className="py-3 px-4 font-semibold">Dedicated Database</th>
+                        <th className="py-3 px-4 font-semibold">Plan</th>
+                        <th className="py-3 px-4 font-semibold">Primary Administrator</th>
+                        <th className="py-3 px-4 font-semibold">Status</th>
+                        <th className="py-3 px-4 font-semibold text-right">Actions</th>
                       </tr>
-                    ) : companies.length === 0 ? (
-                      <tr>
-                        <td colSpan={6} className="py-12 text-center text-slate-500">
-                          <Building2 className="w-8 h-8 mx-auto mb-2 text-slate-600" />
-                          No companies found. Click "Provision New Company" to get started.
-                        </td>
-                      </tr>
-                    ) : (
-                      companies.map((company) => (
-                        <tr key={company.id} className="hover:bg-slate-800/40 transition">
-                          <td className="py-3.5 px-4">
-                            <div className="font-semibold text-white">{company.name}</div>
-                            <div className="text-[11px] font-mono text-emerald-400 mt-0.5">
-                              {company.slug}
-                            </div>
+                    </thead>
+                    <tbody className="divide-y divide-border">
+                      {loading ? (
+                        <tr>
+                          <td colSpan={6} className="py-12 text-center text-muted-foreground">
+                            <RefreshCw className="w-6 h-6 animate-spin mx-auto mb-2 text-primary" />
+                            Loading multi-tenant company databases...
                           </td>
-
-                          <td className="py-3.5 px-4 font-mono text-slate-300">
-                            <div className="flex items-center gap-1.5">
-                              <Database className="w-3.5 h-3.5 text-cyan-400" />
-                              <span className="font-semibold">{company.dbName}</span>
-                            </div>
-                            <div className="text-[10px] text-slate-500 mt-0.5">
-                              {company.dbHost}:{company.dbPort}
-                            </div>
+                        </tr>
+                      ) : companies.length === 0 ? (
+                        <tr>
+                          <td colSpan={6} className="py-12 text-center text-muted-foreground">
+                            <Building2 className="w-8 h-8 mx-auto mb-2 text-muted-foreground/50" />
+                            <p className="font-medium text-foreground">No companies found</p>
+                            <p className="text-xs text-muted-foreground mt-0.5">
+                              Click "+ Provision New Company" to create your first isolated database.
+                            </p>
                           </td>
+                        </tr>
+                      ) : (
+                        companies.map((company) => (
+                          <tr key={company.id} className="hover:bg-muted/30 transition">
+                            <td className="py-3.5 px-4">
+                              <div className="font-semibold text-foreground">{company.name}</div>
+                              <div className="text-[11px] font-mono text-primary mt-0.5">
+                                {company.slug}
+                              </div>
+                            </td>
 
-                          <td className="py-3.5 px-4">
-                            <span className="px-2 py-0.5 rounded-full bg-slate-800 border border-slate-700 text-[10px] font-semibold text-slate-300">
-                              {company.plan}
-                            </span>
-                          </td>
+                            <td className="py-3.5 px-4 font-mono">
+                              <div className="flex items-center gap-1.5 text-foreground font-semibold">
+                                <Database className="w-3.5 h-3.5 text-primary" />
+                                <span>{company.dbName}</span>
+                              </div>
+                              <div className="text-[10px] text-muted-foreground mt-0.5">
+                                {company.dbHost}:{company.dbPort}
+                              </div>
+                            </td>
 
-                          <td className="py-3.5 px-4 text-slate-300">
-                            <div>{company.adminEmail}</div>
-                            <div className="text-[10px] text-slate-500">Max users: {company.maxUsers}</div>
-                          </td>
+                            <td className="py-3.5 px-4">
+                              <span className="px-2.5 py-0.5 rounded-full bg-muted border border-border text-[10px] font-semibold text-foreground">
+                                {company.plan}
+                              </span>
+                            </td>
 
-                          <td className="py-3.5 px-4">
-                            <span
-                              className={`px-2.5 py-0.5 rounded-full text-[10px] font-semibold flex items-center gap-1.5 w-fit ${
-                                company.status === 'ACTIVE'
-                                  ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/30'
-                                  : company.status === 'SUSPENDED'
-                                  ? 'bg-amber-500/10 text-amber-400 border border-amber-500/30'
-                                  : 'bg-red-500/10 text-red-400 border border-red-500/30'
-                              }`}
-                            >
+                            <td className="py-3.5 px-4">
+                              <div className="text-foreground">{company.adminEmail}</div>
+                              <div className="text-[10px] text-muted-foreground">Limit: {company.maxUsers} users</div>
+                            </td>
+
+                            <td className="py-3.5 px-4">
                               <span
-                                className={`w-1.5 h-1.5 rounded-full ${
+                                className={cn(
+                                  'px-2.5 py-0.5 rounded-full text-[10px] font-semibold flex items-center gap-1.5 w-fit border',
                                   company.status === 'ACTIVE'
-                                    ? 'bg-emerald-400'
+                                    ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800'
                                     : company.status === 'SUSPENDED'
-                                    ? 'bg-amber-400'
-                                    : 'bg-red-400'
-                                }`}
-                              />
-                              {company.status}
-                            </span>
-                          </td>
-
-                          <td className="py-3.5 px-4 text-right">
-                            <div className="flex items-center justify-end gap-1.5">
-                              {/* Inspect Details */}
-                              <button
-                                onClick={() => {
-                                  setSelectedCompany(company);
-                                  setIsDetailsOpen(true);
-                                }}
-                                className="p-1.5 text-slate-400 hover:text-white hover:bg-slate-800 rounded-lg transition cursor-pointer"
-                                title="Inspect Database & Stats"
+                                    ? 'bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-400 border-amber-200 dark:border-amber-800'
+                                    : 'bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-400 border-rose-200 dark:border-rose-800'
+                                )}
                               >
-                                <Eye className="w-4 h-4" />
-                              </button>
+                                <span
+                                  className={cn(
+                                    'w-1.5 h-1.5 rounded-full',
+                                    company.status === 'ACTIVE'
+                                      ? 'bg-emerald-500'
+                                      : company.status === 'SUSPENDED'
+                                      ? 'bg-amber-500'
+                                      : 'bg-rose-500'
+                                  )}
+                                />
+                                {company.status}
+                              </span>
+                            </td>
 
-                              {/* Suspend or Activate */}
-                              {company.status === 'ACTIVE' ? (
+                            <td className="py-3.5 px-4 text-right">
+                              <div className="flex items-center justify-end gap-1.5">
+                                {/* Inspect Details */}
                                 <button
                                   onClick={() => {
                                     setSelectedCompany(company);
-                                    setIsSuspendOpen(true);
+                                    setIsDetailsOpen(true);
                                   }}
-                                  className="p-1.5 text-amber-400 hover:bg-amber-500/10 rounded-lg transition cursor-pointer"
-                                  title="Suspend Company"
+                                  className="p-1.5 text-muted-foreground hover:text-foreground hover:bg-muted rounded-lg transition cursor-pointer"
+                                  title="Inspect Database & Stats"
                                 >
-                                  <AlertTriangle className="w-4 h-4" />
+                                  <Eye className="w-4 h-4" />
                                 </button>
-                              ) : (
-                                <button
-                                  onClick={() => handleActivate(company)}
-                                  className="p-1.5 text-emerald-400 hover:bg-emerald-500/10 rounded-lg transition cursor-pointer"
-                                  title="Activate Company"
-                                >
-                                  <CheckCircle2 className="w-4 h-4" />
-                                </button>
-                              )}
 
-                              {/* Delete */}
-                              <button
-                                onClick={() => {
-                                  setSelectedCompany(company);
-                                  setIsDeleteOpen(true);
-                                }}
-                                className="p-1.5 text-slate-500 hover:text-red-400 hover:bg-red-500/10 rounded-lg transition cursor-pointer"
-                                title="Delete Company"
-                              >
-                                <Trash2 className="w-4 h-4" />
-                              </button>
-                            </div>
+                                {/* Suspend or Activate */}
+                                {company.status === 'ACTIVE' ? (
+                                  <button
+                                    onClick={() => {
+                                      setSelectedCompany(company);
+                                      setIsSuspendOpen(true);
+                                    }}
+                                    className="p-1.5 text-amber-600 hover:text-amber-700 dark:text-amber-400 hover:bg-amber-500/10 rounded-lg transition cursor-pointer"
+                                    title="Suspend Company"
+                                  >
+                                    <AlertTriangle className="w-4 h-4" />
+                                  </button>
+                                ) : (
+                                  <button
+                                    onClick={() => handleActivate(company)}
+                                    className="p-1.5 text-emerald-600 hover:text-emerald-700 dark:text-emerald-400 hover:bg-emerald-500/10 rounded-lg transition cursor-pointer"
+                                    title="Activate Company"
+                                  >
+                                    <CheckCircle2 className="w-4 h-4" />
+                                  </button>
+                                )}
+
+                                {/* Delete */}
+                                <button
+                                  onClick={() => {
+                                    setSelectedCompany(company);
+                                    setIsDeleteOpen(true);
+                                  }}
+                                  className="p-1.5 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-lg transition cursor-pointer"
+                                  title="Delete Company"
+                                >
+                                  <Trash2 className="w-4 h-4" />
+                                </button>
+                              </div>
+                            </td>
+                          </tr>
+                        ))
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* ============================================================== */}
+          {/* TAB 2: MASTER DATABASE & FLEET HEALTH                           */}
+          {/* ============================================================== */}
+          {tab === 'health' && (
+            <div className="space-y-6">
+              <div className="rounded-2xl border border-border bg-card p-6 shadow-xs space-y-4">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <div className="p-3 bg-primary/10 border border-primary/20 rounded-xl text-primary">
+                      <Server className="w-6 h-6" />
+                    </div>
+                    <div>
+                      <h3 className="text-base font-semibold text-foreground">Master PostgreSQL Database</h3>
+                      <p className="text-xs text-muted-foreground">Central tenant registry & connection orchestrator</p>
+                    </div>
+                  </div>
+                  <button
+                    onClick={fetchMasterHealth}
+                    className="px-3.5 py-1.5 bg-muted hover:bg-muted/80 text-xs font-semibold text-foreground rounded-xl transition flex items-center gap-1.5 cursor-pointer shadow-xs"
+                  >
+                    <RefreshCw className="w-3.5 h-3.5" />
+                    Ping Master DB
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-4 border-t border-border">
+                  <div className="bg-muted/30 p-4 rounded-xl border border-border">
+                    <div className="text-xs text-muted-foreground">Cluster Status</div>
+                    <div className="text-xl font-bold text-emerald-600 dark:text-emerald-400 mt-1 flex items-center gap-2">
+                      <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
+                      {masterHealth?.status ?? 'ONLINE'}
+                    </div>
+                  </div>
+
+                  <div className="bg-muted/30 p-4 rounded-xl border border-border">
+                    <div className="text-xs text-muted-foreground">Query Latency</div>
+                    <div className="text-xl font-bold text-foreground mt-1">
+                      {masterHealth?.latencyMs ?? 2} ms
+                    </div>
+                  </div>
+
+                  <div className="bg-muted/30 p-4 rounded-xl border border-border">
+                    <div className="text-xs text-muted-foreground">Active Tenant DBs</div>
+                    <div className="text-xl font-bold text-primary mt-1">
+                      {masterHealth?.activeTenants ?? companies.length}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Architectural Highlights */}
+              <div className="rounded-2xl border border-border bg-card p-6 shadow-xs">
+                <h4 className="text-sm font-semibold text-foreground mb-3">Multi-Tenancy Architecture Specifications</h4>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <div className="p-4 rounded-xl border border-border bg-muted/20 space-y-1">
+                    <div className="flex items-center gap-2 text-primary font-semibold text-xs">
+                      <CheckCircle2 className="w-4 h-4 shrink-0" />
+                      <span>Physical DB Isolation</span>
+                    </div>
+                    <p className="text-xs text-muted-foreground leading-relaxed">
+                      Each company receives its own dedicated PostgreSQL database with isolated schema, tables, and credentials.
+                    </p>
+                  </div>
+
+                  <div className="p-4 rounded-xl border border-border bg-muted/20 space-y-1">
+                    <div className="flex items-center gap-2 text-primary font-semibold text-xs">
+                      <CheckCircle2 className="w-4 h-4 shrink-0" />
+                      <span>LRU Pool Management</span>
+                    </div>
+                    <p className="text-xs text-muted-foreground leading-relaxed">
+                      Dynamically caches Prisma connections per tenant with automated idle eviction to prevent connection exhaustion.
+                    </p>
+                  </div>
+
+                  <div className="p-4 rounded-xl border border-border bg-muted/20 space-y-1">
+                    <div className="flex items-center gap-2 text-primary font-semibold text-xs">
+                      <CheckCircle2 className="w-4 h-4 shrink-0" />
+                      <span>Cross-Tenant Shield</span>
+                    </div>
+                    <p className="text-xs text-muted-foreground leading-relaxed">
+                      Tenant JWTs embed tenant slug and are cryptographically verified to block foreign company database access.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* ============================================================== */}
+          {/* TAB 3: CENTRALIZED AUDIT TRAIL                                  */}
+          {/* ============================================================== */}
+          {tab === 'audit' && (
+            <div className="rounded-2xl border border-border bg-card overflow-hidden shadow-xs">
+              <div className="p-4 border-b border-border flex items-center justify-between">
+                <div>
+                  <h3 className="text-sm font-semibold text-foreground">Administrative Audit Logs</h3>
+                  <p className="text-xs text-muted-foreground">Immutable trail of all Super Admin cluster events</p>
+                </div>
+                <button
+                  onClick={fetchAuditLogs}
+                  className="p-2 text-muted-foreground hover:text-foreground bg-background border border-input rounded-xl hover:bg-muted transition cursor-pointer shadow-xs"
+                  title="Refresh logs"
+                >
+                  <RefreshCw className={cn('w-4 h-4', auditLoading && 'animate-spin')} />
+                </button>
+              </div>
+
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs">
+                  <thead className="bg-muted/50 text-muted-foreground border-b border-border">
+                    <tr>
+                      <th className="py-3 px-4 font-semibold">Action</th>
+                      <th className="py-3 px-4 font-semibold">Admin Actor</th>
+                      <th className="py-3 px-4 font-semibold">Target Company</th>
+                      <th className="py-3 px-4 font-semibold">Metadata</th>
+                      <th className="py-3 px-4 font-semibold">Timestamp</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-border">
+                    {auditLoading ? (
+                      <tr>
+                        <td colSpan={5} className="py-8 text-center text-muted-foreground">
+                          <RefreshCw className="w-5 h-5 animate-spin mx-auto mb-2 text-primary" />
+                          Loading audit trail...
+                        </td>
+                      </tr>
+                    ) : auditLogs.length === 0 ? (
+                      <tr>
+                        <td colSpan={5} className="py-8 text-center text-muted-foreground">
+                          No audit events recorded yet.
+                        </td>
+                      </tr>
+                    ) : (
+                      auditLogs.map((log) => (
+                        <tr key={log.id} className="hover:bg-muted/30 transition">
+                          <td className="py-3 px-4">
+                            <span className="px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20 text-[10px] font-mono font-semibold">
+                              {log.action}
+                            </span>
+                          </td>
+                          <td className="py-3 px-4 text-foreground font-medium">
+                            {log.admin ? log.admin.name || log.admin.email : 'System'}
+                          </td>
+                          <td className="py-3 px-4 text-foreground">
+                            {log.company ? `${log.company.name} (${log.company.slug})` : '-'}
+                          </td>
+                          <td className="py-3 px-4 text-[11px] font-mono text-muted-foreground max-w-xs truncate">
+                            {log.details ? JSON.stringify(log.details) : '-'}
+                          </td>
+                          <td className="py-3 px-4 text-muted-foreground text-[11px]">
+                            {new Date(log.createdAt).toLocaleString()}
                           </td>
                         </tr>
                       ))
@@ -434,152 +790,9 @@ export function SuperAdminDashboard() {
                 </table>
               </div>
             </div>
-          </div>
-        )}
-
-        {/* ============================================================== */}
-        {/* TAB 2: MASTER DATABASE & FLEET HEALTH                           */}
-        {/* ============================================================== */}
-        {tab === 'health' && (
-          <div className="space-y-6">
-            <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <div className="p-3 bg-emerald-500/10 border border-emerald-500/20 rounded-xl text-emerald-400">
-                    <Server className="w-6 h-6" />
-                  </div>
-                  <div>
-                    <h3 className="text-base font-semibold text-white">Master PostgreSQL Database</h3>
-                    <p className="text-xs text-slate-400">Centralized tenant registry and orchestrator</p>
-                  </div>
-                </div>
-                <button
-                  onClick={fetchMasterHealth}
-                  className="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-xs text-slate-200 rounded-xl transition flex items-center gap-1.5 cursor-pointer"
-                >
-                  <RefreshCw className="w-3.5 h-3.5" />
-                  Ping Master DB
-                </button>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-4 border-t border-slate-800">
-                <div className="bg-slate-950 p-4 rounded-xl border border-slate-800">
-                  <div className="text-xs text-slate-400">Database Status</div>
-                  <div className="text-xl font-bold text-emerald-400 mt-1 flex items-center gap-2">
-                    <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse" />
-                    {masterHealth?.status ?? 'ONLINE'}
-                  </div>
-                </div>
-
-                <div className="bg-slate-950 p-4 rounded-xl border border-slate-800">
-                  <div className="text-xs text-slate-400">Query Latency</div>
-                  <div className="text-xl font-bold text-white mt-1">
-                    {masterHealth?.latencyMs ?? 2} ms
-                  </div>
-                </div>
-
-                <div className="bg-slate-950 p-4 rounded-xl border border-slate-800">
-                  <div className="text-xs text-slate-400">Active Tenant DBs</div>
-                  <div className="text-xl font-bold text-cyan-400 mt-1">
-                    {masterHealth?.activeTenants ?? companies.length}
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Architectural Highlights */}
-            <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6">
-              <h4 className="text-sm font-semibold text-white mb-3">Multi-Tenancy Architecture Specifications</h4>
-              <ul className="space-y-2 text-xs text-slate-300">
-                <li className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-                  <span><strong>Physical Database Isolation:</strong> Each company operates within its own dedicated PostgreSQL database with completely independent schemas.</span>
-                </li>
-                <li className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-                  <span><strong>Dynamic Connection Pooling:</strong> Tenant connections are cached in an LRU pool with automated idle eviction to prevent port exhaustion.</span>
-                </li>
-                <li className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-                  <span><strong>Cross-Tenant Attack Prevention:</strong> Tenant JWT tokens are bound to company slug; requests targeting foreign tenants are rejected with HTTP 403.</span>
-                </li>
-              </ul>
-            </div>
-          </div>
-        )}
-
-        {/* ============================================================== */}
-        {/* TAB 3: CENTRALIZED AUDIT TRAIL                                  */}
-        {/* ============================================================== */}
-        {tab === 'audit' && (
-          <div className="bg-slate-900/80 border border-slate-800 rounded-2xl overflow-hidden shadow-xl">
-            <div className="p-4 border-b border-slate-800 flex items-center justify-between">
-              <div>
-                <h3 className="text-sm font-semibold text-white">Centralized Administrative Audit Logs</h3>
-                <p className="text-xs text-slate-400">Immutable record of all Super Admin actions</p>
-              </div>
-              <button
-                onClick={fetchAuditLogs}
-                className="p-2 text-slate-400 hover:text-white bg-slate-950 border border-slate-800 rounded-xl hover:bg-slate-800 transition cursor-pointer"
-                title="Refresh logs"
-              >
-                <RefreshCw className={`w-4 h-4 ${auditLoading ? 'animate-spin' : ''}`} />
-              </button>
-            </div>
-
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead className="bg-slate-950/80 text-slate-400 border-b border-slate-800">
-                  <tr>
-                    <th className="py-3 px-4 font-semibold">Action</th>
-                    <th className="py-3 px-4 font-semibold">Admin Actor</th>
-                    <th className="py-3 px-4 font-semibold">Target Company</th>
-                    <th className="py-3 px-4 font-semibold">Details</th>
-                    <th className="py-3 px-4 font-semibold">Timestamp</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-800/60 font-mono">
-                  {auditLoading ? (
-                    <tr>
-                      <td colSpan={5} className="py-8 text-center text-slate-500 font-sans">
-                        Loading audit logs...
-                      </td>
-                    </tr>
-                  ) : auditLogs.length === 0 ? (
-                    <tr>
-                      <td colSpan={5} className="py-8 text-center text-slate-500 font-sans">
-                        No audit events recorded yet.
-                      </td>
-                    </tr>
-                  ) : (
-                    auditLogs.map((log) => (
-                      <tr key={log.id} className="hover:bg-slate-800/40 transition">
-                        <td className="py-3 px-4">
-                          <span className="px-2 py-0.5 rounded-full bg-slate-800 text-[10px] font-bold text-emerald-400 border border-slate-700">
-                            {log.action}
-                          </span>
-                        </td>
-                        <td className="py-3 px-4 text-slate-300">
-                          {log.admin ? log.admin.name || log.admin.email : 'System'}
-                        </td>
-                        <td className="py-3 px-4 text-slate-300">
-                          {log.company ? `${log.company.name} (${log.company.slug})` : '-'}
-                        </td>
-                        <td className="py-3 px-4 text-[11px] text-slate-400 max-w-xs truncate">
-                          {log.details ? JSON.stringify(log.details) : '-'}
-                        </td>
-                        <td className="py-3 px-4 text-slate-500 text-[11px] font-sans">
-                          {new Date(log.createdAt).toLocaleString()}
-                        </td>
-                      </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        )}
-      </main>
+          )}
+        </main>
+      </div>
 
       {/* Modals */}
       <ProvisionCompanyModal

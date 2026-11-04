@@ -95,17 +95,17 @@ export function ProvisionCompanyModal({ isOpen, onClose, onSuccess }: Props) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto shadow-2xl text-slate-100 flex flex-col">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-background/80 backdrop-blur-sm animate-in fade-in duration-200">
+      <div className="bg-card border border-border rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto shadow-xl text-foreground flex flex-col">
         {/* Modal Header */}
-        <div className="px-6 py-4 border-b border-slate-800 flex items-center justify-between sticky top-0 bg-slate-900/90 backdrop-blur-md z-10">
+        <div className="px-6 py-4 border-b border-border flex items-center justify-between sticky top-0 bg-card/95 backdrop-blur-md z-10">
           <div className="flex items-center gap-3">
-            <div className="p-2 bg-emerald-500/10 border border-emerald-500/20 rounded-xl text-emerald-400">
+            <div className="p-2 bg-primary/10 border border-primary/20 rounded-xl text-primary">
               <Database className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-base font-semibold text-white">Provision New Company</h2>
-              <p className="text-xs text-slate-400">
+              <h2 className="text-base font-semibold text-foreground">Provision New Company</h2>
+              <p className="text-xs text-muted-foreground">
                 Automated PostgreSQL Database & Schema Generation
               </p>
             </div>
@@ -113,7 +113,7 @@ export function ProvisionCompanyModal({ isOpen, onClose, onSuccess }: Props) {
           <button
             onClick={onClose}
             disabled={isProvisioning}
-            className="p-1 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800 transition cursor-pointer"
+            className="p-1.5 text-muted-foreground hover:text-foreground rounded-lg hover:bg-muted transition cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -122,7 +122,7 @@ export function ProvisionCompanyModal({ isOpen, onClose, onSuccess }: Props) {
         {/* Form Body */}
         <form onSubmit={handleSubmit} className="p-6 space-y-6 flex-1">
           {error && (
-            <div className="p-3 bg-red-500/10 border border-red-500/30 rounded-xl flex items-start gap-2.5 text-xs text-red-400">
+            <div className="p-3 bg-destructive/10 border border-destructive/20 rounded-xl flex items-start gap-2.5 text-xs text-destructive">
               <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
               <span>{error}</span>
             </div>
@@ -130,13 +130,13 @@ export function ProvisionCompanyModal({ isOpen, onClose, onSuccess }: Props) {
 
           {/* Section 1: Company Details */}
           <div>
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-emerald-400 mb-3 flex items-center gap-1.5">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-primary mb-3 flex items-center gap-1.5">
               <Building2 className="w-3.5 h-3.5" />
               1. Company Profile
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1">Company Name *</label>
+                <label className="block text-xs font-semibold text-foreground mb-1.5">Company Name *</label>
                 <input
                   type="text"
                   value={name}
@@ -144,12 +144,12 @@ export function ProvisionCompanyModal({ isOpen, onClose, onSuccess }: Props) {
                   placeholder="e.g. Acme Corporation"
                   required
                   disabled={isProvisioning}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500 transition"
+                  className="w-full h-10 bg-background border border-input rounded-xl px-3 py-1 text-sm shadow-sm placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary transition"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1">Unique Slug *</label>
+                <label className="block text-xs font-semibold text-foreground mb-1.5">Unique Slug *</label>
                 <input
                   type="text"
                   value={slug}
@@ -157,22 +157,22 @@ export function ProvisionCompanyModal({ isOpen, onClose, onSuccess }: Props) {
                   placeholder="e.g. acme-corp"
                   required
                   disabled={isProvisioning}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm font-mono text-emerald-300 placeholder-slate-500 focus:outline-none focus:border-emerald-500 transition"
+                  className="w-full h-10 bg-background border border-input rounded-xl px-3 py-1 text-sm font-mono text-primary placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary transition"
                 />
-                <span className="text-[11px] text-slate-500 mt-1 block">
-                  Database name will be: <code className="text-slate-400">tenant_{slug.replace(/-/g, '_') || '...'}</code>
+                <span className="text-[11px] text-muted-foreground mt-1 block">
+                  Database name will be: <code className="text-foreground font-mono">tenant_{slug.replace(/-/g, '_') || '...'}</code>
                 </span>
               </div>
 
               <div className="sm:col-span-2">
-                <label className="block text-xs font-medium text-slate-300 mb-1">Description (Optional)</label>
+                <label className="block text-xs font-semibold text-foreground mb-1.5">Description (Optional)</label>
                 <input
                   type="text"
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="Brief description or industry"
                   disabled={isProvisioning}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500 transition"
+                  className="w-full h-10 bg-background border border-input rounded-xl px-3 py-1 text-sm shadow-sm placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary transition"
                 />
               </div>
             </div>
@@ -180,7 +180,7 @@ export function ProvisionCompanyModal({ isOpen, onClose, onSuccess }: Props) {
 
           {/* Section 2: Subscription Tier */}
           <div>
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-emerald-400 mb-3 flex items-center gap-1.5">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-primary mb-3 flex items-center gap-1.5">
               <Sparkles className="w-3.5 h-3.5" />
               2. Subscription & Capacity
             </h3>
@@ -197,12 +197,12 @@ export function ProvisionCompanyModal({ isOpen, onClose, onSuccess }: Props) {
                   }}
                   className={`p-3 rounded-xl border text-left transition cursor-pointer ${
                     plan === tier
-                      ? 'border-emerald-500 bg-emerald-500/10 text-white'
-                      : 'border-slate-800 bg-slate-950/60 text-slate-400 hover:border-slate-700'
+                      ? 'border-primary bg-primary/10 text-foreground ring-1 ring-primary'
+                      : 'border-border bg-muted/40 text-muted-foreground hover:border-border/80'
                   }`}
                 >
-                  <div className="text-xs font-bold text-white mb-0.5">{tier}</div>
-                  <div className="text-[11px] text-slate-400">
+                  <div className="text-xs font-bold text-foreground mb-0.5">{tier}</div>
+                  <div className="text-[11px] text-muted-foreground">
                     {tier === 'STARTER' && 'Up to 25 users'}
                     {tier === 'PROFESSIONAL' && 'Up to 100 users'}
                     {tier === 'ENTERPRISE' && 'Unlimited scale (500+)'}
@@ -214,37 +214,37 @@ export function ProvisionCompanyModal({ isOpen, onClose, onSuccess }: Props) {
 
           {/* Section 3: Initial Tenant Admin */}
           <div>
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-emerald-400 mb-3 flex items-center gap-1.5">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-primary mb-3 flex items-center gap-1.5">
               <User className="w-3.5 h-3.5" />
               3. Initial Company Administrator
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1">First Name</label>
+                <label className="block text-xs font-semibold text-foreground mb-1.5">First Name</label>
                 <input
                   type="text"
                   value={adminFirstName}
                   onChange={(e) => setAdminFirstName(e.target.value)}
                   placeholder="John"
                   disabled={isProvisioning}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500 transition"
+                  className="w-full h-10 bg-background border border-input rounded-xl px-3 py-1 text-sm shadow-sm placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary transition"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1">Last Name</label>
+                <label className="block text-xs font-semibold text-foreground mb-1.5">Last Name</label>
                 <input
                   type="text"
                   value={adminLastName}
                   onChange={(e) => setAdminLastName(e.target.value)}
                   placeholder="Doe"
                   disabled={isProvisioning}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500 transition"
+                  className="w-full h-10 bg-background border border-input rounded-xl px-3 py-1 text-sm shadow-sm placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary transition"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1">Administrator Email *</label>
+                <label className="block text-xs font-semibold text-foreground mb-1.5">Administrator Email *</label>
                 <input
                   type="email"
                   value={adminEmail}
@@ -252,17 +252,17 @@ export function ProvisionCompanyModal({ isOpen, onClose, onSuccess }: Props) {
                   placeholder="admin@company.com"
                   required
                   disabled={isProvisioning}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500 transition"
+                  className="w-full h-10 bg-background border border-input rounded-xl px-3 py-1 text-sm shadow-sm placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary transition"
                 />
               </div>
 
               <div>
-                <div className="flex items-center justify-between mb-1">
-                  <label className="block text-xs font-medium text-slate-300">Initial Password *</label>
+                <div className="flex items-center justify-between mb-1.5">
+                  <label className="block text-xs font-semibold text-foreground">Initial Password *</label>
                   <button
                     type="button"
                     onClick={handleGeneratePassword}
-                    className="text-[11px] text-emerald-400 hover:underline flex items-center gap-1"
+                    className="text-[11px] text-primary hover:underline flex items-center gap-1 cursor-pointer"
                   >
                     <Key className="w-3 h-3" />
                     Generate
@@ -275,7 +275,7 @@ export function ProvisionCompanyModal({ isOpen, onClose, onSuccess }: Props) {
                   placeholder="Minimum 8 characters"
                   required
                   disabled={isProvisioning}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm font-mono text-emerald-300 placeholder-slate-500 focus:outline-none focus:border-emerald-500 transition"
+                  className="w-full h-10 bg-background border border-input rounded-xl px-3 py-1 text-sm font-mono text-primary placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary transition"
                 />
               </div>
             </div>
@@ -283,29 +283,29 @@ export function ProvisionCompanyModal({ isOpen, onClose, onSuccess }: Props) {
 
           {/* Provisioning Progress Stepper Banner */}
           {isProvisioning && (
-            <div className="p-4 bg-emerald-500/10 border border-emerald-500/30 rounded-xl flex items-center gap-3">
-              <Loader2 className="w-5 h-5 text-emerald-400 animate-spin shrink-0" />
-              <div className="text-xs text-emerald-300">
-                <p className="font-semibold">Auto-Provisioning PostgreSQL Database</p>
-                <p className="text-slate-400 mt-0.5">{provisionStep}</p>
+            <div className="p-4 bg-primary/10 border border-primary/20 rounded-xl flex items-center gap-3">
+              <Loader2 className="w-5 h-5 text-primary animate-spin shrink-0" />
+              <div className="text-xs text-foreground">
+                <p className="font-semibold">Auto-Provisioning Dedicated Database</p>
+                <p className="text-muted-foreground mt-0.5">{provisionStep}</p>
               </div>
             </div>
           )}
 
           {/* Footer Actions */}
-          <div className="pt-4 border-t border-slate-800 flex items-center justify-end gap-3">
+          <div className="pt-4 border-t border-border flex items-center justify-end gap-3">
             <button
               type="button"
               onClick={onClose}
               disabled={isProvisioning}
-              className="px-4 py-2 text-sm text-slate-400 hover:text-white rounded-xl hover:bg-slate-800 transition cursor-pointer"
+              className="px-4 py-2 text-xs font-medium text-muted-foreground hover:text-foreground rounded-xl hover:bg-muted transition cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isProvisioning}
-              className="px-5 py-2 text-sm font-semibold bg-emerald-500 hover:bg-emerald-400 text-slate-950 rounded-xl shadow-lg shadow-emerald-500/20 transition flex items-center gap-2 cursor-pointer disabled:opacity-50"
+              className="px-5 py-2 text-xs font-semibold bg-primary hover:bg-primary/90 text-primary-foreground rounded-xl shadow-sm transition flex items-center gap-2 cursor-pointer disabled:opacity-50"
             >
               {isProvisioning ? (
                 <>
