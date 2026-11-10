@@ -1,60 +1,27 @@
-import pg from 'pg';
-import { masterPrisma, disconnectMaster } from '../database/masterClient.js';
-import { TENANT_SCHEMA_SQL } from '../database/tenantSchemaSql.js';
-
-const { Client } = pg;
+import { prisma, disconnectMaster } from '../database/masterClient.js';
 
 export async function migrateAllTenants() {
-  console.log('[Migrator] Fetching registered companies from Master Database...');
-  const companies = await masterPrisma.company.findMany({
-    where: {
-      status: { in: ['ACTIVE', 'SUSPENDED'] }
-    },
+  console.log('[Migrator] Single Database Multi-Tenant Architecture:');
+  console.log('[Migrator] All tenants and superadmins share the unified PostgreSQL database.');
+  console.log('[Migrator] Verifying database connectivity and tenant records...');
+
+  const companies = await prisma.company.findMany({
     orderBy: { createdAt: 'asc' }
   });
 
-  console.log(`[Migrator] Found ${companies.length} company databases to migrate.`);
-
-  const results = {
-    successful: [],
-    failed: []
-  };
+  console.log(`[Migrator] Found ${companies.length} registered companies in shared database.`);
 
   for (const company of companies) {
-    console.log(`[Migrator] Migrating tenant '${company.slug}' (DB: ${company.dbName})...`);
-
-    const client = new Client({
-      host: company.dbHost,
-      port: company.dbPort,
-      user: company.dbUser,
-      password: company.dbPassword,
-      database: company.dbName,
-      ssl: company.dbSsl ? { rejectUnauthorized: false } : false
-    });
-
-    try {
-      await client.connect();
-      await client.query('BEGIN');
-      await client.query(TENANT_SCHEMA_SQL);
-      await client.query('COMMIT');
-
-      console.log(`[Migrator] Successfully migrated '${company.slug}'.`);
-      results.successful.push(company.slug);
-    } catch (err) {
-      await client.query('ROLLBACK').catch(() => {});
-      console.error(`[Migrator] Failed to migrate '${company.slug}':`, err.message);
-      results.failed.push({ slug: company.slug, error: err.message });
-    } finally {
-      await client.end().catch(() => {});
-    }
+    const userCount = await prisma.user.count({ where: { tenantId: company.id } });
+    console.log(`  - Tenant '${company.slug}' (${company.name}): Status=${company.status}, Users=${userCount}`);
   }
 
-  console.log('\n[Migrator] Migration Summary:');
-  console.log(`  - Total: ${companies.length}`);
-  console.log(`  - Successful: ${results.successful.length}`);
-  console.log(`  - Failed: ${results.failed.length}`);
-
-  return results;
+  console.log('\n[Migrator] To update schema across the shared database, run: npm run prisma:push');
+  return {
+    total: companies.length,
+    successful: companies.map((c) => c.slug),
+    failed: []
+  };
 }
 
 if (process.argv[1]?.endsWith('migrateAllTenants.js')) {

@@ -88,7 +88,6 @@ interface DeleteProps {
 }
 
 export function DeleteCompanyModal({ company, isOpen, onClose, onSuccess }: DeleteProps) {
-  const [dropDatabase, setDropDatabase] = useState(false);
   const [loading, setLoading] = useState(false);
 
   if (!isOpen || !company) return null;
@@ -96,10 +95,8 @@ export function DeleteCompanyModal({ company, isOpen, onClose, onSuccess }: Dele
   const handleDelete = async () => {
     setLoading(true);
     try {
-      await superAdminApi.deleteCompany(company.slug, dropDatabase);
-      toast.success(
-        `Company "${company.name}" deleted${dropDatabase ? ' and physical database dropped' : ''}`
-      );
+      await superAdminApi.deleteCompany(company.slug, false);
+      toast.success(`Company "${company.name}" and all tenant data deleted`);
       onSuccess();
       onClose();
     } catch (err: any) {
@@ -123,24 +120,18 @@ export function DeleteCompanyModal({ company, isOpen, onClose, onSuccess }: Dele
         </div>
 
         <p className="text-xs text-muted-foreground mb-4 leading-relaxed">
-          Are you sure you want to delete this company from the Master Database? This action cannot be undone.
+          Are you sure you want to delete this company? All tenant data associated with this company will be permanently removed. This action cannot be undone.
         </p>
 
-        {/* Drop database checkbox */}
-        <label className="p-3 bg-destructive/10 border border-destructive/20 rounded-xl flex items-start gap-3 cursor-pointer mb-5">
-          <input
-            type="checkbox"
-            checked={dropDatabase}
-            onChange={(e) => setDropDatabase(e.target.checked)}
-            className="mt-0.5 accent-destructive"
-          />
+        {/* Cascade delete notice */}
+        <div className="p-3 bg-destructive/10 border border-destructive/20 rounded-xl flex items-start gap-3 mb-5">
           <div className="text-xs">
-            <span className="font-semibold text-destructive block">Drop Dedicated PostgreSQL Database</span>
+            <span className="font-semibold text-destructive block">Cascading Multi-Tenant Deletion</span>
             <span className="text-muted-foreground block mt-0.5">
-              Permanently execute <code className="text-destructive font-mono font-semibold">DROP DATABASE "{company.dbName}"</code> on PostgreSQL. If unchecked, the physical database will be preserved.
+              All tenant administrators, employees, projects, items, and audit logs tagged with this company's tenant ID will be removed.
             </span>
           </div>
-        </label>
+        </div>
 
         <div className="flex justify-end gap-2.5">
           <button

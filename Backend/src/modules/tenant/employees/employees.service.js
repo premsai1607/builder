@@ -13,7 +13,7 @@ export async function createEmployee(tenantDb, company, data, actorUserId) {
   }
 
   // Check for duplicate email or employeeId
-  const existingEmail = await tenantDb.employee.findUnique({
+  const existingEmail = await tenantDb.employee.findFirst({
     where: { email }
   });
   if (existingEmail) {
@@ -26,7 +26,7 @@ export async function createEmployee(tenantDb, company, data, actorUserId) {
     employeeId = `EMP-${nextNum}`;
   }
 
-  const existingId = await tenantDb.employee.findUnique({
+  const existingId = await tenantDb.employee.findFirst({
     where: { employeeId }
   });
   if (existingId) {

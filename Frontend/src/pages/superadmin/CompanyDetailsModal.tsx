@@ -91,30 +91,28 @@ export function CompanyDetailsModal({ company, isOpen, onClose }: Props) {
             </div>
           </div>
 
-          {/* Dedicated Database Connection Card */}
+          {/* Database & Tenant Isolation Card */}
           <div>
             <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2 flex items-center gap-1.5">
               <Server className="w-3.5 h-3.5 text-primary" />
-              Dedicated PostgreSQL Database
+              Tenant ID & Shared Database Info
             </h4>
             <div className="bg-muted/40 border border-border rounded-xl p-4 space-y-2.5 text-xs">
               <div className="flex justify-between items-center py-1 border-b border-border">
-                <span className="text-muted-foreground">Database Name:</span>
-                <span className="font-mono text-primary font-semibold">{company.dbName}</span>
+                <span className="text-muted-foreground">Tenant ID:</span>
+                <span className="font-mono text-primary font-semibold">{company.id}</span>
               </div>
               <div className="flex justify-between items-center py-1 border-b border-border">
-                <span className="text-muted-foreground">Host & Port:</span>
-                <span className="font-mono text-foreground">
-                  {company.dbHost}:{company.dbPort}
-                </span>
+                <span className="text-muted-foreground">Database:</span>
+                <span className="font-mono text-foreground">Single Shared PostgreSQL Database</span>
               </div>
               <div className="flex justify-between items-center py-1 border-b border-border">
-                <span className="text-muted-foreground">Database User:</span>
-                <span className="font-mono text-foreground">{company.dbUser}</span>
+                <span className="text-muted-foreground">Company Slug:</span>
+                <span className="font-mono text-foreground">{company.slug}</span>
               </div>
               <div className="flex justify-between items-center py-1">
                 <span className="text-muted-foreground">Isolation Mode:</span>
-                <span className="text-emerald-600 dark:text-emerald-400 font-medium">Physical Database Isolation</span>
+                <span className="text-emerald-600 dark:text-emerald-400 font-medium">Tenant ID Table Partitioning</span>
               </div>
             </div>
           </div>

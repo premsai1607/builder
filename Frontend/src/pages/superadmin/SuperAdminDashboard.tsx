@@ -479,7 +479,7 @@ export function SuperAdminDashboard() {
                     className="bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-semibold px-4 py-2.5 rounded-xl shadow-xs transition flex items-center justify-center gap-2 cursor-pointer w-full sm:w-auto"
                   >
                     <Plus className="w-4 h-4" />
-                    <span>Provision New Company</span>
+                    <span>Register New Company</span>
                   </button>
                 </div>
               </div>
@@ -491,9 +491,9 @@ export function SuperAdminDashboard() {
                     <thead className="bg-muted/50 text-muted-foreground border-b border-border">
                       <tr>
                         <th className="py-3 px-4 font-semibold">Company & Slug</th>
-                        <th className="py-3 px-4 font-semibold">Dedicated Database</th>
+                        <th className="py-3 px-4 font-semibold">Tenant ID & DB</th>
                         <th className="py-3 px-4 font-semibold">Plan</th>
-                        <th className="py-3 px-4 font-semibold">Primary Administrator</th>
+                        <th className="py-3 px-4 font-semibold">Primary Admin</th>
                         <th className="py-3 px-4 font-semibold">Status</th>
                         <th className="py-3 px-4 font-semibold text-right">Actions</th>
                       </tr>
@@ -512,7 +512,7 @@ export function SuperAdminDashboard() {
                             <Building2 className="w-8 h-8 mx-auto mb-2 text-muted-foreground/50" />
                             <p className="font-medium text-foreground">No companies found</p>
                             <p className="text-xs text-muted-foreground mt-0.5">
-                              Click "+ Provision New Company" to create your first isolated database.
+                              Click "+ Register New Company" to create your first tenant.
                             </p>
                           </td>
                         </tr>
@@ -527,12 +527,12 @@ export function SuperAdminDashboard() {
                             </td>
 
                             <td className="py-3.5 px-4 font-mono">
-                              <div className="flex items-center gap-1.5 text-foreground font-semibold">
+                              <div className="flex items-center gap-1.5 text-foreground font-semibold" title={company.id}>
                                 <Database className="w-3.5 h-3.5 text-primary" />
-                                <span>{company.dbName}</span>
+                                <span className="font-semibold text-primary">{company.id ? `${company.id.slice(0, 13)}...` : 'Shared DB'}</span>
                               </div>
                               <div className="text-[10px] text-muted-foreground mt-0.5">
-                                {company.dbHost}:{company.dbPort}
+                                Shared Database
                               </div>
                             </td>
 

@@ -47,15 +47,7 @@ export async function createCompany({
   const dbSsl = customDbSsl || false;
   const dbName = formatTenantDbName(normalizedSlug);
 
-  // Check if dbName is already registered in master
-  const existingDb = await masterPrisma.company.findUnique({
-    where: { dbName }
-  });
-  if (existingDb) {
-    throw new ConflictError(`Database name '${dbName}' is already mapped to another company.`);
-  }
-
-  // 1. Record company in Master DB in PROVISIONING state
+  // 1. Record company in single shared DB
   const company = await masterPrisma.company.create({
     data: {
       name,
@@ -75,9 +67,10 @@ export async function createCompany({
   });
 
   try {
-    // 2. Execute physical DB provisioning & tenant schema migration
-    console.log(`[CompanyService] Provisioning database for company '${normalizedSlug}'...`);
+    // 2. Provision initial tenant admin user associated with this company
+    console.log(`[CompanyService] Initializing tenant context for company '${normalizedSlug}'...`);
     const provisionResult = await provisionTenantDatabase({
+      companyId: company.id,
       slug: normalizedSlug,
       adminEmail,
       adminPassword,
@@ -125,7 +118,7 @@ export async function createCompany({
       initialAdmin: provisionResult.adminUser
     };
   } catch (err) {
-    console.error(`[CompanyService] Provisioning failed for company '${normalizedSlug}':`, err.message);
+    console.error(`[CompanyService] Initialization failed for company '${normalizedSlug}':`, err.message);
 
     // Update company status to FAILED in Master DB for tracking
     await masterPrisma.company
@@ -133,7 +126,7 @@ export async function createCompany({
         where: { id: company.id },
         data: {
           status: COMPANY_STATUS.FAILED,
-          suspendedReason: `Provisioning error: ${err.message}`
+          suspendedReason: `Initialization error: ${err.message}`
         }
       })
       .catch(() => {});
@@ -192,12 +185,13 @@ export async function getCompanyByIdOrSlug(idOrSlug) {
     if (health.status === 'HEALTHY') {
       try {
         const client = await tenantPool.getClient(company.slug);
-        const [userCount, projectCount, departmentCount] = await Promise.all([
+        const [userCount, projectCount, departmentCount, employeeCount] = await Promise.all([
           client.user.count(),
           client.project.count(),
-          client.department.count()
+          client.department.count(),
+          client.employee.count()
         ]);
-        stats = { userCount, projectCount, departmentCount };
+        stats = { userCount, projectCount, departmentCount, employeeCount };
       } catch (err) {
         console.error(`Failed to fetch stats for ${company.slug}:`, err.message);
       }
@@ -314,11 +308,10 @@ export async function deleteCompany(idOrSlug, { dropDatabase = false, adminId, i
   await tenantPool.invalidateTenant(company.slug);
 
   if (dropDatabase) {
-    console.log(`[CompanyService] Dropping physical database "${company.dbName}" for company '${company.slug}'...`);
     await dropTenantDatabase(company.dbName);
   }
 
-  // Delete company record from Master DB
+  // Delete company record from shared DB (ON DELETE CASCADE removes all tenant records)
   await masterPrisma.company.delete({
     where: { id: company.id }
   });

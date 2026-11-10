@@ -7,7 +7,7 @@ export async function loginTenantUser(tenantDb, companySlug, { email, password, 
   const trimmedEmail = email?.toLowerCase().trim();
   console.log(`[TenantAuth] Login attempt for tenant '${companySlug}': email='${trimmedEmail}'`);
 
-  let user = await tenantDb.user.findUnique({
+  let user = await tenantDb.user.findFirst({
     where: { email: trimmedEmail },
     include: {
       department: {

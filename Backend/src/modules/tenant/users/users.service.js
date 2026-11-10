@@ -13,7 +13,7 @@ export async function createUser(tenantDb, company, data, actorUserId) {
   }
 
   // Check if email already exists in tenant DB
-  const existing = await tenantDb.user.findUnique({
+  const existing = await tenantDb.user.findFirst({
     where: { email }
   });
 
