@@ -20,6 +20,7 @@ export function TopBar({ title, backTo }: { title: string; backTo?: string }) {
   const { projects, projectFilter, setProjectFilter, notifications, markNotificationsRead } = useData()
   const setCommandOpen = useUi((state) => state.setCommandOpen)
   const setDrawerOpen = useUi((state) => state.setDrawerOpen)
+  const toggleSidebar = useUi((state) => state.toggleSidebar)
   const setTheme = useUi((state) => state.setTheme)
   const unread = notifications.filter((item) => !item.read).length
 
@@ -43,14 +44,24 @@ export function TopBar({ title, backTo }: { title: string; backTo?: string }) {
             <ArrowLeft size={18} />
           </Link>
         ) : (
-          <button
-            type="button"
-            onClick={() => setDrawerOpen(true)}
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border bg-card text-foreground shadow-xs transition-colors hover:bg-muted active:scale-95 cursor-pointer"
-            aria-label="Open menu"
-          >
-            <Menu size={18} />
-          </button>
+          <>
+            <button
+              type="button"
+              onClick={() => setDrawerOpen(true)}
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border bg-card text-foreground shadow-xs transition-colors hover:bg-muted active:scale-95 cursor-pointer lg:hidden"
+              aria-label="Open menu"
+            >
+              <Menu size={18} />
+            </button>
+            <button
+              type="button"
+              onClick={toggleSidebar}
+              className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border bg-card text-foreground shadow-xs transition-colors hover:bg-muted active:scale-95 cursor-pointer lg:flex"
+              aria-label="Toggle sidebar"
+            >
+              <Menu size={18} />
+            </button>
+          </>
         )}
 
         <div className="min-w-0">

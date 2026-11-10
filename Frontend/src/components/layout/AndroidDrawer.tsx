@@ -5,7 +5,6 @@ import {
   Contact,
   HardHat,
   LayoutDashboard,
-  LogOut,
   Moon,
   Package,
   Palette,
@@ -78,7 +77,7 @@ const sections: DrawerSection[] = [
 
 export function AndroidDrawer() {
   const { pathname } = useLocation()
-  const { user, logout } = useAuth()
+  const { user } = useAuth()
   const open = useUi((state) => state.drawerOpen)
   const setOpen = useUi((state) => state.setDrawerOpen)
   const theme = useUi((state) => state.theme)
@@ -92,7 +91,7 @@ export function AndroidDrawer() {
         <>
           {/* Scrim Overlay */}
           <motion.div
-            className="fixed inset-0 z-[89] bg-black/50 backdrop-blur-xs"
+            className="fixed inset-0 z-[89] bg-black/50 backdrop-blur-xs lg:hidden"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -101,29 +100,29 @@ export function AndroidDrawer() {
 
           {/* Android Navigation Drawer Panel */}
           <motion.aside
-            className="fixed inset-y-0 left-0 z-[90] flex w-80 max-w-[85vw] flex-col border-r border-border bg-card shadow-2xl"
+            className="fixed inset-y-0 left-0 z-[90] flex w-80 max-w-[85vw] flex-col border-r border-border bg-card shadow-2xl lg:hidden"
             initial={{ x: '-100%' }}
             animate={{ x: 0 }}
             exit={{ x: '-100%' }}
             transition={{ type: 'spring', damping: 28, stiffness: 300 }}
           >
-            {/* Header / Account Card (Material You) */}
-            <div className="relative border-b border-border bg-gradient-to-b from-primary/10 via-card to-card p-5 pt-8">
+            {/* Header / Account Card */}
+            <div className="relative border-b border-border bg-card p-4 pt-6">
               <button
                 type="button"
                 onClick={() => setOpen(false)}
-                className="absolute top-4 right-4 flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground transition hover:bg-muted hover:text-foreground active:scale-95"
+                className="absolute top-4 right-4 flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-card text-muted-foreground transition hover:bg-muted hover:text-foreground active:scale-95 cursor-pointer"
                 aria-label="Close navigation drawer"
               >
-                <X size={18} />
+                <X size={16} />
               </button>
 
-              <div className="flex items-center gap-3.5">
-                <div className="flex h-13 w-13 shrink-0 items-center justify-center rounded-full bg-primary text-xl font-bold text-primary-foreground shadow-sm ring-4 ring-primary/20">
+              <div className="flex items-center gap-3">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-primary text-base font-semibold text-primary-foreground shadow-xs">
                   {initial}
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-base font-semibold text-foreground">
+                  <p className="truncate text-sm font-semibold text-foreground">
                     {user?.name || 'Company User'}
                   </p>
                   <p className="truncate text-xs text-muted-foreground">
@@ -133,7 +132,7 @@ export function AndroidDrawer() {
               </div>
 
               {user?.role ? (
-                <div className="mt-2.5 inline-flex items-center gap-1.5 rounded-full border border-border bg-muted/60 px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground">
+                <div className="mt-2.5 inline-flex items-center gap-1.5 rounded-md border border-border bg-muted/40 px-2 py-0.5 text-[10px] font-medium text-muted-foreground">
                   <span>{user.role}</span>
                 </div>
               ) : null}
@@ -143,7 +142,7 @@ export function AndroidDrawer() {
             <div className="flex-1 overflow-y-auto px-2 py-3" tabIndex={-1}>
               {sections.map((section) => (
                 <div key={section.title} className="mb-4">
-                  <p className="px-4 py-1 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
+                  <p className="px-3 py-1 text-[11px] font-medium text-muted-foreground">
                     {section.title}
                   </p>
                   <ul className="mt-1 space-y-0.5">
@@ -160,13 +159,13 @@ export function AndroidDrawer() {
                             to={item.to}
                             onClick={() => setOpen(false)}
                             className={cn(
-                              'flex min-h-11 items-center gap-3.5 rounded-full px-4 text-sm font-medium transition-colors active:scale-[0.98]',
+                              'flex h-9 items-center gap-2.5 rounded-lg px-3 text-xs font-medium transition-colors',
                               isActive
-                                ? 'bg-primary/15 font-semibold text-primary shadow-xs'
-                                : 'text-foreground/80 hover:bg-muted hover:text-foreground',
+                                ? 'bg-primary/10 text-primary font-medium'
+                                : 'text-foreground/80 hover:bg-muted/60 hover:text-foreground',
                             )}
                           >
-                            <Icon size={19} className={isActive ? 'text-primary' : 'text-muted-foreground'} />
+                            <Icon size={16} className={isActive ? 'text-primary' : 'text-muted-foreground'} />
                             <span>{item.label}</span>
                           </NavLink>
                         </li>
@@ -179,14 +178,14 @@ export function AndroidDrawer() {
 
             {/* Bottom Actions Footer */}
             <div className="border-t border-border bg-card p-3">
-              <div className="flex items-center justify-between gap-2 px-2 pb-2">
+              <div className="flex items-center justify-between gap-2 px-1">
                 <span className="text-xs font-medium text-muted-foreground">Theme</span>
-                <div className="flex items-center gap-1 rounded-full border border-border bg-muted/60 p-1">
+                <div className="flex items-center gap-1 rounded-lg border border-border bg-muted/40 p-1">
                   <button
                     type="button"
                     onClick={() => setTheme('light')}
                     className={cn(
-                      'flex h-7 items-center gap-1.5 rounded-full px-2.5 text-xs font-medium transition',
+                      'flex h-7 items-center gap-1.5 rounded-md px-2.5 text-xs font-medium transition cursor-pointer',
                       theme === 'light' ? 'bg-card text-foreground shadow-xs' : 'text-muted-foreground',
                     )}
                   >
@@ -197,7 +196,7 @@ export function AndroidDrawer() {
                     type="button"
                     onClick={() => setTheme('dark')}
                     className={cn(
-                      'flex h-7 items-center gap-1.5 rounded-full px-2.5 text-xs font-medium transition',
+                      'flex h-7 items-center gap-1.5 rounded-md px-2.5 text-xs font-medium transition cursor-pointer',
                       theme === 'dark' ? 'bg-card text-foreground shadow-xs' : 'text-muted-foreground',
                     )}
                   >
@@ -206,18 +205,6 @@ export function AndroidDrawer() {
                   </button>
                 </div>
               </div>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setOpen(false)
-                  logout()
-                }}
-                className="flex min-h-11 w-full items-center gap-3 rounded-full px-4 text-sm font-medium text-destructive transition hover:bg-destructive/10 active:scale-[0.98]"
-              >
-                <LogOut size={18} />
-                <span>Sign Out</span>
-              </button>
             </div>
           </motion.aside>
         </>
