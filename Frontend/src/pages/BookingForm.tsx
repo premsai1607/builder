@@ -1,10 +1,9 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
+import { ArrowLeft, ArrowRight, Building2, Check, Home } from 'lucide-react'
 import { toast } from 'sonner'
-import { Button } from '@/components/ui/button'
 import { ErrorState, PageFrame } from '@/components/ui/empty-state'
-import { DateField, Input, TextArea } from '@/components/ui/input'
-import { PageHeader } from '@/components/ui/page-header'
+import { DateField, Input, MoneyField, RadioCard, StepProgress, Textarea } from '@/components/ui/input'
 import { Select } from '@/components/ui/select'
 import { useData } from '@/context/DataContext'
 import { peekBookingCode } from '@/lib/db'
@@ -42,17 +41,10 @@ const emptyDraft: Draft = {
 }
 
 const statusOptions: { value: BookingStatus; label: string }[] = [
-  { value: 'Token Paid', label: 'Token Paid' },
   { value: 'Confirmed', label: 'Confirmed' },
+  { value: 'Token Paid', label: 'Token Paid' },
   { value: 'Agreement Done', label: 'Agreement Done' },
   { value: 'Cancelled', label: 'Cancelled' },
-]
-
-const paymentModeOptions: { value: PaymentMode; label: string }[] = [
-  { value: 'Bank Transfer', label: 'Bank Transfer / NEFT / RTGS' },
-  { value: 'Cheque', label: 'Cheque' },
-  { value: 'UPI', label: 'UPI' },
-  { value: 'Cash', label: 'Cash' },
 ]
 
 function toDraft(booking: Booking): Draft {
@@ -67,8 +59,8 @@ function toDraft(booking: Booking): Draft {
     bookingAmount: String(booking.bookingAmount || ''),
     paymentMode: booking.paymentMode,
     status: booking.status,
-    handoverDate: booking.handoverDate,
-    notes: booking.notes,
+    handoverDate: booking.handoverDate || '',
+    notes: booking.notes || '',
   }
 }
 
@@ -80,6 +72,7 @@ export function BookingForm() {
 
   const existing = bookings.find((b) => b.id === id)
   const [draft, setDraft] = useState<Draft>(() => (existing ? toDraft(existing) : emptyDraft))
+  const [step, setStep] = useState<1 | 2>(1)
   const [touched, setTouched] = useState(false)
 
   // Initialize customer/project if none selected and lists available
@@ -150,32 +143,48 @@ export function BookingForm() {
   const bookingAmtValue = parseDigits(draft.bookingAmount) ?? 0
   const balanceDue = Math.max(0, totalValue - bookingAmtValue)
 
+  const isTokenExceeded = bookingAmtValue > totalValue && totalValue > 0
+
   const errors = {
-    customerId: !draft.customerId ? 'Select a customer.' : '',
-    projectId: !draft.projectId ? 'Select a project.' : '',
-    unitNumber: draft.unitNumber.trim().length < 2 ? 'Enter the unit/plot/villa number.' : '',
-    bookingDate: !draft.bookingDate ? 'Choose booking date.' : '',
-    areaSqft: areaValue > 0 ? '' : 'Enter valid super built-up/plot area.',
-    ratePerSqft: rateValue > 0 ? '' : 'Enter rate per sq ft.',
-    totalAmount: totalValue > 0 ? '' : 'Enter total agreed cost.',
-    bookingAmount: bookingAmtValue > 0 ? '' : 'Enter booking or token amount paid.',
+    customerId: !draft.customerId ? 'Select a customer' : '',
+    projectId: !draft.projectId ? 'Select a project' : '',
+    unitNumber: draft.unitNumber.trim().length < 1 ? 'Enter the unit/plot number' : '',
+    bookingDate: !draft.bookingDate ? 'Choose booking date' : '',
+    totalAmount: totalValue > 0 ? '' : 'Enter valid sale amount',
+    bookingAmount: isTokenExceeded
+      ? "Token can't be more than the sale amount"
+      : bookingAmtValue >= 0
+      ? ''
+      : 'Enter token amount',
   }
 
   const show = (field: keyof typeof errors) => (touched ? errors[field] : null)
 
+  const selectedCustomer = customers.find((c) => c.id === draft.customerId)
+  const selectedProject = projects.find((p) => p.id === draft.projectId)
+
+  function handleStep1Continue() {
+    setTouched(true)
+    if (errors.customerId || errors.projectId || errors.unitNumber || errors.bookingDate) {
+      toast.error('Please complete the required allotment fields')
+      return
+    }
+    setStep(2)
+  }
+
   function save() {
     setTouched(true)
-    if (Object.values(errors).some(Boolean)) return
-
-    const cust = customers.find((c) => c.id === draft.customerId)
-    const proj = projects.find((p) => p.id === draft.projectId)
+    if (Object.values(errors).some(Boolean)) {
+      toast.error('Please correct errors before saving')
+      return
+    }
 
     const payload = {
       customerId: draft.customerId,
-      customerName: cust ? cust.name : 'Unknown Customer',
-      customerPhone: cust ? cust.phone : '',
+      customerName: selectedCustomer ? selectedCustomer.name : 'Unknown Customer',
+      customerPhone: selectedCustomer ? selectedCustomer.phone : '',
       projectId: draft.projectId,
-      projectName: proj ? proj.name : 'Unknown Project',
+      projectName: selectedProject ? selectedProject.name : 'Unknown Project',
       unitNumber: draft.unitNumber.trim(),
       bookingDate: draft.bookingDate,
       areaSqft: areaValue,
@@ -193,9 +202,8 @@ export function BookingForm() {
       toast.success('Booking updated successfully')
     } else {
       addBooking(payload)
-      toast.success('Unit booking confirmed and saved')
+      toast.success('Property booking confirmed')
     }
-
     navigate('/bookings')
   }
 
@@ -203,193 +211,263 @@ export function BookingForm() {
 
   return (
     <PageFrame>
-      <PageHeader
-        title={existing ? `Edit Booking (${code})` : 'New Property Booking'}
-        description="Record unit allotment, agreed area, rate per sq ft, booking token, and payment terms."
-      >
-        <div className="flex items-center gap-2">
-          <Button variant="secondary" onClick={() => navigate('/bookings')}>
-            Cancel
-          </Button>
-          <Button onClick={save}>{existing ? 'Save changes' : 'Confirm Booking'}</Button>
-        </div>
-      </PageHeader>
-
-      <div className="mx-auto max-w-4xl space-y-6">
-        {/* Customer & Project Allotment Card */}
-        <div className="rounded-xl border border-border bg-card p-6 shadow-xs">
-          <div className="mb-5 flex items-center justify-between border-b border-border pb-3">
+      <div className="mx-auto max-w-xl space-y-5">
+        {/* Top Android App Bar */}
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => (step === 2 ? setStep(1) : navigate('/bookings'))}
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-border bg-card text-foreground transition hover:bg-muted active:scale-95 cursor-pointer"
+            >
+              <ArrowLeft size={18} />
+            </button>
             <div>
-              <h2 className="text-base font-semibold text-foreground">Allotment Details</h2>
-              <p className="text-xs text-muted-foreground">Select customer, development project, and unit specification.</p>
+              <h1 className="text-lg sm:text-xl font-bold tracking-tight text-foreground">
+                {existing ? `Edit booking (${code})` : 'New booking'}
+              </h1>
             </div>
-            <span className="rounded-md bg-muted px-2.5 py-1 text-xs font-mono font-medium text-muted-foreground">
-              {code}
-            </span>
           </div>
+          <span className="rounded-full bg-primary/10 px-3 py-1 font-mono text-xs font-semibold text-primary">
+            {code}
+          </span>
+        </div>
 
-          <div className="grid gap-4 sm:grid-cols-2">
+        {/* Step Indicator */}
+        <StepProgress
+          currentStep={step}
+          totalSteps={2}
+          stepTitle={step === 1 ? 'Customer & unit' : 'Payment'}
+        />
+
+        {/* STEP 1: Customer & Unit Allotment */}
+        {step === 1 && (
+          <div className="space-y-4">
             <Select
               label="Customer"
+              required
               value={draft.customerId}
               options={customers.map((c) => ({
                 value: c.id,
-                label: `${c.name} (${c.customerCode}) • ${c.phone}`,
+                label: c.name,
+                description: `${c.customerCode || 'CUST'} · ${c.phone}`,
               }))}
               onChange={(v) => setDraft((curr) => ({ ...curr, customerId: v }))}
               error={show('customerId')}
-              required
+              placeholder="Select registered customer..."
             />
 
             <Select
               label="Project"
+              required
               value={draft.projectId}
               options={projects.map((p) => ({
                 value: p.id,
-                label: `${p.name} (${p.address})`,
+                label: p.name,
+                description: p.address,
               }))}
               onChange={handleProjectChange}
               error={show('projectId')}
-              required
+              placeholder="Select project site..."
             />
 
             <Input
-              label="Unit / Plot / Villa No."
+              label="Unit / plot"
+              required
               name="unitNumber"
-              placeholder="e.g. Villa 14B, Tower A - 804, Plot 32"
+              placeholder="e.g. A-204 · 3BHK"
               value={draft.unitNumber}
               error={show('unitNumber')}
               onChange={(e) => setDraft((c) => ({ ...c, unitNumber: e.target.value }))}
-              required
+              leftIcon={<Home size={18} />}
             />
 
             <DateField
-              label="Booking Date"
+              label="Booking date"
+              required
               value={draft.bookingDate}
               onChange={(v) => setDraft((c) => ({ ...c, bookingDate: v }))}
               error={show('bookingDate')}
-              required
             />
+
+            {/* Area & Rate Grid */}
+            <div className="grid grid-cols-2 gap-3.5">
+              <Input
+                label="Area (sq ft)"
+                type="number"
+                placeholder="1,450"
+                value={draft.areaSqft}
+                onChange={(e) => handleAreaChange(e.target.value)}
+              />
+
+              <MoneyField
+                label="Rate per sq ft"
+                value={draft.ratePerSqft}
+                onChange={handleRateChange}
+                placeholder="5,800"
+              />
+            </div>
+
+            {/* Selected Unit Live Preview Card */}
+            {draft.unitNumber && (
+              <div className="flex items-center justify-between rounded-2xl border border-primary/20 bg-[#EAF3ED]/60 dark:bg-[#122B1B]/40 p-4 shadow-xs">
+                <div className="flex items-center gap-3">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-primary text-primary-foreground">
+                    <Building2 size={20} />
+                  </div>
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <p className="font-bold text-xs sm:text-sm text-foreground">{draft.unitNumber}</p>
+                      <span className="inline-flex items-center rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 dark:text-emerald-400">
+                        • Available
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-muted-foreground mt-0.5">
+                      {draft.areaSqft ? `${draft.areaSqft} sq ft` : 'Standard layout'} · {selectedProject?.name || 'Site'}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="text-right">
+                  <p className="text-xs sm:text-sm font-bold text-primary">
+                    {totalValue > 0 ? formatInr(totalValue) : '—'}
+                  </p>
+                </div>
+              </div>
+            )}
+
+            {/* Sticky Bottom Actions */}
+            <div className="sticky bottom-0 z-20 -mx-4 -mb-4 mt-6 flex items-center gap-3 border-t border-border bg-card/95 px-4 py-3.5 backdrop-blur-md">
+              <button
+                type="button"
+                onClick={() => navigate('/bookings')}
+                className="flex-1 min-h-11 sm:min-h-12 rounded-xl sm:rounded-2xl border border-border bg-card font-bold text-xs sm:text-sm text-foreground transition hover:bg-muted active:scale-95 cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleStep1Continue}
+                className="flex-2 min-h-11 sm:min-h-12 items-center justify-center gap-2 rounded-xl sm:rounded-2xl bg-primary px-5 font-bold text-xs sm:text-sm text-primary-foreground shadow-sm transition hover:opacity-90 active:scale-95 cursor-pointer flex"
+              >
+                <span>Continue</span>
+                <ArrowRight size={16} />
+              </button>
+            </div>
           </div>
-        </div>
+        )}
 
-        {/* Pricing & Commercial Terms Card */}
-        <div className="rounded-xl border border-border bg-card p-6 shadow-xs">
-          <div className="mb-5 border-b border-border pb-3">
-            <h2 className="text-base font-semibold text-foreground">Commercial & Area Calculations</h2>
-            <p className="text-xs text-muted-foreground">Super built-up area, rate per sq ft, agreed total, and advance received.</p>
-          </div>
-
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Input
-              label="Area (sq ft)"
-              name="areaSqft"
-              type="number"
-              placeholder="e.g. 2100"
-              value={draft.areaSqft}
-              error={show('areaSqft')}
-              onChange={(e) => handleAreaChange(e.target.value)}
+        {/* STEP 2: Payment & Commercial Terms */}
+        {step === 2 && (
+          <div className="space-y-4">
+            <MoneyField
+              label="Sale amount"
               required
-            />
-
-            <Input
-              label="Rate per sq ft (₹)"
-              name="ratePerSqft"
-              type="number"
-              placeholder="e.g. 7200"
-              value={draft.ratePerSqft}
-              error={show('ratePerSqft')}
-              onChange={(e) => handleRateChange(e.target.value)}
-              required
-            />
-
-            <Input
-              label="Total Agreed Cost (₹)"
-              name="totalAmount"
-              type="number"
-              placeholder="Total property value"
               value={draft.totalAmount}
+              onChange={(v) => setDraft((c) => ({ ...c, totalAmount: v }))}
+              placeholder="85,00,000"
               error={show('totalAmount')}
-              onChange={(e) => setDraft((c) => ({ ...c, totalAmount: e.target.value }))}
-              hint={totalValue > 0 ? formatInr(totalValue) : undefined}
-              required
             />
 
-            <Input
-              label="Booking / Token Paid (₹)"
-              name="bookingAmount"
-              type="number"
-              placeholder="Advance received"
+            <MoneyField
+              label="Token amount"
+              required
               value={draft.bookingAmount}
+              onChange={(v) => setDraft((c) => ({ ...c, bookingAmount: v }))}
+              placeholder="5,00,000"
               error={show('bookingAmount')}
-              onChange={(e) => setDraft((c) => ({ ...c, bookingAmount: e.target.value }))}
-              hint={bookingAmtValue > 0 ? formatInr(bookingAmtValue) : undefined}
-              required
+              hint={bookingAmtValue > 0 ? `${formatInr(bookingAmtValue)} received as advance` : undefined}
             />
 
-            {/* Financial Summary Highlight Banner */}
-            <div className="sm:col-span-2 rounded-xl bg-muted/60 p-4 border border-border">
-              <div className="grid grid-cols-3 gap-3 text-center sm:text-left">
+            {/* Payment Plan / Mode Radio Cards */}
+            <div>
+              <label className="block text-xs font-semibold text-foreground mb-1.5">Payment plan *</label>
+              <div className="space-y-2">
+                <RadioCard
+                  title="Full payment"
+                  description="Pay everything at registration"
+                  selected={draft.paymentMode === 'Bank Transfer'}
+                  onClick={() => setDraft((c) => ({ ...c, paymentMode: 'Bank Transfer' }))}
+                />
+
+                <RadioCard
+                  title="Installments"
+                  description="Milestone and monthly construction linked payments"
+                  selected={draft.paymentMode === 'Cheque'}
+                  onClick={() => setDraft((c) => ({ ...c, paymentMode: 'Cheque' }))}
+                />
+
+                <RadioCard
+                  title="Bank loan"
+                  description="Disbursed in stages by approved housing finance"
+                  selected={draft.paymentMode === 'UPI'}
+                  onClick={() => setDraft((c) => ({ ...c, paymentMode: 'UPI' }))}
+                />
+              </div>
+            </div>
+
+            {/* Balance Summary Box */}
+            <div className="rounded-2xl border border-border bg-card p-4 shadow-xs">
+              <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <p className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">Total Value</p>
-                  <p className="text-base font-bold text-foreground">{formatInr(totalValue)}</p>
+                  <p className="text-[11px] font-semibold text-muted-foreground">Balance after token</p>
+                  <p className="mt-1 text-base sm:text-xl font-extrabold text-foreground">
+                    {formatInr(balanceDue)}
+                  </p>
                 </div>
                 <div>
-                  <p className="text-[11px] font-medium uppercase tracking-wider text-success">Token Paid</p>
-                  <p className="text-base font-bold text-success">{formatInr(bookingAmtValue)}</p>
-                </div>
-                <div>
-                  <p className="text-[11px] font-medium uppercase tracking-wider text-primary-dark">Balance Due</p>
-                  <p className="text-base font-bold text-primary-dark">{formatInr(balanceDue)}</p>
+                  <p className="text-[11px] font-semibold text-muted-foreground">Token received</p>
+                  <p className="mt-1 text-base sm:text-xl font-extrabold text-primary">
+                    {formatInr(bookingAmtValue)}
+                  </p>
                 </div>
               </div>
             </div>
 
             <Select
-              label="Payment Mode"
-              value={draft.paymentMode}
-              options={paymentModeOptions}
-              onChange={(v) => setDraft((c) => ({ ...c, paymentMode: v as PaymentMode }))}
-            />
-
-            <Select
-              label="Booking Status"
-              value={draft.status}
+              label="Booking status"
+              required
               options={statusOptions}
+              value={draft.status}
               onChange={(v) => setDraft((c) => ({ ...c, status: v as BookingStatus }))}
             />
 
-            <div className="sm:col-span-2">
-              <DateField
-                label="Expected Handover Date"
-                value={draft.handoverDate}
-                onChange={(v) => setDraft((c) => ({ ...c, handoverDate: v }))}
-                optional
-              />
-            </div>
+            <DateField
+              label="Target handover date"
+              optional
+              value={draft.handoverDate}
+              onChange={(v) => setDraft((c) => ({ ...c, handoverDate: v }))}
+            />
 
-            <div className="sm:col-span-2">
-              <TextArea
-                label="Terms, Car Parking & Special Notes"
-                name="notes"
-                placeholder="Car parking allotments, milestone payment schedule, specifications..."
-                value={draft.notes}
-                onChange={(e) => setDraft((c) => ({ ...c, notes: e.target.value }))}
-                rows={3}
-              />
+            <Textarea
+              label="Terms & car parking notes"
+              optional
+              value={draft.notes}
+              onChange={(e) => setDraft((c) => ({ ...c, notes: e.target.value }))}
+              placeholder="Parking slot allotment, payment milestones, agreement remarks..."
+              rows={2}
+            />
+
+            {/* Sticky Bottom Actions */}
+            <div className="sticky bottom-0 z-20 -mx-4 -mb-4 mt-6 flex items-center gap-3 border-t border-border bg-card/95 px-4 py-3.5 backdrop-blur-md">
+              <button
+                type="button"
+                onClick={() => setStep(1)}
+                className="flex-1 min-h-11 sm:min-h-12 rounded-xl sm:rounded-2xl border border-border bg-card font-bold text-xs sm:text-sm text-foreground transition hover:bg-muted active:scale-95 cursor-pointer"
+              >
+                Back
+              </button>
+              <button
+                type="button"
+                onClick={save}
+                className="flex-2 min-h-11 sm:min-h-12 items-center justify-center gap-2 rounded-xl sm:rounded-2xl bg-primary px-5 font-bold text-xs sm:text-sm text-primary-foreground shadow-sm transition hover:opacity-90 active:scale-95 cursor-pointer flex"
+              >
+                <span>{existing ? 'Save changes' : 'Confirm booking'}</span>
+                <Check size={16} />
+              </button>
             </div>
           </div>
-        </div>
-
-        {/* Footer Actions */}
-        <div className="flex items-center justify-end gap-3 pt-2 pb-8">
-          <Button variant="secondary" onClick={() => navigate('/bookings')}>
-            Cancel
-          </Button>
-          <Button onClick={save}>
-            {existing ? 'Update Booking' : 'Confirm & Save Booking'}
-          </Button>
-        </div>
+        )}
       </div>
     </PageFrame>
   )

@@ -1,10 +1,9 @@
 import { useState, useEffect } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
+import { ArrowLeft, Check } from 'lucide-react'
 import { toast } from 'sonner'
-import { Button } from '@/components/ui/button'
 import { ErrorState, PageFrame } from '@/components/ui/empty-state'
 import { DateField, Input, TextArea } from '@/components/ui/input'
-import { PageHeader } from '@/components/ui/page-header'
 import { Select } from '@/components/ui/select'
 import { useData } from '@/context/DataContext'
 import { peekStockIssueCode } from '@/lib/db'
@@ -300,23 +299,34 @@ export function StockIssueForm() {
 
   return (
     <PageFrame>
-      <PageHeader
-        title={isEdit ? `Edit Stock Issue (${code})` : 'New Stock Issue (Store Issue Voucher)'}
-        description="Release materials from site storage to contractors or work gangs, allocate consumption to construction stages, and reduce live stock."
-      >
-        <Button variant="secondary" onClick={() => navigate('/stock-issues')}>
-          Cancel
-        </Button>
-        <Button variant="primary" onClick={handleSubmit}>
-          {isEdit ? 'Save Changes' : 'Issue Material'}
-        </Button>
-      </PageHeader>
+      <div className="flex items-center justify-between gap-3 mb-4">
+        <div className="flex items-center gap-3">
+          <button
+            type="button"
+            onClick={() => navigate('/stock-issues')}
+            className="flex h-10 w-10 items-center justify-center rounded-full border border-border bg-card text-foreground transition hover:bg-muted active:scale-95 cursor-pointer"
+          >
+            <ArrowLeft size={18} />
+          </button>
+          <div>
+            <h1 className="text-lg sm:text-xl font-bold tracking-tight text-foreground">
+              {isEdit ? `Edit issue voucher (${code})` : 'Issue stock'}
+            </h1>
+            <p className="text-xs text-muted-foreground hidden sm:block">
+              Release materials from storage, allocate to site stage, and deduct live inventory
+            </p>
+          </div>
+        </div>
+        <span className="rounded-full bg-primary/10 px-3 py-1 font-mono text-xs font-semibold text-primary">
+          {code}
+        </span>
+      </div>
 
-      <form onSubmit={handleSubmit} className="mt-6 space-y-6">
+      <form onSubmit={handleSubmit} className="space-y-5">
         {/* Section 1: Issue Header & Project Site */}
-        <div className="rounded-xl border border-border bg-card p-6 shadow-card">
-          <div className="mb-4 border-b border-border pb-3">
-            <h2 className="text-base font-semibold text-foreground">1. Issue Voucher & Project Origin</h2>
+        <div className="rounded-2xl border border-border bg-card p-5 shadow-xs">
+          <div className="mb-4 border-b border-border/80 pb-3">
+            <h2 className="text-sm font-bold text-foreground">1. Issue Voucher & Project Origin</h2>
             <p className="text-xs text-muted-foreground">Voucher code, date of issuance, issue type, and originating site/warehouse.</p>
           </div>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -586,14 +596,22 @@ export function StockIssueForm() {
           </div>
         </div>
 
-        {/* Action buttons */}
-        <div className="flex items-center justify-end gap-3 pt-4">
-          <Button variant="secondary" onClick={() => navigate('/stock-issues')}>
+        {/* Sticky Bottom Actions */}
+        <div className="sticky bottom-0 z-20 -mx-4 -mb-4 mt-6 flex items-center gap-3 border-t border-border bg-card/95 px-4 py-3.5 backdrop-blur-md">
+          <button
+            type="button"
+            onClick={() => navigate('/stock-issues')}
+            className="flex-1 min-h-11 sm:min-h-12 rounded-xl sm:rounded-2xl border border-border bg-card font-bold text-xs sm:text-sm text-foreground transition hover:bg-muted active:scale-95 cursor-pointer"
+          >
             Cancel
-          </Button>
-          <Button variant="primary" type="submit">
-            {isEdit ? 'Save Changes' : 'Issue Material'}
-          </Button>
+          </button>
+          <button
+            type="submit"
+            className="flex-2 min-h-11 sm:min-h-12 items-center justify-center gap-2 rounded-xl sm:rounded-2xl bg-primary px-5 font-bold text-xs sm:text-sm text-primary-foreground shadow-sm transition hover:opacity-90 active:scale-95 cursor-pointer flex"
+          >
+            <span>{isEdit ? 'Save Changes' : 'Issue stock'}</span>
+            <Check size={16} />
+          </button>
         </div>
       </form>
     </PageFrame>

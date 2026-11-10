@@ -1,10 +1,9 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
+import { ArrowLeft, Check, User } from 'lucide-react'
 import { toast } from 'sonner'
-import { Button } from '@/components/ui/button'
 import { ErrorState, PageFrame } from '@/components/ui/empty-state'
-import { DateField, Input, TextArea } from '@/components/ui/input'
-import { PageHeader } from '@/components/ui/page-header'
+import { DateField, Input, PhoneField, TextArea } from '@/components/ui/input'
 import { Select } from '@/components/ui/select'
 import { useData } from '@/context/DataContext'
 import { peekCustomerCode } from '@/lib/db'
@@ -178,29 +177,37 @@ export function CustomerForm() {
 
   return (
     <PageFrame>
-      <PageHeader
-        title={existing ? `Edit Customer (${code})` : 'New Customer'}
-        description="Fill in customer contact, address, referral details, and notes."
-      >
-        <div className="flex items-center gap-2">
-          <Button variant="secondary" onClick={() => navigate('/customers')}>
-            Cancel
-          </Button>
-          <Button onClick={save}>{existing ? 'Save changes' : 'Create customer'}</Button>
+      <div className="flex items-center justify-between gap-3 mb-4">
+        <div className="flex items-center gap-3">
+          <button
+            type="button"
+            onClick={() => navigate('/customers')}
+            className="flex h-10 w-10 items-center justify-center rounded-full border border-border bg-card text-foreground transition hover:bg-muted active:scale-95 cursor-pointer"
+          >
+            <ArrowLeft size={18} />
+          </button>
+          <div>
+            <h1 className="text-lg sm:text-xl font-bold tracking-tight text-foreground">
+              {existing ? `Edit customer (${code})` : 'New customer'}
+            </h1>
+            <p className="text-xs text-muted-foreground hidden sm:block">
+              Register contact details, referral channel, and location
+            </p>
+          </div>
         </div>
-      </PageHeader>
+        <span className="rounded-full bg-primary/10 px-3 py-1 font-mono text-xs font-semibold text-primary">
+          {code}
+        </span>
+      </div>
 
-      <div className="mx-auto max-w-4xl space-y-6">
+      <div className="mx-auto max-w-4xl space-y-5">
         {/* Customer Identity and Primary Contact Card */}
-        <div className="rounded-xl border border-border bg-card p-6 shadow-xs">
-          <div className="mb-5 flex items-center justify-between border-b border-border pb-3">
+        <div className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-xs">
+          <div className="mb-5 flex items-center justify-between border-b border-border/80 pb-3">
             <div>
-              <h2 className="text-base font-semibold text-foreground">Basic Information</h2>
+              <h2 className="text-sm font-bold text-foreground">Basic Information</h2>
               <p className="text-xs text-muted-foreground">Primary details and current lead stage.</p>
             </div>
-            <span className="rounded-md bg-muted px-2.5 py-1 text-xs font-mono font-medium text-muted-foreground">
-              {code}
-            </span>
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
@@ -212,6 +219,7 @@ export function CustomerForm() {
               error={show('name')}
               onChange={(e) => setDraft((c) => ({ ...c, name: e.target.value }))}
               required
+              leftIcon={<User size={18} />}
             />
 
             <Select
@@ -221,15 +229,13 @@ export function CustomerForm() {
               onChange={(v) => setDraft((c) => ({ ...c, status: v as CustomerStatus }))}
             />
 
-            <Input
+            <PhoneField
               label="Mobile Number"
-              name="phone"
-              type="tel"
-              placeholder="10-digit mobile number"
+              countryCode="+91"
               value={draft.phone}
               error={show('phone')}
-              onChange={(e) =>
-                setDraft((c) => ({ ...c, phone: e.target.value.replace(/\D/g, '').slice(0, 10) }))
+              onChange={(val) =>
+                setDraft((c) => ({ ...c, phone: val.replace(/\D/g, '').slice(0, 10) }))
               }
               required
             />
@@ -390,14 +396,23 @@ export function CustomerForm() {
           )}
         </div>
 
-        {/* Bottom Action Buttons */}
-        <div className="flex items-center justify-end gap-3 pt-2 pb-8">
-          <Button variant="secondary" onClick={() => navigate('/customers')}>
+        {/* Sticky Bottom Action Buttons */}
+        <div className="sticky bottom-0 z-20 -mx-4 -mb-4 mt-6 flex items-center gap-3 border-t border-border bg-card/95 px-4 py-3.5 backdrop-blur-md">
+          <button
+            type="button"
+            onClick={() => navigate('/customers')}
+            className="flex-1 min-h-11 sm:min-h-12 rounded-xl sm:rounded-2xl border border-border bg-card font-bold text-xs sm:text-sm text-foreground transition hover:bg-muted active:scale-95 cursor-pointer"
+          >
             Cancel
-          </Button>
-          <Button onClick={save}>
-            {existing ? 'Update Customer' : 'Save Customer'}
-          </Button>
+          </button>
+          <button
+            type="button"
+            onClick={save}
+            className="flex-2 min-h-11 sm:min-h-12 items-center justify-center gap-2 rounded-xl sm:rounded-2xl bg-primary px-5 font-bold text-xs sm:text-sm text-primary-foreground shadow-sm transition hover:opacity-90 active:scale-95 cursor-pointer flex"
+          >
+            <span>{existing ? 'Update customer' : 'Save customer'}</span>
+            <Check size={16} />
+          </button>
         </div>
       </div>
     </PageFrame>
