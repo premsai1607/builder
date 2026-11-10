@@ -1,192 +1,234 @@
-import { PrismaClient as PrismaClientTenant } from '@prisma/client-tenant';
-import { masterPrisma } from './masterClient.js';
-import { buildDatabaseUrl } from './provisioner.js';
-import { env } from '../config/env.js';
+import { prisma } from './masterClient.js';
 import { COMPANY_STATUS } from '../config/constants.js';
 import { NotFoundError, ForbiddenError, AppError } from '../errors/index.js';
 
+const TENANT_MODELS = new Set([
+  'user',
+  'department',
+  'customer',
+  'employee',
+  'project',
+  'projectAssignment',
+  'supplier',
+  'contractor',
+  'item',
+  'tenantAuditLog'
+]);
+
+function isTenantModel(model) {
+  if (!model) return false;
+  const normalized = model.charAt(0).toLowerCase() + model.slice(1);
+  return TENANT_MODELS.has(normalized);
+}
+
+function getModelDelegateName(model) {
+  return model.charAt(0).toLowerCase() + model.slice(1);
+}
+
+/**
+ * Creates a scoped Prisma client extension that strictly isolates all operations
+ * to a single company's `tenantId` in the shared database.
+ */
+function createScopedTenantClient(tenantId) {
+  return prisma.$extends({
+    name: `tenant-${tenantId}`,
+    query: {
+      $allModels: {
+        async findMany({ model, args, query }) {
+          if (isTenantModel(model)) {
+            args.where = { ...(args.where || {}), tenantId };
+          }
+          return query(args);
+        },
+        async findFirst({ model, args, query }) {
+          if (isTenantModel(model)) {
+            args.where = { ...(args.where || {}), tenantId };
+          }
+          return query(args);
+        },
+        async findUnique({ model, args, query }) {
+          if (isTenantModel(model)) {
+            const delegate = getModelDelegateName(model);
+            return prisma[delegate].findFirst({
+              ...args,
+              where: { ...(args.where || {}), tenantId }
+            });
+          }
+          return query(args);
+        },
+        async count({ model, args, query }) {
+          if (isTenantModel(model)) {
+            args.where = { ...(args.where || {}), tenantId };
+          }
+          return query(args);
+        },
+        async aggregate({ model, args, query }) {
+          if (isTenantModel(model)) {
+            args.where = { ...(args.where || {}), tenantId };
+          }
+          return query(args);
+        },
+        async groupBy({ model, args, query }) {
+          if (isTenantModel(model)) {
+            args.where = { ...(args.where || {}), tenantId };
+          }
+          return query(args);
+        },
+        async create({ model, args, query }) {
+          if (isTenantModel(model)) {
+            args.data = { ...(args.data || {}), tenantId };
+          }
+          return query(args);
+        },
+        async createMany({ model, args, query }) {
+          if (isTenantModel(model)) {
+            if (Array.isArray(args.data)) {
+              args.data = args.data.map((item) => ({ ...item, tenantId }));
+            } else if (args.data) {
+              args.data = { ...args.data, tenantId };
+            }
+          }
+          return query(args);
+        },
+        async update({ model, args, query }) {
+          if (isTenantModel(model)) {
+            const delegate = getModelDelegateName(model);
+            const existing = await prisma[delegate].findFirst({
+              where: { ...(args.where || {}), tenantId },
+              select: { id: true }
+            });
+            if (!existing) {
+              throw new NotFoundError(`${model} record not found in this company tenant.`);
+            }
+            // Execute the update on verified ID
+            args.where = { id: existing.id };
+          }
+          return query(args);
+        },
+        async updateMany({ model, args, query }) {
+          if (isTenantModel(model)) {
+            args.where = { ...(args.where || {}), tenantId };
+          }
+          return query(args);
+        },
+        async delete({ model, args, query }) {
+          if (isTenantModel(model)) {
+            const delegate = getModelDelegateName(model);
+            const existing = await prisma[delegate].findFirst({
+              where: { ...(args.where || {}), tenantId },
+              select: { id: true }
+            });
+            if (!existing) {
+              throw new NotFoundError(`${model} record not found in this company tenant.`);
+            }
+            args.where = { id: existing.id };
+          }
+          return query(args);
+        },
+        async deleteMany({ model, args, query }) {
+          if (isTenantModel(model)) {
+            args.where = { ...(args.where || {}), tenantId };
+          }
+          return query(args);
+        }
+      }
+    }
+  });
+}
+
 class TenantConnectionPoolManager {
   constructor() {
-    /**
-     * Map of slug -> { client: PrismaClientTenant, lastAccessed: number, dbName: string }
-     */
     this.clients = new Map();
-    this.maxClients = env.MAX_CACHED_TENANT_CLIENTS;
-    this.idleTimeoutMs = env.TENANT_IDLE_TIMEOUT_MS;
-
-    // Periodic cleanup of idle connections every 2 minutes
-    this.cleanupInterval = setInterval(() => {
-      this.evictIdleClients();
-    }, 120000);
-
-    // Prevent interval from keeping the process alive
-    if (this.cleanupInterval.unref) {
-      this.cleanupInterval.unref();
-    }
   }
 
   /**
-   * Retrieves or instantiates a PrismaClient for a specific tenant slug
+   * Retrieves or instantiates a scoped Prisma client for a company (by slug or ID)
    */
-  async getClient(slug) {
-    const normalizedSlug = slug.toLowerCase().trim();
-
-    // Check if client is already cached
-    const cached = this.clients.get(normalizedSlug);
-    if (cached) {
-      cached.lastAccessed = Date.now();
-      return cached.client;
+  async getClient(slugOrId) {
+    if (!slugOrId) {
+      throw new NotFoundError('Missing tenant company identifier.');
     }
+    const key = String(slugOrId).toLowerCase().trim();
 
-    // Lookup company in Master Database
-    const company = await masterPrisma.company.findUnique({
-      where: { slug: normalizedSlug }
+    const company = await prisma.company.findFirst({
+      where: {
+        OR: [{ id: slugOrId }, { slug: key }]
+      }
     });
 
     if (!company) {
-      throw new NotFoundError(`Tenant company '${normalizedSlug}' does not exist.`);
+      throw new NotFoundError(`Tenant company '${slugOrId}' does not exist.`);
     }
 
-    // Verify company status
     if (company.status === COMPANY_STATUS.SUSPENDED) {
       throw new ForbiddenError(
-        `Company account '${company.name}' is currently suspended. ${company.suspendedReason ? `Reason: ${company.suspendedReason}` : 'Please contact support.'}`
+        `Company account '${company.name}' is currently suspended. ${
+          company.suspendedReason ? `Reason: ${company.suspendedReason}` : 'Please contact support.'
+        }`
       );
     }
 
     if (company.status === COMPANY_STATUS.PROVISIONING) {
-      throw new AppError(`Company '${company.name}' is still undergoing database provisioning. Please retry shortly.`, 423);
+      throw new AppError(`Company '${company.name}' is being configured. Please retry shortly.`, 423);
     }
 
     if (company.status !== COMPANY_STATUS.ACTIVE) {
       throw new ForbiddenError(`Company '${company.name}' is not active (Status: ${company.status}).`);
     }
 
-    // Evict oldest client if pool capacity reached
-    if (this.clients.size >= this.maxClients) {
-      await this.evictOldestClient();
-    }
-
-    // Build tenant connection string
-    const connectionUrl = buildDatabaseUrl({
-      host: company.dbHost,
-      port: company.dbPort,
-      user: company.dbUser,
-      password: company.dbPassword,
-      dbName: company.dbName,
-      ssl: company.dbSsl
-    });
-
-    // Create new PrismaClient for this tenant
-    const client = new PrismaClientTenant({
-      datasources: {
-        db: {
-          url: connectionUrl
-        }
-      },
-      log: env.NODE_ENV === 'development' ? ['warn', 'error'] : ['error']
-    });
-
-    // Test connection with a lightweight query
-    try {
-      await client.$queryRaw`SELECT 1`;
-    } catch (err) {
-      await client.$disconnect().catch(() => {});
-      throw new AppError(`Failed to establish connection to tenant database: ${err.message}`, 503);
-    }
-
-    this.clients.set(normalizedSlug, {
-      client,
-      lastAccessed: Date.now(),
-      dbName: company.dbName
-    });
-
-    console.log(`[TenantPool] Cached client created for tenant '${normalizedSlug}' (Pool size: ${this.clients.size})`);
-    return client;
+    return this.getTenantScopedClient(company.id);
   }
 
   /**
-   * Invalidates and disconnects a cached tenant client (e.g. on suspension, deletion, config change)
+   * Returns a scoped client by tenant ID
    */
-  async invalidateTenant(slug) {
-    const normalizedSlug = slug.toLowerCase().trim();
-    const entry = this.clients.get(normalizedSlug);
-    if (entry) {
-      try {
-        await entry.client.$disconnect();
-      } catch (err) {
-        console.error(`[TenantPool] Error disconnecting tenant client for '${normalizedSlug}':`, err.message);
-      }
-      this.clients.delete(normalizedSlug);
-      console.log(`[TenantPool] Client invalidated for tenant '${normalizedSlug}' (Pool size: ${this.clients.size})`);
+  getTenantScopedClient(tenantId) {
+    if (!this.clients.has(tenantId)) {
+      this.clients.set(tenantId, createScopedTenantClient(tenantId));
     }
+    return this.clients.get(tenantId);
   }
 
   /**
-   * Evicts the least recently used client
-   */
-  async evictOldestClient() {
-    let oldestKey = null;
-    let oldestTime = Infinity;
-
-    for (const [key, entry] of this.clients.entries()) {
-      if (entry.lastAccessed < oldestTime) {
-        oldestTime = entry.lastAccessed;
-        oldestKey = key;
-      }
-    }
-
-    if (oldestKey) {
-      console.log(`[TenantPool] Evicting LRU client for tenant '${oldestKey}'`);
-      await this.invalidateTenant(oldestKey);
-    }
-  }
-
-  /**
-   * Evicts clients that have been idle longer than the configured timeout
-   */
-  async evictIdleClients() {
-    const now = Date.now();
-    for (const [key, entry] of this.clients.entries()) {
-      if (now - entry.lastAccessed > this.idleTimeoutMs) {
-        console.log(`[TenantPool] Evicting idle client for tenant '${key}'`);
-        await this.invalidateTenant(key);
-      }
-    }
-  }
-
-  /**
-   * Disconnects all active tenant clients (used for server shutdown)
-   */
-  async disconnectAll() {
-    console.log(`[TenantPool] Disconnecting all ${this.clients.size} cached tenant clients...`);
-    clearInterval(this.cleanupInterval);
-    const promises = [];
-    for (const [slug, entry] of this.clients.entries()) {
-      promises.push(
-        entry.client.$disconnect().catch((err) => {
-          console.error(`[TenantPool] Failed to disconnect tenant '${slug}':`, err.message);
-        })
-      );
-    }
-    await Promise.all(promises);
-    this.clients.clear();
-    console.log('[TenantPool] All tenant clients disconnected.');
-  }
-
-  /**
-   * Checks the health and connectivity of a tenant database
+   * Checks database connectivity & company status
    */
   async checkTenantHealth(slug) {
     try {
-      const client = await this.getClient(slug);
-      const start = Date.now();
-      await client.$queryRaw`SELECT 1`;
-      const latencyMs = Date.now() - start;
-      return { status: 'HEALTHY', latencyMs };
+      const company = await prisma.company.findUnique({
+        where: { slug: slug.toLowerCase().trim() }
+      });
+
+      if (!company) {
+        return { slug, status: 'NOT_FOUND', error: 'Company record does not exist' };
+      }
+
+      await prisma.$queryRaw`SELECT 1`;
+
+      return {
+        slug,
+        status: company.status === 'ACTIVE' ? 'HEALTHY' : 'UNHEALTHY',
+        companyStatus: company.status,
+        database: 'Single Shared Database'
+      };
     } catch (err) {
-      return { status: 'UNHEALTHY', error: err.message };
+      return {
+        slug,
+        status: 'UNHEALTHY',
+        error: err.message
+      };
     }
+  }
+
+  async invalidateTenant(slugOrId) {
+    if (!slugOrId) {
+      this.clients.clear();
+      return;
+    }
+    this.clients.delete(slugOrId);
+  }
+
+  async disconnectAll() {
+    this.clients.clear();
   }
 }
 

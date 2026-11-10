@@ -1,11 +1,24 @@
 datasource db {
   provider = "postgresql"
-  url      = env("TENANT_DATABASE_URL")
+  url      = env("DATABASE_URL")
 }
 
 generator client {
   provider = "prisma-client-js"
-  output   = "../../node_modules/@prisma/client-tenant"
+}
+
+enum SuperAdminRole {
+  SUPER_ADMIN
+  OPERATOR
+  AUDITOR
+}
+
+enum CompanyStatus {
+  ACTIVE
+  SUSPENDED
+  PROVISIONING
+  FAILED
+  DEACTIVATED
 }
 
 enum TenantRole {
@@ -29,9 +42,101 @@ enum ProjectStatus {
   ARCHIVED
 }
 
+model SuperAdmin {
+  id           String         @id @default(uuid())
+  email        String         @unique
+  passwordHash String
+  name         String
+  role         SuperAdminRole @default(SUPER_ADMIN)
+  isActive     Boolean        @default(true)
+  lastLoginAt  DateTime?
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+
+  auditLogs    AuditLog[]
+
+  @@map("super_admins")
+}
+
+model Company {
+  id              String        @id @default(uuid())
+  name            String
+  slug            String        @unique
+  description     String?
+  status          CompanyStatus @default(ACTIVE)
+
+  // Database details (kept optional for backwards compatibility / UI display)
+  dbHost          String?       @default("localhost")
+  dbPort          Int?          @default(5432)
+  dbName          String?       @default("single_database")
+  dbUser          String?       @default("postgres")
+  dbPassword      String?       @default("")
+  dbSsl           Boolean       @default(false)
+
+  // Administrative metadata
+  adminEmail      String
+  plan            String        @default("STARTER")
+  maxUsers        Int           @default(50)
+  suspendedReason String?
+  suspendedAt     DateTime?
+
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  auditLogs       AuditLog[]
+
+  // Tenant entities sharing this single database
+  users               User[]
+  departments         Department[]
+  customers           Customer[]
+  employees           Employee[]
+  projects            Project[]
+  projectAssignments ProjectAssignment[]
+  suppliers           Supplier[]
+  contractors         Contractor[]
+  items               Item[]
+  tenantAuditLogs     TenantAuditLog[]
+
+  @@index([slug])
+  @@index([status])
+  @@map("companies")
+}
+
+model AuditLog {
+  id          String      @id @default(uuid())
+  action      String
+  details     Json?
+  ipAddress   String?
+  userAgent   String?
+
+  adminId     String?
+  admin       SuperAdmin? @relation(fields: [adminId], references: [id], onDelete: SetNull)
+
+  companyId   String?
+  company     Company?    @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  createdAt   DateTime    @default(now())
+
+  @@index([action])
+  @@index([createdAt])
+  @@map("audit_logs")
+}
+
+model SystemSetting {
+  key         String   @id
+  value       String
+  description String?
+  updatedAt   DateTime @updatedAt
+
+  @@map("system_settings")
+}
+
 model User {
   id           String     @id @default(uuid())
-  email        String     @unique
+  tenantId     String     @map("tenant_id")
+  company      Company    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  email        String
   passwordHash String
   firstName    String
   lastName     String
@@ -49,6 +154,8 @@ model User {
   ledProjects  Project[]        @relation("ProjectLead")
   auditLogs    TenantAuditLog[]
 
+  @@unique([tenantId, email])
+  @@index([tenantId])
   @@index([email])
   @@index([role])
   @@map("users")
@@ -56,8 +163,11 @@ model User {
 
 model Department {
   id          String   @id @default(uuid())
-  name        String   @unique
-  code        String?  @unique
+  tenantId    String   @map("tenant_id")
+  company     Company  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  name        String
+  code        String?
   description String?
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
@@ -65,11 +175,16 @@ model Department {
   users       User[]
   projects    Project[]
 
+  @@unique([tenantId, name])
+  @@index([tenantId])
   @@map("departments")
 }
 
 model Customer {
   id              String   @id @default(uuid())
+  tenantId        String   @map("tenant_id")
+  company         Company  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
   name            String
   email           String
   phone           String
@@ -83,6 +198,7 @@ model Customer {
 
   projects        Project[]
 
+  @@index([tenantId])
   @@index([email])
   @@index([phone])
   @@map("customers")
@@ -90,9 +206,12 @@ model Customer {
 
 model Employee {
   id               String   @id @default(uuid())
-  employeeId       String   @unique
+  tenantId         String   @map("tenant_id")
+  company          Company  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  employeeId       String
   name             String
-  email            String   @unique
+  email            String
   passwordHash     String
   phone            String
   designation      String?
@@ -120,6 +239,9 @@ model Employee {
   createdAt        DateTime @default(now())
   updatedAt        DateTime @updatedAt
 
+  @@unique([tenantId, employeeId])
+  @@unique([tenantId, email])
+  @@index([tenantId])
   @@index([email])
   @@index([employeeId])
   @@map("employees")
@@ -127,7 +249,10 @@ model Employee {
 
 model Project {
   id           String        @id @default(uuid())
-  projectType  String        @default("Client Project") // "Internal Project" or "Client Project"
+  tenantId     String        @map("tenant_id")
+  company      Company       @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  projectType  String        @default("Client Project")
   name         String
   code         String?
   description  String?
@@ -154,21 +279,26 @@ model Project {
   createdAt    DateTime      @default(now())
   updatedAt    DateTime      @updatedAt
 
+  @@index([tenantId])
   @@index([status])
   @@map("projects")
 }
 
 model ProjectAssignment {
   id            String    @id @default(uuid())
+  tenantId      String    @map("tenant_id")
+  company       Company   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
   employeeId    String
   employee      Employee  @relation(fields: [employeeId], references: [id], onDelete: Cascade)
   projectId     String
   project       Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
   effectiveDate DateTime?
-  status        String    @default("Active") // Active, Pending, Completed
+  status        String    @default("Active")
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
 
+  @@index([tenantId])
   @@index([employeeId])
   @@index([projectId])
   @@map("project_assignments")
@@ -176,6 +306,9 @@ model ProjectAssignment {
 
 model Supplier {
   id               String   @id @default(uuid())
+  tenantId         String   @map("tenant_id")
+  company          Company  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
   supplierFirmName String
   name             String
   email            String
@@ -183,10 +316,11 @@ model Supplier {
   address          String
   city             String
   gstNumber        String
-  status           String   @default("Active") // Active, Inactive
+  status           String   @default("Active")
   createdAt        DateTime @default(now())
   updatedAt        DateTime @updatedAt
 
+  @@index([tenantId])
   @@index([email])
   @@index([mobileNumber])
   @@map("suppliers")
@@ -194,6 +328,9 @@ model Supplier {
 
 model Contractor {
   id          String   @id @default(uuid())
+  tenantId    String   @map("tenant_id")
+  company     Company  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
   name        String
   phone       String
   email       String
@@ -204,6 +341,7 @@ model Contractor {
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
+  @@index([tenantId])
   @@index([email])
   @@index([phone])
   @@map("contractors")
@@ -211,6 +349,9 @@ model Contractor {
 
 model Item {
   id           String   @id @default(uuid())
+  tenantId     String   @map("tenant_id")
+  company      Company  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
   name         String
   stockUnit    String   @default("Unit")
   reorderLevel Int      @default(0)
@@ -218,11 +359,15 @@ model Item {
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
+  @@index([tenantId])
   @@map("items")
 }
 
 model TenantAuditLog {
   id        String   @id @default(uuid())
+  tenantId  String   @map("tenant_id")
+  company   Company  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
   userId    String?
   user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
   action    String
@@ -232,7 +377,9 @@ model TenantAuditLog {
   ipAddress String?
   createdAt DateTime @default(now())
 
+  @@index([tenantId])
   @@index([action])
   @@index([createdAt])
   @@map("tenant_audit_logs")
 }
+

@@ -302,7 +302,7 @@ export function SuperAdminDashboard() {
                   <thead className="bg-slate-950/80 text-slate-400 border-b border-slate-800">
                     <tr>
                       <th className="py-3 px-4 font-semibold">Company & Slug</th>
-                      <th className="py-3 px-4 font-semibold">Dedicated Database</th>
+                      <th className="py-3 px-4 font-semibold">Tenant ID & DB</th>
                       <th className="py-3 px-4 font-semibold">Plan</th>
                       <th className="py-3 px-4 font-semibold">Primary Admin</th>
                       <th className="py-3 px-4 font-semibold">Status</th>
@@ -335,12 +335,12 @@ export function SuperAdminDashboard() {
                           </td>
 
                           <td className="py-3.5 px-4 font-mono text-slate-300">
-                            <div className="flex items-center gap-1.5">
+                            <div className="flex items-center gap-1.5" title={company.id}>
                               <Database className="w-3.5 h-3.5 text-cyan-400" />
-                              <span className="font-semibold">{company.dbName}</span>
+                              <span className="font-semibold text-emerald-300">{company.id.slice(0, 13)}...</span>
                             </div>
                             <div className="text-[10px] text-slate-500 mt-0.5">
-                              {company.dbHost}:{company.dbPort}
+                              Shared Database
                             </div>
                           </td>
 

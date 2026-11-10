@@ -4,7 +4,7 @@ import { env } from '../../../config/env.js';
 import { UnauthorizedError, BadRequestError } from '../../../errors/index.js';
 
 export async function loginTenantUser(tenantDb, companySlug, { email, password, ipAddress }) {
-  const user = await tenantDb.user.findUnique({
+  const user = await tenantDb.user.findFirst({
     where: { email: email.toLowerCase().trim() },
     include: {
       department: {

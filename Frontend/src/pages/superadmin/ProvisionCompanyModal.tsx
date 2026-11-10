@@ -63,7 +63,7 @@ export function ProvisionCompanyModal({ isOpen, onClose, onSuccess }: Props) {
     }
 
     setIsProvisioning(true);
-    setProvisionStep('1. Contacting Master Database & checking slug availability...');
+    setProvisionStep('1. Checking slug availability...');
 
     try {
       const payload: CreateCompanyPayload = {
@@ -78,11 +78,11 @@ export function ProvisionCompanyModal({ isOpen, onClose, onSuccess }: Props) {
         adminLastName: adminLastName.trim() || 'Admin'
       };
 
-      setProvisionStep('2. Provisioning dedicated PostgreSQL database & executing DDL schema...');
+      setProvisionStep('2. Registering company and administrator in shared database...');
       const res = await superAdminApi.createCompany(payload);
 
-      setProvisionStep('3. Seeding Administrator & activating company...');
-      toast.success(`Company "${res.data.company.name}" and database provisioned!`);
+      setProvisionStep('3. Tenant context initialized successfully!');
+      toast.success(`Company "${res.data.company.name}" created successfully!`);
       onSuccess();
       onClose();
     } catch (err: any) {
@@ -104,9 +104,9 @@ export function ProvisionCompanyModal({ isOpen, onClose, onSuccess }: Props) {
               <Database className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-base font-semibold text-white">Provision New Company</h2>
+              <h2 className="text-base font-semibold text-white">Register New Company</h2>
               <p className="text-xs text-slate-400">
-                Automated PostgreSQL Database & Schema Generation
+                Single Database Multi-Tenant Registration & Administrator Setup
               </p>
             </div>
           </div>
@@ -286,7 +286,7 @@ export function ProvisionCompanyModal({ isOpen, onClose, onSuccess }: Props) {
             <div className="p-4 bg-emerald-500/10 border border-emerald-500/30 rounded-xl flex items-center gap-3">
               <Loader2 className="w-5 h-5 text-emerald-400 animate-spin shrink-0" />
               <div className="text-xs text-emerald-300">
-                <p className="font-semibold">Auto-Provisioning PostgreSQL Database</p>
+                <p className="font-semibold">Registering Company & Tenant Administrator</p>
                 <p className="text-slate-400 mt-0.5">{provisionStep}</p>
               </div>
             </div>
@@ -310,12 +310,12 @@ export function ProvisionCompanyModal({ isOpen, onClose, onSuccess }: Props) {
               {isProvisioning ? (
                 <>
                   <Loader2 className="w-4 h-4 animate-spin" />
-                  <span>Provisioning Database...</span>
+                  <span>Registering Company...</span>
                 </>
               ) : (
                 <>
                   <CheckCircle2 className="w-4 h-4" />
-                  <span>Create & Provision Database</span>
+                  <span>Create Company & Admin</span>
                 </>
               )}
             </button>
