@@ -5,7 +5,6 @@ import { useState } from 'react'
 import { CountUp } from '@/components/count-up'
 import { ErrorState, PageFrame } from '@/components/ui/empty-state'
 import { DashboardSkeleton } from '@/components/ui/skeleton'
-import { Fab } from '@/components/ui/page-header'
 import { useData } from '@/context/DataContext'
 import { useDashboardQuery } from '@/lib/employee-api'
 import { formatInr } from '@/lib/format'
@@ -16,7 +15,7 @@ import {
   PhoneCall,
   ShoppingCart,
   TrendingUp,
-  UserPlus,
+  User,
   Wallet,
 } from 'lucide-react'
 
@@ -163,7 +162,7 @@ export function Dashboard() {
             className="flex flex-col items-center justify-center rounded-xl border border-border bg-card p-3 sm:p-4 text-center shadow-xs transition-colors hover:bg-muted/40 cursor-pointer"
           >
             <div className="flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center rounded-lg bg-warning-soft text-warning">
-              <UserPlus size={18} />
+              <User size={18} />
             </div>
             <span className="mt-2 text-xs font-medium text-foreground">Customer</span>
           </button>
@@ -372,9 +371,6 @@ export function Dashboard() {
           </ul>
         </article>
       </section>
-
-      {/* Floating Action Button */}
-      <Fab label="New project" onClick={() => navigate('/projects/new')} />
     </PageFrame>
   )
 }
