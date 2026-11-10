@@ -163,10 +163,11 @@ export function TopBar({ title, backTo }: { title: string; backTo?: string }) {
           </DropdownMenu.Trigger>
           <DropdownMenu.Portal>
             <DropdownMenu.Content align="end" sideOffset={8} className="z-50 w-60 rounded-xl border border-border bg-card p-2 shadow-popover">
-              <div className="px-3 py-2 border-b border-border">
+              <Link to="/profile" className="block px-3 py-2 border-b border-border hover:bg-muted/40 rounded-lg transition-colors">
                 <p className="text-xs font-medium text-foreground">{user?.name}</p>
                 <p className="text-[11px] text-muted-foreground truncate">{user?.email}</p>
-              </div>
+                <span className="mt-1 inline-block text-[10px] text-primary font-medium">View profile →</span>
+              </Link>
 
               <div className="py-1.5">
                 <p className="px-3 pt-1 text-[11px] font-medium text-muted-foreground">Theme</p>

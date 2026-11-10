@@ -38,6 +38,7 @@ const DesignSystem = lazy(() => import('@/pages/DesignSystem').then((module) => 
 const SuperAdminLogin = lazy(() => import('@/pages/superadmin/SuperAdminLogin').then((module) => ({ default: module.SuperAdminLogin })))
 const SuperAdminDashboard = lazy(() => import('@/pages/superadmin/SuperAdminDashboard').then((module) => ({ default: module.SuperAdminDashboard })))
 const CompanyAdmins = lazy(() => import('@/pages/CompanyAdmins').then((module) => ({ default: module.CompanyAdmins })))
+const Profile = lazy(() => import('@/pages/Profile').then((module) => ({ default: module.Profile })))
 
 function RequireAuth() {
   const { user } = useAuth()
@@ -114,6 +115,7 @@ export default function App() {
             <Route path="/income" element={<Income />} />
             <Route path="/expenditure" element={<Expenditure />} />
             <Route path="/assign" element={<AssignProject />} />
+            <Route path="/profile" element={<Profile />} />
           </Route>
           <Route path="*" element={<Navigate to="/dashboard" replace />} />
         </Routes>

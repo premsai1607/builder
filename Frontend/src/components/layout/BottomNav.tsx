@@ -2,16 +2,14 @@ import {
   Building2,
   CalendarCheck,
   LayoutDashboard,
-  Menu,
   Package,
+  User,
 } from 'lucide-react'
 import { NavLink, useLocation } from 'react-router-dom'
 import { cn } from '@/lib/utils'
-import { useUi } from '@/stores/ui'
 
 export function BottomNav() {
   const { pathname } = useLocation()
-  const setDrawerOpen = useUi((state) => state.setDrawerOpen)
 
   const isHome = pathname === '/dashboard'
   const isProjects = pathname.startsWith('/projects') || pathname === '/assign'
@@ -21,6 +19,7 @@ export function BottomNav() {
     pathname.startsWith('/purchase-requests') ||
     pathname.startsWith('/stock-entries') ||
     pathname.startsWith('/stock-issues')
+  const isProfile = pathname === '/profile'
 
   return (
     <nav
@@ -128,20 +127,29 @@ export function BottomNav() {
           </NavLink>
         </li>
 
-        {/* 5. More */}
+        {/* 5. Profile */}
         <li>
-          <button
-            type="button"
-            onClick={() => setDrawerOpen(true)}
-            className="flex h-full w-full flex-col items-center justify-center gap-0.5 transition-colors cursor-pointer text-muted-foreground hover:text-foreground"
+          <NavLink
+            to="/profile"
+            className="flex h-full w-full flex-col items-center justify-center gap-0.5 transition-colors"
           >
-            <span className="flex h-7 w-11 items-center justify-center rounded-lg">
-              <Menu size={18} />
+            <span
+              className={cn(
+                'flex h-7 w-11 items-center justify-center rounded-lg transition-colors',
+                isProfile ? 'bg-primary/10 text-primary' : 'text-muted-foreground hover:text-foreground',
+              )}
+            >
+              <User size={18} />
             </span>
-            <span className="text-[10px] font-normal tracking-tight">
-              More
+            <span
+              className={cn(
+                'text-[10px] tracking-tight transition-colors',
+                isProfile ? 'font-medium text-primary' : 'font-normal text-muted-foreground',
+              )}
+            >
+              Profile
             </span>
-          </button>
+          </NavLink>
         </li>
       </ul>
     </nav>
