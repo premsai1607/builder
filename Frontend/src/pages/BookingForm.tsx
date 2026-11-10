@@ -212,23 +212,24 @@ export function BookingForm() {
   return (
     <PageFrame>
       <div className="mx-auto max-w-xl space-y-5">
-        {/* Top Android App Bar */}
+        {/* Top App Bar */}
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={() => (step === 2 ? setStep(1) : navigate('/bookings'))}
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-border bg-card text-foreground transition hover:bg-muted active:scale-95 cursor-pointer"
+              className="flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-card text-foreground transition hover:bg-muted active:scale-95 cursor-pointer"
+              aria-label="Back"
             >
-              <ArrowLeft size={18} />
+              <ArrowLeft size={16} />
             </button>
             <div>
-              <h1 className="text-lg sm:text-xl font-bold tracking-tight text-foreground">
+              <h1 className="text-base sm:text-lg font-semibold tracking-tight text-foreground">
                 {existing ? `Edit booking (${code})` : 'New booking'}
               </h1>
             </div>
           </div>
-          <span className="rounded-full bg-primary/10 px-3 py-1 font-mono text-xs font-semibold text-primary">
+          <span className="rounded-md bg-primary-soft px-2.5 py-1 font-mono text-xs font-medium text-primary">
             {code}
           </span>
         </div>
@@ -310,15 +311,15 @@ export function BookingForm() {
 
             {/* Selected Unit Live Preview Card */}
             {draft.unitNumber && (
-              <div className="flex items-center justify-between rounded-2xl border border-primary/20 bg-[#EAF3ED]/60 dark:bg-[#122B1B]/40 p-4 shadow-xs">
+              <div className="flex items-center justify-between rounded-xl border border-primary/20 bg-primary-soft/40 p-4 shadow-xs">
                 <div className="flex items-center gap-3">
-                  <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-primary text-primary-foreground">
-                    <Building2 size={20} />
+                  <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+                    <Building2 size={18} />
                   </div>
                   <div>
                     <div className="flex items-center gap-2">
-                      <p className="font-bold text-xs sm:text-sm text-foreground">{draft.unitNumber}</p>
-                      <span className="inline-flex items-center rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 dark:text-emerald-400">
+                      <p className="font-medium text-xs sm:text-sm text-foreground">{draft.unitNumber}</p>
+                      <span className="inline-flex items-center rounded-full bg-success-soft px-2 py-0.5 text-[10px] font-medium text-success border border-success/30">
                         • Available
                       </span>
                     </div>
@@ -329,7 +330,7 @@ export function BookingForm() {
                 </div>
 
                 <div className="text-right">
-                  <p className="text-xs sm:text-sm font-bold text-primary">
+                  <p className="text-xs sm:text-sm font-semibold font-mono tabular-nums text-primary">
                     {totalValue > 0 ? formatInr(totalValue) : '—'}
                   </p>
                 </div>
@@ -337,18 +338,18 @@ export function BookingForm() {
             )}
 
             {/* Sticky Bottom Actions */}
-            <div className="sticky bottom-0 z-20 -mx-4 -mb-4 mt-6 flex items-center gap-3 border-t border-border bg-card/95 px-4 py-3.5 backdrop-blur-md">
+            <div className="sticky bottom-0 z-20 -mx-4 -mb-4 mt-6 flex items-center gap-3 border-t border-border bg-card/95 px-4 py-3 backdrop-blur-md">
               <button
                 type="button"
                 onClick={() => navigate('/bookings')}
-                className="flex-1 min-h-11 sm:min-h-12 rounded-xl sm:rounded-2xl border border-border bg-card font-bold text-xs sm:text-sm text-foreground transition hover:bg-muted active:scale-95 cursor-pointer"
+                className="flex-1 h-10 sm:h-11 rounded-lg sm:rounded-xl border border-border bg-card font-medium text-xs sm:text-sm text-foreground transition hover:bg-muted active:scale-95 cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="button"
                 onClick={handleStep1Continue}
-                className="flex-2 min-h-11 sm:min-h-12 items-center justify-center gap-2 rounded-xl sm:rounded-2xl bg-primary px-5 font-bold text-xs sm:text-sm text-primary-foreground shadow-sm transition hover:opacity-90 active:scale-95 cursor-pointer flex"
+                className="flex-2 h-10 sm:h-11 items-center justify-center gap-2 rounded-lg sm:rounded-xl bg-primary px-5 font-medium text-xs sm:text-sm text-primary-foreground shadow-xs transition hover:opacity-90 active:scale-95 cursor-pointer flex"
               >
                 <span>Continue</span>
                 <ArrowRight size={16} />
@@ -407,17 +408,17 @@ export function BookingForm() {
             </div>
 
             {/* Balance Summary Box */}
-            <div className="rounded-2xl border border-border bg-card p-4 shadow-xs">
+            <div className="rounded-xl border border-border bg-card p-4 shadow-xs">
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <p className="text-[11px] font-semibold text-muted-foreground">Balance after token</p>
-                  <p className="mt-1 text-base sm:text-xl font-extrabold text-foreground">
+                  <p className="text-[11px] font-medium text-muted-foreground">Balance after token</p>
+                  <p className="mt-1 text-base sm:text-lg font-semibold font-mono tabular-nums text-foreground">
                     {formatInr(balanceDue)}
                   </p>
                 </div>
                 <div>
-                  <p className="text-[11px] font-semibold text-muted-foreground">Token received</p>
-                  <p className="mt-1 text-base sm:text-xl font-extrabold text-primary">
+                  <p className="text-[11px] font-medium text-muted-foreground">Token received</p>
+                  <p className="mt-1 text-base sm:text-lg font-semibold font-mono tabular-nums text-primary">
                     {formatInr(bookingAmtValue)}
                   </p>
                 </div>
@@ -449,18 +450,18 @@ export function BookingForm() {
             />
 
             {/* Sticky Bottom Actions */}
-            <div className="sticky bottom-0 z-20 -mx-4 -mb-4 mt-6 flex items-center gap-3 border-t border-border bg-card/95 px-4 py-3.5 backdrop-blur-md">
+            <div className="sticky bottom-0 z-20 -mx-4 -mb-4 mt-6 flex items-center gap-3 border-t border-border bg-card/95 px-4 py-3 backdrop-blur-md">
               <button
                 type="button"
                 onClick={() => setStep(1)}
-                className="flex-1 min-h-11 sm:min-h-12 rounded-xl sm:rounded-2xl border border-border bg-card font-bold text-xs sm:text-sm text-foreground transition hover:bg-muted active:scale-95 cursor-pointer"
+                className="flex-1 h-10 sm:h-11 rounded-lg sm:rounded-xl border border-border bg-card font-medium text-xs sm:text-sm text-foreground transition hover:bg-muted active:scale-95 cursor-pointer"
               >
                 Back
               </button>
               <button
                 type="button"
                 onClick={save}
-                className="flex-2 min-h-11 sm:min-h-12 items-center justify-center gap-2 rounded-xl sm:rounded-2xl bg-primary px-5 font-bold text-xs sm:text-sm text-primary-foreground shadow-sm transition hover:opacity-90 active:scale-95 cursor-pointer flex"
+                className="flex-2 h-10 sm:h-11 items-center justify-center gap-2 rounded-lg sm:rounded-xl bg-primary px-5 font-medium text-xs sm:text-sm text-primary-foreground shadow-xs transition hover:opacity-90 active:scale-95 cursor-pointer flex"
               >
                 <span>{existing ? 'Save changes' : 'Confirm booking'}</span>
                 <Check size={16} />

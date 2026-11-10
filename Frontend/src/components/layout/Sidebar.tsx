@@ -23,7 +23,7 @@ export function Sidebar() {
       )}
     >
       <div className={cn('flex h-14 items-center gap-3 px-4 border-b border-border', collapsed && 'justify-center px-2')}>
-        <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-primary text-xs font-bold text-primary-foreground shadow-xs">BP</span>
+        <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary text-xs font-semibold text-primary-foreground">BP</span>
         {collapsed ? null : (
           <div>
             <span className="block text-sm font-semibold tracking-tight text-foreground">BuildPro</span>
@@ -31,13 +31,13 @@ export function Sidebar() {
           </div>
         )}
       </div>
-      <nav className="flex-1 space-y-4 overflow-y-auto px-2.5 py-4" aria-label="Main">
+      <nav className="flex-1 space-y-4 overflow-y-auto px-3 py-4" aria-label="Main">
         {sidebarGroups.map((group) => (
           <div key={group.label}>
             {collapsed ? null : (
-              <p className="px-3 pb-1 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">{group.label}</p>
+              <p className="px-2 pb-1.5 text-[11px] font-medium text-muted-foreground">{group.label}</p>
             )}
-            <ul className="space-y-0.5">
+            <ul className="space-y-1">
               {group.items.map((item) => {
                 const Icon = item.icon
                 if (!item.to) {
@@ -48,11 +48,11 @@ export function Sidebar() {
                         title={item.label}
                         onClick={() => soon(item.label)}
                         className={cn(
-                          'flex min-h-10 w-full items-center gap-3 rounded-full px-3.5 text-xs font-medium text-muted-foreground transition-colors duration-200 hover:bg-muted hover:text-foreground active:scale-[0.98]',
-                          collapsed && 'justify-center px-0 w-10 h-10 mx-auto',
+                          'flex h-9 w-full items-center gap-2.5 rounded-lg px-2.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground cursor-pointer',
+                          collapsed && 'justify-center px-0 w-9 h-9 mx-auto',
                         )}
                       >
-                        <Icon size={18} aria-hidden />
+                        <Icon size={16} aria-hidden />
                         {collapsed ? null : item.label}
                       </button>
                     </li>
@@ -65,14 +65,14 @@ export function Sidebar() {
                       to={item.to}
                       title={item.label}
                       className={cn(
-                        'flex min-h-10 items-center gap-3 rounded-full px-3.5 text-xs transition-colors duration-200 active:scale-[0.98]',
+                        'flex h-9 items-center gap-2.5 rounded-lg px-2.5 text-xs transition-colors',
                         on
-                          ? 'bg-primary/15 font-semibold text-primary shadow-xs'
-                          : 'font-medium text-foreground/80 hover:bg-muted hover:text-foreground',
-                        collapsed && 'justify-center px-0 w-10 h-10 mx-auto',
+                          ? 'bg-primary/10 font-medium text-primary'
+                          : 'font-medium text-foreground/80 hover:bg-muted/60 hover:text-foreground',
+                        collapsed && 'justify-center px-0 w-9 h-9 mx-auto',
                       )}
                     >
-                      <Icon size={18} className={on ? 'text-primary' : 'text-muted-foreground'} aria-hidden />
+                      <Icon size={16} className={on ? 'text-primary' : 'text-muted-foreground'} aria-hidden />
                       {collapsed ? null : item.label}
                     </NavLink>
                   </li>
@@ -86,7 +86,7 @@ export function Sidebar() {
         <button
           type="button"
           onClick={toggle}
-          className="flex min-h-10 w-full items-center justify-center gap-2 rounded-full text-xs font-medium text-muted-foreground transition-colors duration-200 hover:bg-muted hover:text-foreground active:scale-95 cursor-pointer"
+          className="flex h-9 w-full items-center justify-center gap-2 rounded-lg text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground cursor-pointer"
           aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
         >
           {collapsed ? <ChevronRight size={16} /> : <ChevronLeft size={16} />}

@@ -182,12 +182,13 @@ export function CustomerForm() {
           <button
             type="button"
             onClick={() => navigate('/customers')}
-            className="flex h-10 w-10 items-center justify-center rounded-full border border-border bg-card text-foreground transition hover:bg-muted active:scale-95 cursor-pointer"
+            className="flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-card text-foreground transition hover:bg-muted active:scale-95 cursor-pointer"
+            aria-label="Back"
           >
-            <ArrowLeft size={18} />
+            <ArrowLeft size={16} />
           </button>
           <div>
-            <h1 className="text-lg sm:text-xl font-bold tracking-tight text-foreground">
+            <h1 className="text-base sm:text-lg font-semibold tracking-tight text-foreground">
               {existing ? `Edit customer (${code})` : 'New customer'}
             </h1>
             <p className="text-xs text-muted-foreground hidden sm:block">
@@ -195,22 +196,22 @@ export function CustomerForm() {
             </p>
           </div>
         </div>
-        <span className="rounded-full bg-primary/10 px-3 py-1 font-mono text-xs font-semibold text-primary">
+        <span className="rounded-md bg-primary-soft px-2.5 py-1 font-mono text-xs font-medium text-primary">
           {code}
         </span>
       </div>
 
-      <div className="mx-auto max-w-4xl space-y-5">
+      <div className="mx-auto max-w-4xl space-y-4">
         {/* Customer Identity and Primary Contact Card */}
-        <div className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-xs">
-          <div className="mb-5 flex items-center justify-between border-b border-border/80 pb-3">
+        <div className="rounded-xl border border-border bg-card p-4 sm:p-5 shadow-xs">
+          <div className="mb-4 flex items-center justify-between border-b border-border pb-2.5">
             <div>
-              <h2 className="text-sm font-bold text-foreground">Basic Information</h2>
-              <p className="text-xs text-muted-foreground">Primary details and current lead stage.</p>
+              <h2 className="text-xs sm:text-sm font-medium text-foreground">Basic information</h2>
+              <p className="text-[11px] text-muted-foreground">Primary details and current lead stage.</p>
             </div>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-3 sm:grid-cols-2">
             <Input
               label="Customer Name"
               name="name"
@@ -219,7 +220,7 @@ export function CustomerForm() {
               error={show('name')}
               onChange={(e) => setDraft((c) => ({ ...c, name: e.target.value }))}
               required
-              leftIcon={<User size={18} />}
+              leftIcon={<User size={16} />}
             />
 
             <Select
@@ -253,13 +254,13 @@ export function CustomerForm() {
         </div>
 
         {/* Location & Address Card */}
-        <div className="rounded-xl border border-border bg-card p-6 shadow-xs">
-          <div className="mb-5 border-b border-border pb-3">
-            <h2 className="text-base font-semibold text-foreground">Address Details</h2>
-            <p className="text-xs text-muted-foreground">Location and billing/site delivery address.</p>
+        <div className="rounded-xl border border-border bg-card p-4 sm:p-5 shadow-xs">
+          <div className="mb-4 border-b border-border pb-2.5">
+            <h2 className="text-xs sm:text-sm font-medium text-foreground">Address details</h2>
+            <p className="text-[11px] text-muted-foreground">Location and billing/site delivery address.</p>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-3 sm:grid-cols-2">
             <div className="sm:col-span-2">
               <Input
                 label="City"
@@ -288,13 +289,13 @@ export function CustomerForm() {
         </div>
 
         {/* Referral and Additional Notes Card */}
-        <div className="rounded-xl border border-border bg-card p-6 shadow-xs">
-          <div className="mb-5 border-b border-border pb-3">
-            <h2 className="text-base font-semibold text-foreground">Referral & Notes</h2>
-            <p className="text-xs text-muted-foreground">Source attribution and customer requirements.</p>
+        <div className="rounded-xl border border-border bg-card p-4 sm:p-5 shadow-xs">
+          <div className="mb-4 border-b border-border pb-2.5">
+            <h2 className="text-xs sm:text-sm font-medium text-foreground">Referral & notes</h2>
+            <p className="text-[11px] text-muted-foreground">Source attribution and customer requirements.</p>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-3 sm:grid-cols-2">
             <Input
               label="Referred By"
               name="referredBy"
@@ -329,25 +330,25 @@ export function CustomerForm() {
         </div>
 
         {/* Follow-up Scheduling Card */}
-        <div className="rounded-xl border border-border bg-card p-6 shadow-xs">
-          <div className="mb-4 flex items-center justify-between border-b border-border pb-3">
+        <div className="rounded-xl border border-border bg-card p-4 sm:p-5 shadow-xs">
+          <div className="mb-4 flex items-center justify-between border-b border-border pb-2.5">
             <div>
-              <h2 className="text-base font-semibold text-foreground">Follow-up Schedule</h2>
-              <p className="text-xs text-muted-foreground">Plan the next interaction, call, or site meeting.</p>
+              <h2 className="text-xs sm:text-sm font-medium text-foreground">Follow-up schedule</h2>
+              <p className="text-[11px] text-muted-foreground">Plan the next interaction, call, or site meeting.</p>
             </div>
-            <label className="flex items-center gap-2 cursor-pointer text-sm font-medium text-foreground">
+            <label className="flex items-center gap-2 cursor-pointer text-xs font-medium text-foreground">
               <input
                 type="checkbox"
                 checked={scheduleFollowUp}
                 onChange={(e) => setScheduleFollowUp(e.target.checked)}
                 className="size-4 rounded border-border text-primary focus:ring-primary accent-primary"
               />
-              <span>Schedule Follow-up</span>
+              <span>Schedule follow-up</span>
             </label>
           </div>
 
           {scheduleFollowUp ? (
-            <div className="grid gap-4 sm:grid-cols-2 pt-1">
+            <div className="grid gap-3 sm:grid-cols-2 pt-1">
               <DateField
                 label="Follow-up Date"
                 value={followUpDate}
@@ -397,18 +398,18 @@ export function CustomerForm() {
         </div>
 
         {/* Sticky Bottom Action Buttons */}
-        <div className="sticky bottom-0 z-20 -mx-4 -mb-4 mt-6 flex items-center gap-3 border-t border-border bg-card/95 px-4 py-3.5 backdrop-blur-md">
+        <div className="sticky bottom-0 z-20 -mx-4 -mb-4 mt-6 flex items-center gap-3 border-t border-border bg-card/95 px-4 py-3 backdrop-blur-md">
           <button
             type="button"
             onClick={() => navigate('/customers')}
-            className="flex-1 min-h-11 sm:min-h-12 rounded-xl sm:rounded-2xl border border-border bg-card font-bold text-xs sm:text-sm text-foreground transition hover:bg-muted active:scale-95 cursor-pointer"
+            className="flex-1 h-10 sm:h-11 rounded-lg sm:rounded-xl border border-border bg-card font-medium text-xs sm:text-sm text-foreground transition hover:bg-muted active:scale-95 cursor-pointer"
           >
             Cancel
           </button>
           <button
             type="button"
             onClick={save}
-            className="flex-2 min-h-11 sm:min-h-12 items-center justify-center gap-2 rounded-xl sm:rounded-2xl bg-primary px-5 font-bold text-xs sm:text-sm text-primary-foreground shadow-sm transition hover:opacity-90 active:scale-95 cursor-pointer flex"
+            className="flex-2 h-10 sm:h-11 items-center justify-center gap-2 rounded-lg sm:rounded-xl bg-primary px-5 font-medium text-xs sm:text-sm text-primary-foreground shadow-xs transition hover:opacity-90 active:scale-95 cursor-pointer flex"
           >
             <span>{existing ? 'Update customer' : 'Save customer'}</span>
             <Check size={16} />

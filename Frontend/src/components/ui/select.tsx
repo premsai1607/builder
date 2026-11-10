@@ -95,14 +95,14 @@ export function Select({
             aria-expanded={open}
             aria-controls={listId}
             className={cn(
-              'flex min-h-11 sm:min-h-12 w-full items-center justify-between gap-3 rounded-xl sm:rounded-2xl border bg-card px-3.5 text-left text-xs sm:text-sm shadow-xs transition-all focus:border-primary focus:ring-2 focus:ring-primary/20',
+              'flex h-10 sm:h-11 w-full items-center justify-between gap-3 rounded-lg sm:rounded-xl border bg-card px-3 sm:px-3.5 text-left text-xs sm:text-sm shadow-xs transition-colors focus:border-primary focus:ring-1 focus:ring-primary/20 cursor-pointer',
               error ? 'border-danger' : valid ? 'border-success' : 'border-border',
             )}
           >
             <span className={selected ? 'text-foreground' : 'text-muted-foreground'}>{selected?.label ?? placeholder}</span>
             <span className="flex items-center gap-1">
-              {valid ? <Check size={18} className="text-success" aria-hidden /> : null}
-              <ChevronDown size={18} className="text-muted-foreground" aria-hidden />
+              {valid ? <Check size={16} className="text-success" aria-hidden /> : null}
+              <ChevronDown size={16} className="text-muted-foreground" aria-hidden />
             </span>
           </button>
         </Popover.Trigger>
@@ -110,15 +110,15 @@ export function Select({
           <Popover.Content
             align="start"
             sideOffset={6}
-            className="z-50 w-(--radix-popover-trigger-width) max-w-sm rounded-2xl border border-border bg-card p-2 shadow-popover"
+            className="z-50 w-(--radix-popover-trigger-width) max-w-sm rounded-xl border border-border bg-card p-2 shadow-popover"
           >
             <div className="relative mb-2">
               <input
                 type="search"
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
-                placeholder="Search..."
-                className="w-full rounded-full border border-border bg-muted/60 px-3.5 py-2 text-xs text-foreground outline-none focus:border-primary focus:ring-1 focus:ring-primary"
+                placeholder="Search"
+                className="w-full h-8 rounded-lg border border-border bg-muted/30 px-3 text-xs text-foreground outline-none focus:border-primary focus:ring-1 focus:ring-primary"
               />
             </div>
             <ul

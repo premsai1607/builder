@@ -82,183 +82,183 @@ export function Dashboard() {
 
   return (
     <PageFrame>
-      {/* 1. Hero Total Collections Card (Exact Match to Design Mockup) */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#1E4A2E] via-[#2F6B45] to-[#163B23] p-5 sm:p-6 text-white shadow-lg border border-emerald-600/30">
+      {/* 1. Hero Total Collections Card */}
+      <div className="relative overflow-hidden rounded-xl sm:rounded-2xl bg-[#234E34] p-5 sm:p-6 text-white border border-[#2F6B45]/40 shadow-xs">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <p className="text-xs font-medium text-emerald-100/90 tracking-wide">
+            <p className="text-xs font-medium text-emerald-100/90">
               Total collections · Nov 2026
             </p>
-            <p className="mt-1 text-3xl sm:text-4xl font-extrabold tracking-tight">
+            <p className="mt-1 text-2xl sm:text-3xl font-semibold font-mono tabular-nums tracking-tight">
               {compactInr(totalCollected)}
             </p>
-            <div className="mt-1.5 flex items-center gap-1 text-xs font-semibold text-emerald-200">
+            <div className="mt-1.5 flex items-center gap-1.5 text-xs font-medium text-emerald-200">
               <TrendingUp size={14} />
-              <span>12.4% vs last month</span>
+              <span className="font-mono tabular-nums">12.4% vs last month</span>
             </div>
           </div>
 
           {/* Elegant SVG Curved Line Graph with End Dot */}
-          <div className="w-28 sm:w-36 h-14 shrink-0 flex items-center justify-end pr-1 pt-2">
+          <div className="w-28 sm:w-36 h-12 shrink-0 flex items-center justify-end pr-1 pt-2">
             <svg viewBox="0 0 120 50" fill="none" className="w-full h-full overflow-visible">
               <path
                 d="M 5,42 Q 25,40 40,28 T 80,26 T 112,8"
-                stroke="rgba(255, 255, 255, 0.9)"
-                strokeWidth="2.5"
+                stroke="rgba(255, 255, 255, 0.85)"
+                strokeWidth="2"
                 strokeLinecap="round"
                 strokeLinejoin="round"
               />
-              <circle cx="112" cy="8" r="4.5" fill="#FFFFFF" />
-              <circle cx="112" cy="8" r="8" fill="#FFFFFF" fillOpacity="0.25" />
+              <circle cx="112" cy="8" r="4" fill="#FFFFFF" />
+              <circle cx="112" cy="8" r="7" fill="#FFFFFF" fillOpacity="0.2" />
             </svg>
           </div>
         </div>
 
-        {/* Hero Bottom Translucent Metric Pills */}
+        {/* Hero Bottom Metric Row */}
         <div className="mt-5 grid grid-cols-2 gap-3 border-t border-white/10 pt-3">
-          <div className="rounded-2xl bg-white/10 p-3 backdrop-blur-sm">
+          <div className="rounded-lg bg-white/10 p-3">
             <p className="text-[11px] font-medium text-emerald-100/80">Booked value</p>
-            <p className="mt-0.5 text-base sm:text-lg font-bold">{compactInr(totalBookedValue)}</p>
+            <p className="mt-0.5 text-sm sm:text-base font-semibold font-mono tabular-nums">{compactInr(totalBookedValue)}</p>
           </div>
-          <div className="rounded-2xl bg-white/10 p-3 backdrop-blur-sm">
+          <div className="rounded-lg bg-white/10 p-3">
             <p className="text-[11px] font-medium text-emerald-100/80">Pending dues</p>
-            <p className="mt-0.5 text-base sm:text-lg font-bold">{compactInr(pendingDues)}</p>
+            <p className="mt-0.5 text-sm sm:text-base font-semibold font-mono tabular-nums">{compactInr(pendingDues)}</p>
           </div>
         </div>
       </div>
 
       {/* 2. Quick Actions Section */}
       <section className="space-y-3">
-        <h2 className="text-sm font-bold text-foreground tracking-tight">Quick actions</h2>
+        <h2 className="text-xs font-medium text-muted-foreground">Quick actions</h2>
 
-        <div className="grid grid-cols-4 gap-2.5 sm:gap-4">
+        <div className="grid grid-cols-4 gap-3 sm:gap-4">
           {/* New project */}
           <button
             type="button"
             onClick={() => navigate('/projects/new')}
-            className="group flex flex-col items-center justify-center rounded-2xl border border-border/80 bg-card p-3 sm:p-4 text-center shadow-xs transition-all hover:border-primary/40 hover:shadow-sm active:scale-95 cursor-pointer"
+            className="flex flex-col items-center justify-center rounded-xl border border-border bg-card p-3 sm:p-4 text-center shadow-xs transition-colors hover:bg-muted/40 cursor-pointer"
           >
-            <div className="flex h-12 w-12 sm:h-13 sm:w-13 items-center justify-center rounded-2xl bg-[#EAF3ED] dark:bg-[#122B1B] text-[#2F6B45] dark:text-[#8ED3A3] transition-transform group-hover:scale-105">
-              <Building2 size={22} />
+            <div className="flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center rounded-lg bg-primary-soft text-primary">
+              <Building2 size={18} />
             </div>
-            <span className="mt-2 text-xs font-semibold text-foreground">New project</span>
+            <span className="mt-2 text-xs font-medium text-foreground">New project</span>
           </button>
 
           {/* Booking */}
           <button
             type="button"
             onClick={() => navigate('/bookings/new')}
-            className="group flex flex-col items-center justify-center rounded-2xl border border-border/80 bg-card p-3 sm:p-4 text-center shadow-xs transition-all hover:border-primary/40 hover:shadow-sm active:scale-95 cursor-pointer"
+            className="flex flex-col items-center justify-center rounded-xl border border-border bg-card p-3 sm:p-4 text-center shadow-xs transition-colors hover:bg-muted/40 cursor-pointer"
           >
-            <div className="flex h-12 w-12 sm:h-13 sm:w-13 items-center justify-center rounded-2xl bg-[#EBF7EE] dark:bg-[#162E1F] text-[#16A34A] dark:text-[#34D399] transition-transform group-hover:scale-105">
-              <CalendarCheck size={22} />
+            <div className="flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center rounded-lg bg-success-soft text-success">
+              <CalendarCheck size={18} />
             </div>
-            <span className="mt-2 text-xs font-semibold text-foreground">Booking</span>
+            <span className="mt-2 text-xs font-medium text-foreground">Booking</span>
           </button>
 
           {/* Customer */}
           <button
             type="button"
             onClick={() => navigate('/customers/new')}
-            className="group flex flex-col items-center justify-center rounded-2xl border border-border/80 bg-card p-3 sm:p-4 text-center shadow-xs transition-all hover:border-primary/40 hover:shadow-sm active:scale-95 cursor-pointer"
+            className="flex flex-col items-center justify-center rounded-xl border border-border bg-card p-3 sm:p-4 text-center shadow-xs transition-colors hover:bg-muted/40 cursor-pointer"
           >
-            <div className="flex h-12 w-12 sm:h-13 sm:w-13 items-center justify-center rounded-2xl bg-[#FEF3EB] dark:bg-[#2E2215] text-[#D97706] dark:text-[#FBBF24] transition-transform group-hover:scale-105">
-              <UserPlus size={22} />
+            <div className="flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center rounded-lg bg-warning-soft text-warning">
+              <UserPlus size={18} />
             </div>
-            <span className="mt-2 text-xs font-semibold text-foreground">Customer</span>
+            <span className="mt-2 text-xs font-medium text-foreground">Customer</span>
           </button>
 
           {/* Issue stock */}
           <button
             type="button"
             onClick={() => navigate('/stock-issues/new')}
-            className="group flex flex-col items-center justify-center rounded-2xl border border-border/80 bg-card p-3 sm:p-4 text-center shadow-xs transition-all hover:border-primary/40 hover:shadow-sm active:scale-95 cursor-pointer"
+            className="flex flex-col items-center justify-center rounded-xl border border-border bg-card p-3 sm:p-4 text-center shadow-xs transition-colors hover:bg-muted/40 cursor-pointer"
           >
-            <div className="flex h-12 w-12 sm:h-13 sm:w-13 items-center justify-center rounded-2xl bg-[#F3F0FA] dark:bg-[#241C2E] text-[#7C3AED] dark:text-[#A78BFA] transition-transform group-hover:scale-105">
-              <ArrowUp size={22} />
+            <div className="flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center rounded-lg bg-info-soft text-info">
+              <ArrowUp size={18} />
             </div>
-            <span className="mt-2 text-xs font-semibold text-foreground">Issue stock</span>
+            <span className="mt-2 text-xs font-medium text-foreground">Issue stock</span>
           </button>
         </div>
       </section>
 
-      {/* 3. Metric Cards (2x2 Grid Exact Match to Design) */}
+      {/* 3. Metric Cards (2x2 Grid) */}
       <section className="grid grid-cols-2 gap-3 sm:gap-4">
         {/* Active projects */}
         <div
           onClick={() => navigate('/projects')}
-          className="flex cursor-pointer items-center gap-3 rounded-2xl border border-border/80 bg-card p-3.5 sm:p-4 shadow-xs transition-all hover:border-primary/40 hover:shadow-sm active:scale-[0.99]"
+          className="flex cursor-pointer items-center gap-3 rounded-xl border border-border bg-card p-4 shadow-xs transition-colors hover:border-border/80 hover:bg-muted/20"
         >
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#EAF3ED] dark:bg-[#122B1B] text-[#2F6B45] dark:text-[#8ED3A3]">
-            <Building2 size={20} />
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary">
+            <Building2 size={18} />
           </div>
           <div className="min-w-0">
-            <p className="text-lg sm:text-xl font-bold text-foreground leading-tight">
+            <p className="text-lg sm:text-xl font-semibold font-mono tabular-nums text-foreground leading-tight">
               <CountUp value={activeCount} format={(v) => String(Math.round(v))} />
             </p>
-            <p className="truncate text-xs text-muted-foreground font-medium">Active projects</p>
+            <p className="truncate text-xs text-muted-foreground font-normal">Active projects</p>
           </div>
         </div>
 
         {/* Follow-ups today */}
         <div
           onClick={() => navigate('/follow-ups')}
-          className="flex cursor-pointer items-center gap-3 rounded-2xl border border-border/80 bg-card p-3.5 sm:p-4 shadow-xs transition-all hover:border-primary/40 hover:shadow-sm active:scale-[0.99]"
+          className="flex cursor-pointer items-center gap-3 rounded-xl border border-border bg-card p-4 shadow-xs transition-colors hover:border-border/80 hover:bg-muted/20"
         >
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#FEF3EB] dark:bg-[#2E2215] text-[#D97706] dark:text-[#FBBF24]">
-            <PhoneCall size={20} />
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-warning-soft text-warning">
+            <PhoneCall size={18} />
           </div>
           <div className="min-w-0">
-            <p className="text-lg sm:text-xl font-bold text-foreground leading-tight">
+            <p className="text-lg sm:text-xl font-semibold font-mono tabular-nums text-foreground leading-tight">
               <CountUp value={stats.followUpsToday || 8} format={(v) => String(Math.round(v))} />
             </p>
-            <p className="truncate text-xs text-muted-foreground font-medium">Follow-ups today</p>
+            <p className="truncate text-xs text-muted-foreground font-normal">Follow-ups today</p>
           </div>
         </div>
 
         {/* Purchase requests */}
         <div
           onClick={() => navigate('/purchase-requests')}
-          className="flex cursor-pointer items-center gap-3 rounded-2xl border border-border/80 bg-card p-3.5 sm:p-4 shadow-xs transition-all hover:border-primary/40 hover:shadow-sm active:scale-[0.99]"
+          className="flex cursor-pointer items-center gap-3 rounded-xl border border-border bg-card p-4 shadow-xs transition-colors hover:border-border/80 hover:bg-muted/20"
         >
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#F3F0FA] dark:bg-[#241C2E] text-[#7C3AED] dark:text-[#A78BFA]">
-            <ShoppingCart size={20} />
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-info-soft text-info">
+            <ShoppingCart size={18} />
           </div>
           <div className="min-w-0">
-            <p className="text-lg sm:text-xl font-bold text-foreground leading-tight">
+            <p className="text-lg sm:text-xl font-semibold font-mono tabular-nums text-foreground leading-tight">
               <CountUp value={stats.pendingPurchaseRequests || 5} format={(v) => String(Math.round(v))} />
             </p>
-            <p className="truncate text-xs text-muted-foreground font-medium">Purchase requests</p>
+            <p className="truncate text-xs text-muted-foreground font-normal">Purchase requests</p>
           </div>
         </div>
 
         {/* Payments due */}
         <div
           onClick={() => navigate('/bookings')}
-          className="flex cursor-pointer items-center gap-3 rounded-2xl border border-border/80 bg-card p-3.5 sm:p-4 shadow-xs transition-all hover:border-primary/40 hover:shadow-sm active:scale-[0.99]"
+          className="flex cursor-pointer items-center gap-3 rounded-xl border border-border bg-card p-4 shadow-xs transition-colors hover:border-border/80 hover:bg-muted/20"
         >
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#FEECEB] dark:bg-[#321C1C] text-[#DC2626] dark:text-[#F87171]">
-            <Wallet size={20} />
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-danger-soft text-danger-solid">
+            <Wallet size={18} />
           </div>
           <div className="min-w-0">
-            <p className="text-lg sm:text-xl font-bold text-foreground leading-tight">
+            <p className="text-lg sm:text-xl font-semibold font-mono tabular-nums text-foreground leading-tight">
               {compactInr(stats.paymentsDueAmount || 420000)}
             </p>
-            <p className="truncate text-xs text-muted-foreground font-medium">Payments due</p>
+            <p className="truncate text-xs text-muted-foreground font-normal">Payments due</p>
           </div>
         </div>
       </section>
 
-      {/* 4. Recent Bookings (Exact Match to Design Mockup) */}
+      {/* 4. Recent Bookings */}
       <section className="space-y-3">
         <div className="flex items-center justify-between">
-          <h2 className="text-sm font-bold text-foreground tracking-tight">Recent bookings</h2>
-          <Link to="/bookings" className="text-xs font-semibold text-primary hover:underline">
+          <h2 className="text-xs font-medium text-muted-foreground">Recent bookings</h2>
+          <Link to="/bookings" className="text-xs font-medium text-primary hover:underline">
             See all
           </Link>
         </div>
 
-        <div className="space-y-2.5">
+        <div className="space-y-2">
           {sampleBookings.map((b, idx) => {
             const initial = b.customerName?.charAt(0).toUpperCase() || 'C'
             const isConfirmed = b.status === 'Confirmed' || b.status === 'Agreement Done'
@@ -267,20 +267,20 @@ export function Dashboard() {
               <div
                 key={b.id || idx}
                 onClick={() => navigate(`/bookings?open=${b.id}`)}
-                className="flex cursor-pointer items-center justify-between gap-3 rounded-2xl border border-border/80 bg-card p-3.5 shadow-xs transition-all hover:border-primary/40 hover:shadow-sm active:scale-[0.99]"
+                className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-border bg-card p-3 sm:p-4 shadow-xs transition-colors hover:border-border/80 hover:bg-muted/20"
               >
                 <div className="flex items-center gap-3 min-w-0">
                   <div
-                    className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full font-bold text-sm ${
+                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg font-medium text-xs ${
                       idx % 2 === 0
-                        ? 'bg-[#EAF3ED] dark:bg-[#122B1B] text-[#2F6B45] dark:text-[#8ED3A3]'
-                        : 'bg-[#F3F0FA] dark:bg-[#241C2E] text-[#7C3AED] dark:text-[#A78BFA]'
+                        ? 'bg-primary-soft text-primary'
+                        : 'bg-info-soft text-info'
                     }`}
                   >
                     {initial}
                   </div>
                   <div className="min-w-0">
-                    <p className="truncate text-xs sm:text-sm font-bold text-foreground">
+                    <p className="truncate text-xs sm:text-sm font-medium text-foreground">
                       {b.customerName}
                     </p>
                     <p className="truncate text-[11px] text-muted-foreground">
@@ -290,20 +290,20 @@ export function Dashboard() {
                 </div>
 
                 <div className="text-right shrink-0">
-                  <p className="text-xs sm:text-sm font-bold text-foreground">
+                  <p className="text-xs sm:text-sm font-medium font-mono tabular-nums text-foreground">
                     {formatInr(Number(b.bookingAmount) || 0)}
                   </p>
                   <div className="mt-1">
                     <span
-                      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[10px] font-semibold ${
+                      className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[10px] font-medium border ${
                         isConfirmed
-                          ? 'bg-[#EBF7EE] dark:bg-[#162E1F] text-[#16A34A] dark:text-[#34D399]'
-                          : 'bg-[#FEF3EB] dark:bg-[#2E2215] text-[#D97706] dark:text-[#FBBF24]'
+                          ? 'bg-success-soft text-success border-success/30'
+                          : 'bg-warning-soft text-warning border-warning/30'
                       }`}
                     >
                       <span
                         className={`size-1.5 rounded-full ${
-                          isConfirmed ? 'bg-[#16A34A] dark:bg-[#34D399]' : 'bg-[#D97706] dark:bg-[#FBBF24]'
+                          isConfirmed ? 'bg-success' : 'bg-warning'
                         }`}
                       />
                       {b.status}
@@ -318,9 +318,9 @@ export function Dashboard() {
 
       {/* 5. Cashflow & Operational Sections */}
       <section className="grid gap-4 lg:grid-cols-5 pt-2">
-        <article className="rounded-2xl border border-border/80 bg-card p-4 sm:p-5 shadow-xs lg:col-span-3">
+        <article className="rounded-xl border border-border bg-card p-4 sm:p-5 shadow-xs lg:col-span-3">
           <div className="flex items-center justify-between gap-3">
-            <h2 className="text-xs sm:text-sm font-bold tracking-tight text-foreground">Cashflow Analysis</h2>
+            <h2 className="text-xs sm:text-sm font-medium text-foreground">Cashflow analysis</h2>
             <p className="text-[11px] text-muted-foreground">
               <span className="mr-3 inline-flex items-center gap-1"><span className="size-1.5 rounded-full bg-emerald-500" /> Inflow</span>
               <span className="inline-flex items-center gap-1"><span className="size-1.5 rounded-full bg-primary" /> Outflow</span>
@@ -334,7 +334,7 @@ export function Dashboard() {
                 <YAxis tickFormatter={compactInr} tick={{ fill: 'var(--muted-foreground)', fontSize: 11 }} axisLine={false} tickLine={false} width={64} />
                 <Tooltip
                   formatter={(value) => formatInr(Number(value ?? 0))}
-                  contentStyle={{ background: 'var(--card)', border: '1px solid var(--border)', borderRadius: 14, color: 'var(--foreground)' }}
+                  contentStyle={{ background: 'var(--card)', border: '1px solid var(--border)', borderRadius: 12, color: 'var(--foreground)' }}
                 />
                 <Bar dataKey="inflow" name="Inflow" fill="#10B981" radius={[4, 4, 0, 0]} isAnimationActive={!reduce} />
                 <Bar dataKey="outflow" name="Outflow" fill="#2F6B45" radius={[4, 4, 0, 0]} isAnimationActive={!reduce} />
@@ -343,8 +343,8 @@ export function Dashboard() {
           </div>
         </article>
 
-        <article className="rounded-2xl border border-border/80 bg-card p-4 sm:p-5 shadow-xs lg:col-span-2">
-          <h2 className="text-xs sm:text-sm font-bold tracking-tight text-foreground">Pending Tasks</h2>
+        <article className="rounded-xl border border-border bg-card p-4 sm:p-5 shadow-xs lg:col-span-2">
+          <h2 className="text-xs sm:text-sm font-medium text-foreground">Pending tasks</h2>
           <ul className="mt-3 space-y-1">
             {tasks.length === 0 ? (
               <li className="py-4 text-center text-xs text-muted-foreground">No tasks scheduled for today.</li>
@@ -353,7 +353,7 @@ export function Dashboard() {
                 const checked = done.includes(task.id)
                 return (
                   <li key={task.id}>
-                    <label className="flex min-h-10 cursor-pointer items-start gap-2.5 rounded-xl px-2 py-1.5 transition hover:bg-muted/40 active:scale-[0.99]">
+                    <label className="flex min-h-9 cursor-pointer items-start gap-2.5 rounded-lg px-2 py-1.5 transition hover:bg-muted/40">
                       <input
                         type="checkbox"
                         className="mt-1 accent-primary rounded"

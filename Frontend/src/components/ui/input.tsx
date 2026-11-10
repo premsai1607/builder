@@ -40,7 +40,7 @@ export function Field({ label, required, optional, error, valid, hint, children,
 }
 
 export const controlClass =
-  'w-full min-h-11 sm:min-h-12 rounded-xl sm:rounded-2xl border bg-card px-3.5 text-xs sm:text-sm text-foreground outline-none transition-all placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/20 shadow-xs'
+  'w-full h-10 sm:h-11 rounded-lg sm:rounded-xl border bg-card px-3 sm:px-3.5 text-xs sm:text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground focus:border-primary focus:ring-1 focus:ring-primary/20 shadow-xs'
 
 export type TextFieldProps = InputHTMLAttributes<HTMLInputElement> & {
   label: string
@@ -170,11 +170,11 @@ export function MoneyField({
     <Field label={label} required={required} optional={optional} error={error} valid={valid} hint={hint}>
       <div
         className={cn(
-          'flex min-h-11 sm:min-h-12 w-full items-center overflow-hidden rounded-xl sm:rounded-2xl border bg-card transition-all shadow-xs focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20',
+          'flex h-10 sm:h-11 w-full items-center overflow-hidden rounded-lg sm:rounded-xl border bg-card transition-colors shadow-xs focus-within:border-primary focus-within:ring-1 focus-within:ring-primary/20',
           error ? 'border-danger bg-danger/5 focus-within:border-danger focus-within:ring-danger/20' : valid ? 'border-success' : 'border-border'
         )}
       >
-        <span className="flex min-h-11 sm:min-h-12 w-10 shrink-0 items-center justify-center border-r border-border/80 bg-muted/40 font-bold text-xs sm:text-sm text-foreground">
+        <span className="flex h-full w-9 sm:w-10 shrink-0 items-center justify-center border-r border-border bg-muted/40 font-mono text-xs sm:text-sm text-foreground">
           ₹
         </span>
         <input
@@ -184,9 +184,9 @@ export function MoneyField({
           aria-invalid={error ? true : undefined}
           value={value}
           onChange={(event) => onChange(event.target.value.replace(/[^\d,]/g, ''))}
-          className="w-full bg-transparent px-3 py-2 text-xs sm:text-sm font-semibold text-foreground outline-none placeholder:text-muted-foreground"
+          className="w-full bg-transparent px-3 py-2 text-xs sm:text-sm font-mono tabular-nums text-foreground outline-none placeholder:text-muted-foreground"
         />
-        {valid ? <Check className="mr-3 text-success shrink-0" size={18} /> : null}
+        {valid ? <Check className="mr-3 text-success shrink-0" size={16} /> : null}
       </div>
     </Field>
   )
@@ -221,11 +221,11 @@ export function PhoneField({
     <Field label={label} required={required} optional={optional} error={error} valid={valid} hint={hint}>
       <div
         className={cn(
-          'flex min-h-11 sm:min-h-12 w-full items-center overflow-hidden rounded-xl sm:rounded-2xl border bg-card transition-all shadow-xs focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20',
+          'flex h-10 sm:h-11 w-full items-center overflow-hidden rounded-lg sm:rounded-xl border bg-card transition-colors shadow-xs focus-within:border-primary focus-within:ring-1 focus-within:ring-primary/20',
           error ? 'border-danger bg-danger/5 focus-within:border-danger focus-within:ring-danger/20' : valid ? 'border-success' : 'border-border'
         )}
       >
-        <span className="flex min-h-11 sm:min-h-12 px-3 shrink-0 items-center justify-center border-r border-border/80 bg-muted/40 font-bold text-xs sm:text-sm text-foreground">
+        <span className="flex h-full px-3 shrink-0 items-center justify-center border-r border-border bg-muted/40 font-mono text-xs sm:text-sm text-foreground">
           {countryCode}
         </span>
         <input
@@ -236,9 +236,9 @@ export function PhoneField({
           aria-invalid={error ? true : undefined}
           value={value}
           onChange={(event) => onChange(event.target.value.replace(/[^\d\s]/g, ''))}
-          className="w-full bg-transparent px-3 py-2 text-xs sm:text-sm font-medium text-foreground outline-none placeholder:text-muted-foreground tracking-wide"
+          className="w-full bg-transparent px-3 py-2 text-xs sm:text-sm font-mono tabular-nums text-foreground outline-none placeholder:text-muted-foreground"
         />
-        {valid ? <Check className="mr-3 text-success shrink-0" size={18} /> : null}
+        {valid ? <Check className="mr-3 text-success shrink-0" size={16} /> : null}
       </div>
     </Field>
   )
@@ -319,20 +319,20 @@ export function QuantityStepper({
           type="button"
           onClick={handleDec}
           disabled={min !== undefined && value <= min}
-          className="flex h-11 w-11 sm:h-12 sm:w-12 items-center justify-center rounded-xl sm:rounded-2xl border border-border bg-card text-foreground shadow-xs transition hover:bg-muted active:scale-95 disabled:opacity-40 cursor-pointer"
+          className="flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center rounded-lg sm:rounded-xl border border-border bg-card text-foreground shadow-xs transition hover:bg-muted active:scale-95 disabled:opacity-40 cursor-pointer"
         >
-          <Minus size={18} />
+          <Minus size={16} />
         </button>
 
         {/* Value Box */}
-        <div className="flex flex-1 min-h-11 sm:min-h-12 items-center justify-center rounded-xl sm:rounded-2xl border border-border bg-card px-4 shadow-xs text-center">
+        <div className="flex flex-1 h-10 sm:h-11 items-center justify-center rounded-lg sm:rounded-xl border border-border bg-card px-4 shadow-xs text-center">
           <input
             type="number"
             value={value || ''}
             onChange={(e) => onChange(Number(e.target.value) || 0)}
-            className="w-20 bg-transparent text-center font-bold text-sm sm:text-base text-foreground outline-none"
+            className="w-20 bg-transparent text-center font-mono tabular-nums font-semibold text-sm sm:text-base text-foreground outline-none"
           />
-          <span className="ml-1 text-xs text-muted-foreground font-medium">{unit}</span>
+          <span className="ml-1 text-xs text-muted-foreground">{unit}</span>
         </div>
 
         {/* Increment Button */}
@@ -340,9 +340,9 @@ export function QuantityStepper({
           type="button"
           onClick={handleInc}
           disabled={max !== undefined && value >= max}
-          className="flex h-11 w-11 sm:h-12 sm:w-12 items-center justify-center rounded-xl sm:rounded-2xl bg-primary text-primary-foreground shadow-xs transition hover:opacity-90 active:scale-95 disabled:opacity-40 cursor-pointer"
+          className="flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center rounded-lg sm:rounded-xl bg-primary text-primary-foreground shadow-xs transition hover:opacity-90 active:scale-95 disabled:opacity-40 cursor-pointer"
         >
-          <Plus size={18} />
+          <Plus size={16} />
         </button>
       </div>
     </Field>
@@ -386,10 +386,10 @@ export function PillSelect({
               type="button"
               onClick={() => onChange(opt.value)}
               className={cn(
-                'flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold transition-all shadow-xs cursor-pointer active:scale-95',
+                'flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-medium transition-colors shadow-xs cursor-pointer',
                 isSelected
-                  ? 'bg-primary text-primary-foreground border border-primary shadow-sm'
-                  : 'bg-card border border-border text-foreground hover:bg-muted/50'
+                  ? 'bg-primary text-primary-foreground border border-primary'
+                  : 'bg-card border border-border text-foreground hover:bg-muted/60'
               )}
             >
               {isSelected ? <Check size={14} className="shrink-0" /> : null}
@@ -415,12 +415,12 @@ export function ToggleCard({ title, description, checked, onChange, className }:
     <div
       onClick={() => onChange(!checked)}
       className={cn(
-        'flex cursor-pointer items-center justify-between gap-3 rounded-2xl border border-border bg-card p-3.5 sm:p-4 shadow-xs transition hover:border-primary/40 active:scale-[0.99]',
+        'flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-border bg-card p-3 sm:p-4 shadow-xs transition hover:border-primary/40',
         className
       )}
     >
       <div className="min-w-0 flex-1">
-        <p className="text-xs sm:text-sm font-bold text-foreground leading-tight">{title}</p>
+        <p className="text-xs sm:text-sm font-medium text-foreground leading-tight">{title}</p>
         {description ? <p className="mt-0.5 text-[11px] text-muted-foreground">{description}</p> : null}
       </div>
 
@@ -454,23 +454,23 @@ export function RadioCard({ title, description, selected, onClick, trailing }: R
     <div
       onClick={onClick}
       className={cn(
-        'flex cursor-pointer items-center justify-between gap-3 rounded-2xl border p-3.5 sm:p-4 shadow-xs transition-all active:scale-[0.99]',
+        'flex cursor-pointer items-center justify-between gap-3 rounded-xl border p-3 sm:p-4 shadow-xs transition-colors',
         selected
-          ? 'border-primary bg-primary/5 shadow-sm'
-          : 'border-border bg-card hover:border-border/80 hover:bg-muted/20'
+          ? 'border-primary bg-primary-soft shadow-xs'
+          : 'border-border bg-card hover:border-border/80 hover:bg-muted/30'
       )}
     >
       <div className="flex items-center gap-3 min-w-0 flex-1">
         <div
           className={cn(
-            'flex h-5 w-5 shrink-0 items-center justify-center rounded-full border transition-all',
+            'flex h-4 w-4 shrink-0 items-center justify-center rounded-full border transition-colors',
             selected ? 'border-primary' : 'border-muted-foreground/40'
           )}
         >
-          {selected ? <span className="h-2.5 w-2.5 rounded-full bg-primary" /> : null}
+          {selected ? <span className="h-2 w-2 rounded-full bg-primary" /> : null}
         </div>
         <div className="min-w-0">
-          <p className="text-xs sm:text-sm font-bold text-foreground leading-tight">{title}</p>
+          <p className="text-xs sm:text-sm font-medium text-foreground leading-tight">{title}</p>
           {description ? <p className="mt-0.5 text-[11px] text-muted-foreground">{description}</p> : null}
         </div>
       </div>
@@ -488,8 +488,8 @@ export type StepProgressProps = {
 
 export function StepProgress({ currentStep, totalSteps, stepTitle }: StepProgressProps) {
   return (
-    <div className="space-y-2">
-      <p className="text-xs font-semibold text-primary">
+    <div className="space-y-1.5">
+      <p className="text-xs font-medium text-primary">
         Step {currentStep} of {totalSteps} · <span className="text-muted-foreground">{stepTitle}</span>
       </p>
       <div className="flex items-center gap-2">
@@ -497,7 +497,7 @@ export function StepProgress({ currentStep, totalSteps, stepTitle }: StepProgres
           <div
             key={idx}
             className={cn(
-              'h-1 rounded-full flex-1 transition-all',
+              'h-1 rounded-full flex-1 transition-colors',
               idx < currentStep ? 'bg-primary' : 'bg-muted'
             )}
           />
@@ -527,14 +527,14 @@ export function BottomActionBar({
   secondaryAction
 }: BottomActionBarProps) {
   return (
-    <div className="sticky bottom-0 z-20 -mx-4 -mb-4 mt-6 flex items-center gap-3 border-t border-border bg-card/95 px-4 py-3.5 backdrop-blur-md">
+    <div className="sticky bottom-0 z-20 -mx-4 -mb-4 mt-6 flex items-center gap-3 border-t border-border bg-card/95 px-4 py-3 backdrop-blur-md">
       {secondaryAction ?? (
         onCancel ? (
           <button
             type="button"
             onClick={onCancel}
             disabled={loading}
-            className="flex-1 min-h-11 sm:min-h-12 rounded-xl sm:rounded-2xl border border-border bg-card px-4 font-bold text-xs sm:text-sm text-foreground transition hover:bg-muted active:scale-95 disabled:opacity-50 cursor-pointer"
+            className="flex-1 h-10 sm:h-11 rounded-lg sm:rounded-xl border border-border bg-card px-4 font-medium text-xs sm:text-sm text-foreground transition hover:bg-muted active:scale-95 disabled:opacity-50 cursor-pointer"
           >
             {cancelLabel}
           </button>
@@ -546,7 +546,7 @@ export function BottomActionBar({
           type="button"
           onClick={onSubmit}
           disabled={loading || submitDisabled}
-          className="flex-2 min-h-11 sm:min-h-12 items-center justify-center gap-2 rounded-xl sm:rounded-2xl bg-primary px-5 font-bold text-xs sm:text-sm text-primary-foreground shadow-sm transition hover:opacity-90 active:scale-95 disabled:opacity-50 cursor-pointer flex"
+          className="flex-2 h-10 sm:h-11 items-center justify-center gap-2 rounded-lg sm:rounded-xl bg-primary px-5 font-medium text-xs sm:text-sm text-primary-foreground shadow-xs transition hover:opacity-90 active:scale-95 disabled:opacity-50 cursor-pointer flex"
         >
           {loading ? (
             <span className="size-4 animate-spin rounded-full border-2 border-white border-t-transparent" />

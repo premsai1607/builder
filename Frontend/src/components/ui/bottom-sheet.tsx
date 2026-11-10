@@ -38,13 +38,13 @@ export function BottomSheet({
           )}
         >
           {/* Android Drag Handle (Mobile only) */}
-          <div className="mx-auto mt-2.5 h-1.5 w-12 shrink-0 rounded-full bg-muted-foreground/30 sm:hidden" />
+          <div className="mx-auto mt-3 h-1 w-10 shrink-0 rounded-full bg-border sm:hidden" />
 
           {/* Sheet Header */}
           {title ? (
-            <div className="flex shrink-0 items-center justify-between border-b border-border/80 px-5 py-3.5">
+            <div className="flex shrink-0 items-center justify-between border-b border-border px-5 py-3 sm:px-6 sm:py-4">
               <div>
-                <Dialog.Title className="text-base sm:text-lg font-bold tracking-tight text-foreground">
+                <Dialog.Title className="text-sm sm:text-base font-semibold tracking-tight text-foreground">
                   {title}
                 </Dialog.Title>
                 {description ? (
@@ -58,23 +58,23 @@ export function BottomSheet({
                 <button
                   type="button"
                   onClick={onClose}
-                  className="flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground transition hover:bg-muted hover:text-foreground cursor-pointer"
+                  className="flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-card text-muted-foreground transition hover:bg-muted hover:text-foreground cursor-pointer"
                   aria-label="Close"
                 >
-                  <X size={18} />
+                  <X size={16} />
                 </button>
               </Dialog.Close>
             </div>
           ) : null}
 
           {/* Sheet Body (Scrollable) */}
-          <div className="flex-1 overflow-y-auto px-5 py-4 text-foreground">
+          <div className="flex-1 overflow-y-auto px-5 py-4 sm:px-6 sm:py-5 text-foreground space-y-4">
             {children}
           </div>
 
           {/* Sticky Bottom Actions */}
           {footer ? (
-            <div className="shrink-0 border-t border-border bg-card/95 px-5 py-3.5 backdrop-blur-md">
+            <div className="shrink-0 border-t border-border bg-card/95 px-5 py-3 sm:px-6 sm:py-4 backdrop-blur-md">
               {footer}
             </div>
           ) : null}

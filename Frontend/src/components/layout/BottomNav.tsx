@@ -36,8 +36,8 @@ export function BottomNav() {
           >
             <span
               className={cn(
-                'flex h-7 w-12 items-center justify-center rounded-full transition-colors',
-                isHome ? 'bg-primary/15 text-primary' : 'text-muted-foreground hover:text-foreground',
+                'flex h-7 w-11 items-center justify-center rounded-lg transition-colors',
+                isHome ? 'bg-primary/10 text-primary' : 'text-muted-foreground hover:text-foreground',
               )}
             >
               <LayoutDashboard size={18} />
@@ -45,7 +45,7 @@ export function BottomNav() {
             <span
               className={cn(
                 'text-[10px] tracking-tight transition-colors',
-                isHome ? 'font-semibold text-primary' : 'font-medium text-muted-foreground',
+                isHome ? 'font-medium text-primary' : 'font-normal text-muted-foreground',
               )}
             >
               Home
@@ -57,12 +57,12 @@ export function BottomNav() {
         <li>
           <NavLink
             to="/projects"
-            className="flex h-full w-full flex-col items-center justify-center gap-0.5 transition-colors active:scale-95"
+            className="flex h-full w-full flex-col items-center justify-center gap-0.5 transition-colors"
           >
             <span
               className={cn(
-                'flex h-7 w-12 items-center justify-center rounded-full transition-colors',
-                isProjects ? 'bg-primary/15 text-primary' : 'text-muted-foreground hover:text-foreground',
+                'flex h-7 w-11 items-center justify-center rounded-lg transition-colors',
+                isProjects ? 'bg-primary/10 text-primary' : 'text-muted-foreground hover:text-foreground',
               )}
             >
               <Building2 size={18} />
@@ -70,7 +70,7 @@ export function BottomNav() {
             <span
               className={cn(
                 'text-[10px] tracking-tight transition-colors',
-                isProjects ? 'font-semibold text-primary' : 'font-medium text-muted-foreground',
+                isProjects ? 'font-medium text-primary' : 'font-normal text-muted-foreground',
               )}
             >
               Projects
@@ -82,12 +82,12 @@ export function BottomNav() {
         <li>
           <NavLink
             to="/bookings"
-            className="flex h-full w-full flex-col items-center justify-center gap-0.5 transition-colors active:scale-95"
+            className="flex h-full w-full flex-col items-center justify-center gap-0.5 transition-colors"
           >
             <span
               className={cn(
-                'flex h-7 w-12 items-center justify-center rounded-full transition-colors',
-                isBookings ? 'bg-primary/15 text-primary' : 'text-muted-foreground hover:text-foreground',
+                'flex h-7 w-11 items-center justify-center rounded-lg transition-colors',
+                isBookings ? 'bg-primary/10 text-primary' : 'text-muted-foreground hover:text-foreground',
               )}
             >
               <CalendarCheck size={18} />
@@ -95,7 +95,7 @@ export function BottomNav() {
             <span
               className={cn(
                 'text-[10px] tracking-tight transition-colors',
-                isBookings ? 'font-semibold text-primary' : 'font-medium text-muted-foreground',
+                isBookings ? 'font-medium text-primary' : 'font-normal text-muted-foreground',
               )}
             >
               Bookings
@@ -107,12 +107,12 @@ export function BottomNav() {
         <li>
           <NavLink
             to="/items"
-            className="flex h-full w-full flex-col items-center justify-center gap-0.5 transition-colors active:scale-95"
+            className="flex h-full w-full flex-col items-center justify-center gap-0.5 transition-colors"
           >
             <span
               className={cn(
-                'flex h-7 w-12 items-center justify-center rounded-full transition-colors',
-                isInventory ? 'bg-primary/15 text-primary' : 'text-muted-foreground hover:text-foreground',
+                'flex h-7 w-11 items-center justify-center rounded-lg transition-colors',
+                isInventory ? 'bg-primary/10 text-primary' : 'text-muted-foreground hover:text-foreground',
               )}
             >
               <Package size={18} />
@@ -120,7 +120,7 @@ export function BottomNav() {
             <span
               className={cn(
                 'text-[10px] tracking-tight transition-colors',
-                isInventory ? 'font-semibold text-primary' : 'font-medium text-muted-foreground',
+                isInventory ? 'font-medium text-primary' : 'font-normal text-muted-foreground',
               )}
             >
               Inventory
@@ -133,12 +133,12 @@ export function BottomNav() {
           <button
             type="button"
             onClick={() => setDrawerOpen(true)}
-            className="flex h-full w-full flex-col items-center justify-center gap-0.5 transition-colors active:scale-95 cursor-pointer text-muted-foreground hover:text-foreground"
+            className="flex h-full w-full flex-col items-center justify-center gap-0.5 transition-colors cursor-pointer text-muted-foreground hover:text-foreground"
           >
-            <span className="flex h-7 w-12 items-center justify-center rounded-full">
+            <span className="flex h-7 w-11 items-center justify-center rounded-lg">
               <Menu size={18} />
             </span>
-            <span className="text-[10px] font-medium tracking-tight">
+            <span className="text-[10px] font-normal tracking-tight">
               More
             </span>
           </button>
