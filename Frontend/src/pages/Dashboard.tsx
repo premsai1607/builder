@@ -1,26 +1,19 @@
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { Link, useNavigate } from 'react-router-dom'
-import { motion, useReducedMotion } from 'framer-motion'
+import { useReducedMotion } from 'framer-motion'
 import { useState } from 'react'
 import { CountUp } from '@/components/count-up'
-import { Button } from '@/components/ui/button'
 import { ErrorState, PageFrame } from '@/components/ui/empty-state'
 import { DashboardSkeleton } from '@/components/ui/skeleton'
 import { Fab } from '@/components/ui/page-header'
-import { useAuth } from '@/context/AuthContext'
 import { useData } from '@/context/DataContext'
 import { useDashboardQuery } from '@/lib/employee-api'
 import { formatInr } from '@/lib/format'
 import {
   ArrowUp,
-  ArrowUpRight,
-  Briefcase,
   Building2,
   CalendarCheck,
-  CreditCard,
-  Package,
   PhoneCall,
-  Plus,
   ShoppingCart,
   TrendingUp,
   UserPlus,
@@ -38,7 +31,6 @@ function compactInr(value: number) {
 export function Dashboard() {
   const navigate = useNavigate()
   const reduce = useReducedMotion()
-  const { user } = useAuth()
   const { projects, bookings } = useData()
   const query = useDashboardQuery()
   const [done, setDone] = useState<string[]>([])
@@ -58,9 +50,7 @@ export function Dashboard() {
   const stats = query.data
   const projectList = Array.isArray(projects) ? projects : []
   const activeCount = projectList.filter((project) => project.status === 'Active' || project.status === 'In Progress').length || 12
-  const stock = stats.lowStock ?? []
   const tasks = stats.tasks ?? []
-  const bills = stats.dueBills ?? []
   const cashflow = stats.cashflow ?? []
 
   // Dynamic values based on bookings and data
@@ -93,16 +83,16 @@ export function Dashboard() {
   return (
     <PageFrame>
       {/* 1. Hero Total Collections Card (Exact Match to Design Mockup) */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#0B4A42] via-[#0D5C52] to-[#083D36] p-5 sm:p-6 text-white shadow-lg border border-teal-600/30">
+      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#1E4A2E] via-[#2F6B45] to-[#163B23] p-5 sm:p-6 text-white shadow-lg border border-emerald-600/30">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <p className="text-xs font-medium text-teal-100/90 tracking-wide">
+            <p className="text-xs font-medium text-emerald-100/90 tracking-wide">
               Total collections · Nov 2026
             </p>
             <p className="mt-1 text-3xl sm:text-4xl font-extrabold tracking-tight">
               {compactInr(totalCollected)}
             </p>
-            <div className="mt-1.5 flex items-center gap-1 text-xs font-semibold text-emerald-300">
+            <div className="mt-1.5 flex items-center gap-1 text-xs font-semibold text-emerald-200">
               <TrendingUp size={14} />
               <span>12.4% vs last month</span>
             </div>
@@ -127,11 +117,11 @@ export function Dashboard() {
         {/* Hero Bottom Translucent Metric Pills */}
         <div className="mt-5 grid grid-cols-2 gap-3 border-t border-white/10 pt-3">
           <div className="rounded-2xl bg-white/10 p-3 backdrop-blur-sm">
-            <p className="text-[11px] font-medium text-teal-100/80">Booked value</p>
+            <p className="text-[11px] font-medium text-emerald-100/80">Booked value</p>
             <p className="mt-0.5 text-base sm:text-lg font-bold">{compactInr(totalBookedValue)}</p>
           </div>
           <div className="rounded-2xl bg-white/10 p-3 backdrop-blur-sm">
-            <p className="text-[11px] font-medium text-teal-100/80">Pending dues</p>
+            <p className="text-[11px] font-medium text-emerald-100/80">Pending dues</p>
             <p className="mt-0.5 text-base sm:text-lg font-bold">{compactInr(pendingDues)}</p>
           </div>
         </div>
@@ -148,7 +138,7 @@ export function Dashboard() {
             onClick={() => navigate('/projects/new')}
             className="group flex flex-col items-center justify-center rounded-2xl border border-border/80 bg-card p-3 sm:p-4 text-center shadow-xs transition-all hover:border-primary/40 hover:shadow-sm active:scale-95 cursor-pointer"
           >
-            <div className="flex h-12 w-12 sm:h-13 sm:w-13 items-center justify-center rounded-2xl bg-[#E6F7F5] dark:bg-[#142C2A] text-[#0D5C52] dark:text-[#2DD4BF] transition-transform group-hover:scale-105">
+            <div className="flex h-12 w-12 sm:h-13 sm:w-13 items-center justify-center rounded-2xl bg-[#EAF3ED] dark:bg-[#122B1B] text-[#2F6B45] dark:text-[#8ED3A3] transition-transform group-hover:scale-105">
               <Building2 size={22} />
             </div>
             <span className="mt-2 text-xs font-semibold text-foreground">New project</span>
@@ -199,7 +189,7 @@ export function Dashboard() {
           onClick={() => navigate('/projects')}
           className="flex cursor-pointer items-center gap-3 rounded-2xl border border-border/80 bg-card p-3.5 sm:p-4 shadow-xs transition-all hover:border-primary/40 hover:shadow-sm active:scale-[0.99]"
         >
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#E6F7F5] dark:bg-[#142C2A] text-[#0D5C52] dark:text-[#2DD4BF]">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#EAF3ED] dark:bg-[#122B1B] text-[#2F6B45] dark:text-[#8ED3A3]">
             <Building2 size={20} />
           </div>
           <div className="min-w-0">
@@ -283,7 +273,7 @@ export function Dashboard() {
                   <div
                     className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full font-bold text-sm ${
                       idx % 2 === 0
-                        ? 'bg-[#E6F7F5] dark:bg-[#142C2A] text-[#0D5C52] dark:text-[#2DD4BF]'
+                        ? 'bg-[#EAF3ED] dark:bg-[#122B1B] text-[#2F6B45] dark:text-[#8ED3A3]'
                         : 'bg-[#F3F0FA] dark:bg-[#241C2E] text-[#7C3AED] dark:text-[#A78BFA]'
                     }`}
                   >
@@ -347,7 +337,7 @@ export function Dashboard() {
                   contentStyle={{ background: 'var(--card)', border: '1px solid var(--border)', borderRadius: 14, color: 'var(--foreground)' }}
                 />
                 <Bar dataKey="inflow" name="Inflow" fill="#10B981" radius={[4, 4, 0, 0]} isAnimationActive={!reduce} />
-                <Bar dataKey="outflow" name="Outflow" fill="#0D5C52" radius={[4, 4, 0, 0]} isAnimationActive={!reduce} />
+                <Bar dataKey="outflow" name="Outflow" fill="#2F6B45" radius={[4, 4, 0, 0]} isAnimationActive={!reduce} />
               </BarChart>
             </ResponsiveContainer>
           </div>
