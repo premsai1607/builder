@@ -16,23 +16,30 @@ const mac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator
 
 export function TopBar({ title, backTo }: { title: string; backTo?: string }) {
   const { pathname } = useLocation()
-  const { user, logout } = useAuth()
+  const { user, tenantSlug, logout } = useAuth()
   const { projects, projectFilter, setProjectFilter, notifications, markNotificationsRead } = useData()
   const setCommandOpen = useUi((state) => state.setCommandOpen)
   const setDrawerOpen = useUi((state) => state.setDrawerOpen)
   const setTheme = useUi((state) => state.setTheme)
   const unread = notifications.filter((item) => !item.read).length
 
-  const initial = user?.name ? user.name.charAt(0).toUpperCase() : 'U'
+  const initial = user?.name ? user.name.charAt(0).toUpperCase() : 'P'
+  const isDashboard = pathname === '/dashboard'
+
+  const hour = new Date().getHours()
+  const greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening'
+  const companyDisplayName = tenantSlug
+    ? (tenantSlug === 'prem' ? 'Prem Constructions' : tenantSlug.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()))
+    : (user?.name ? `${user.name} Constructions` : 'Prem Constructions')
 
   return (
-    <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b border-border/70 bg-card/95 px-3.5 backdrop-blur-md lg:px-6 shadow-xs">
-      {/* Left: Navigation Icon + Title */}
-      <div className="flex min-w-0 items-center gap-2.5">
+    <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-border/80 bg-background/90 px-3.5 backdrop-blur-md lg:px-6 shadow-xs">
+      {/* Left: Navigation Icon + Title / Greeting */}
+      <div className="flex min-w-0 items-center gap-3">
         {backTo ? (
           <Link
             to={backTo}
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground active:scale-95"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-border bg-card text-foreground shadow-xs transition-colors hover:bg-muted active:scale-95"
             aria-label="Go back"
           >
             <ArrowLeft size={19} />
@@ -41,16 +48,21 @@ export function TopBar({ title, backTo }: { title: string; backTo?: string }) {
           <button
             type="button"
             onClick={() => setDrawerOpen(true)}
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground active:scale-95 cursor-pointer"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-border bg-card text-foreground shadow-xs transition-colors hover:bg-muted active:scale-95 cursor-pointer"
             aria-label="Open menu"
           >
-            <Menu size={20} />
+            <Menu size={19} />
           </button>
         )}
 
-        <h1 className="truncate text-base font-semibold text-foreground tracking-tight">
-          {title}
-        </h1>
+        <div className="min-w-0">
+          <p className="text-[11px] font-medium text-muted-foreground leading-none">
+            {isDashboard ? greeting : 'BuildPro'}
+          </p>
+          <h1 className="truncate text-sm sm:text-base font-bold text-foreground tracking-tight mt-1">
+            {isDashboard ? companyDisplayName : title}
+          </h1>
+        </div>
       </div>
 
       {/* Middle Desktop Search & Project Filter */}
@@ -58,11 +70,11 @@ export function TopBar({ title, backTo }: { title: string; backTo?: string }) {
         <button
           type="button"
           onClick={() => setCommandOpen(true)}
-          className="flex h-9 w-full max-w-sm items-center gap-2.5 rounded-full border border-border/70 bg-muted/50 px-3.5 text-xs text-muted-foreground transition-colors hover:bg-background hover:text-foreground shadow-xs cursor-pointer"
+          className="flex h-10 w-full max-w-sm items-center gap-2.5 rounded-2xl border border-border bg-card px-3.5 text-xs text-muted-foreground transition-colors hover:bg-background hover:text-foreground shadow-xs cursor-pointer"
         >
           <Search size={15} />
           <span className="flex-1 text-left">Search…</span>
-          <kbd className="rounded-md border border-border bg-card px-1.5 py-0.5 text-[10px] font-mono">{mac ? '⌘K' : 'Ctrl K'}</kbd>
+          <kbd className="rounded-md border border-border bg-muted px-1.5 py-0.5 text-[10px] font-mono">{mac ? '⌘K' : 'Ctrl K'}</kbd>
         </button>
 
         {pathname === '/employees' || pathname === '/projects' || pathname === '/assign' ? (
@@ -70,7 +82,7 @@ export function TopBar({ title, backTo }: { title: string; backTo?: string }) {
             <select
               value={projectFilter}
               onChange={(event) => setProjectFilter(event.target.value)}
-              className="h-9 appearance-none rounded-full border border-border/70 bg-card pr-8 pl-3 text-xs font-medium text-foreground shadow-xs cursor-pointer"
+              className="h-10 appearance-none rounded-2xl border border-border bg-card pr-8 pl-3.5 text-xs font-medium text-foreground shadow-xs cursor-pointer"
               aria-label="Project switcher"
             >
               <option value="all">All projects</option>
@@ -85,15 +97,15 @@ export function TopBar({ title, backTo }: { title: string; backTo?: string }) {
         ) : null}
       </div>
 
-      {/* Right Section: Actions */}
-      <div className="flex items-center gap-1 shrink-0">
+      {/* Right Section: Action Icons */}
+      <div className="flex items-center gap-2 shrink-0">
         <button
           type="button"
-          className="flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground active:scale-95 cursor-pointer lg:hidden"
+          className="flex h-10 w-10 items-center justify-center rounded-2xl border border-border bg-card text-foreground shadow-xs transition-colors hover:bg-muted active:scale-95 cursor-pointer"
           aria-label="Search"
           onClick={() => setCommandOpen(true)}
         >
-          <Search size={18} />
+          <Search size={17} />
         </button>
 
         {/* Notifications Popover */}
@@ -101,13 +113,13 @@ export function TopBar({ title, backTo }: { title: string; backTo?: string }) {
           <Popover.Trigger asChild>
             <button
               type="button"
-              className="relative flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground active:scale-95 cursor-pointer"
+              className="relative flex h-10 w-10 items-center justify-center rounded-2xl border border-border bg-card text-foreground shadow-xs transition-colors hover:bg-muted active:scale-95 cursor-pointer"
               aria-label={`Notifications${unread ? `, ${unread} unread` : ''}`}
               onClick={markNotificationsRead}
             >
-              <Bell size={18} />
+              <Bell size={17} />
               {unread ? (
-                <span className="absolute top-1.5 right-1.5 flex h-2 w-2 rounded-full bg-primary ring-2 ring-card" />
+                <span className="absolute top-2 right-2 flex h-2 w-2 rounded-full bg-rose-500 ring-2 ring-card" />
               ) : null}
             </button>
           </Popover.Trigger>
@@ -115,7 +127,7 @@ export function TopBar({ title, backTo }: { title: string; backTo?: string }) {
             <Popover.Content align="end" sideOffset={8} className="z-50 w-80 rounded-2xl border border-border bg-card p-3 shadow-popover">
               <div className="flex items-center justify-between pb-2 border-b border-border">
                 <p className="text-xs font-semibold text-foreground uppercase tracking-wider">Notifications</p>
-                {unread ? <span className="text-[10px] bg-primary/10 text-primary font-bold px-2 py-0.5 rounded-full">{unread} new</span> : null}
+                {unread ? <span className="text-[10px] bg-primary-soft text-primary font-bold px-2 py-0.5 rounded-full">{unread} new</span> : null}
               </div>
               <ul className="mt-2 divide-y divide-border">
                 {notifications.length === 0 ? (
@@ -139,14 +151,14 @@ export function TopBar({ title, backTo }: { title: string; backTo?: string }) {
           <DropdownMenu.Trigger asChild>
             <button
               type="button"
-              className="flex h-9 items-center gap-2 rounded-full p-0.5 transition hover:bg-muted active:scale-95 cursor-pointer"
+              className="hidden lg:flex h-10 items-center gap-2 rounded-2xl border border-border bg-card px-2.5 shadow-xs transition hover:bg-muted active:scale-95 cursor-pointer"
               aria-label="Profile menu"
             >
-              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-primary font-semibold text-xs text-primary-foreground shadow-xs">
+              <span className="flex h-7 w-7 items-center justify-center rounded-xl bg-primary-soft font-semibold text-xs text-primary shadow-xs">
                 {initial}
               </span>
-              <span className="hidden text-left lg:block pr-1">
-                <span className="block text-xs font-medium text-foreground leading-tight">{user?.name}</span>
+              <span className="text-left pr-1">
+                <span className="block text-xs font-semibold text-foreground leading-tight">{user?.name}</span>
                 <span className="block text-[10px] text-muted-foreground">{user?.role}</span>
               </span>
             </button>
@@ -164,14 +176,14 @@ export function TopBar({ title, backTo }: { title: string; backTo?: string }) {
                   <button
                     type="button"
                     onClick={() => setTheme('light')}
-                    className="flex h-8 items-center justify-center rounded-lg text-xs font-medium hover:bg-muted text-foreground transition cursor-pointer"
+                    className="flex h-8 items-center justify-center rounded-xl text-xs font-medium hover:bg-muted text-foreground transition cursor-pointer"
                   >
                     Light
                   </button>
                   <button
                     type="button"
                     onClick={() => setTheme('dark')}
-                    className="flex h-8 items-center justify-center rounded-lg text-xs font-medium hover:bg-muted text-foreground transition cursor-pointer"
+                    className="flex h-8 items-center justify-center rounded-xl text-xs font-medium hover:bg-muted text-foreground transition cursor-pointer"
                   >
                     Dark
                   </button>
@@ -180,7 +192,7 @@ export function TopBar({ title, backTo }: { title: string; backTo?: string }) {
 
               <div className="border-t border-border pt-1">
                 <DropdownMenu.Item
-                  className="flex min-h-9 cursor-pointer items-center rounded-lg px-3 text-xs font-medium text-destructive transition hover:bg-destructive/10 outline-none"
+                  className="flex min-h-9 cursor-pointer items-center rounded-xl px-3 text-xs font-medium text-destructive transition hover:bg-destructive/10 outline-none"
                   onSelect={() => logout()}
                 >
                   Sign Out

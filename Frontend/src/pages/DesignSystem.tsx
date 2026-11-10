@@ -4,7 +4,7 @@ import { PageFrame } from '@/components/ui/empty-state'
 import { StatusChip } from '@/components/ui/status-chip'
 import { useUi, type ThemeMode } from '@/stores/ui'
 
-const oranges = ['bg-orange-50', 'bg-orange-100', 'bg-orange-200', 'bg-orange-300', 'bg-orange-400', 'bg-orange-500', 'bg-orange-600', 'bg-orange-700', 'bg-orange-800', 'bg-orange-900']
+const teals = ['bg-teal-50', 'bg-teal-100', 'bg-teal-200', 'bg-teal-300', 'bg-teal-400', 'bg-teal-500', 'bg-teal-600', 'bg-teal-700', 'bg-teal-800', 'bg-teal-900']
 const slates = ['bg-slate-50', 'bg-slate-100', 'bg-slate-200', 'bg-slate-300', 'bg-slate-400', 'bg-slate-500', 'bg-slate-600', 'bg-slate-700', 'bg-slate-800', 'bg-slate-900']
 const semantics = [
   ['Success', 'bg-success-soft text-success'],
@@ -40,10 +40,10 @@ export function DesignSystem() {
       <section>
         <h2 className="text-sm font-semibold">Primary scale</h2>
         <div className="mt-3 grid grid-cols-5 gap-2 sm:grid-cols-10">
-          {oranges.map((className) => (
+          {teals.map((className) => (
             <div key={className}>
               <div className={`h-14 rounded-lg border border-border ${className}`} />
-              <p className="mt-1 text-xs text-muted-foreground">{className.replace('bg-orange-', '')}</p>
+              <p className="mt-1 text-xs text-muted-foreground">{className.replace('bg-teal-', '')}</p>
             </div>
           ))}
         </div>

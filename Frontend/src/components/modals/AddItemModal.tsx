@@ -94,14 +94,14 @@ export function AddItemModal({ isOpen, onClose, onSuccess }: Props) {
               ITEM NAME *
             </label>
             <div className="relative">
-              <Package className="w-4 h-4 text-orange-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <Package className="w-4 h-4 text-primary absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Name"
                 disabled={loading}
-                className="w-full bg-[#18191c] border border-[#2a2c30] rounded-xl pl-10 pr-3 py-3 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-orange-500 transition"
+                className="w-full bg-[#18191c] border border-[#2a2c30] rounded-xl pl-10 pr-3 py-3 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-primary transition"
               />
             </div>
           </div>
@@ -113,12 +113,12 @@ export function AddItemModal({ isOpen, onClose, onSuccess }: Props) {
                 STOCK UNIT *
               </label>
               <div className="relative">
-                <Scale className="w-4 h-4 text-orange-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <Scale className="w-4 h-4 text-primary absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <select
                   value={stockUnit}
                   onChange={(e) => setStockUnit(e.target.value)}
                   disabled={loading}
-                  className="w-full bg-[#18191c] border border-[#2a2c30] rounded-xl pl-10 pr-3 py-3 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-orange-500 transition cursor-pointer"
+                  className="w-full bg-[#18191c] border border-[#2a2c30] rounded-xl pl-10 pr-3 py-3 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-primary transition cursor-pointer"
                 >
                   {STOCK_UNITS.map((unit) => (
                     <option key={unit} value={unit}>
@@ -134,7 +134,7 @@ export function AddItemModal({ isOpen, onClose, onSuccess }: Props) {
                 REORDER LEVEL *
               </label>
               <div className="relative">
-                <AlertTriangle className="w-4 h-4 text-orange-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <AlertTriangle className="w-4 h-4 text-primary absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   type="number"
                   min="0"
@@ -142,7 +142,7 @@ export function AddItemModal({ isOpen, onClose, onSuccess }: Props) {
                   onChange={(e) => setReorderLevel(e.target.value)}
                   placeholder="0"
                   disabled={loading}
-                  className="w-full bg-[#18191c] border border-[#2a2c30] rounded-xl pl-10 pr-3 py-3 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-orange-500 transition"
+                  className="w-full bg-[#18191c] border border-[#2a2c30] rounded-xl pl-10 pr-3 py-3 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-primary transition"
                 />
               </div>
             </div>
@@ -154,14 +154,14 @@ export function AddItemModal({ isOpen, onClose, onSuccess }: Props) {
               DESCRIPTION
             </label>
             <div className="relative">
-              <FileText className="w-4 h-4 text-orange-500 absolute left-3.5 top-3.5" />
+              <FileText className="w-4 h-4 text-primary absolute left-3.5 top-3.5" />
               <textarea
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 rows={3}
                 placeholder="Details..."
                 disabled={loading}
-                className="w-full bg-[#18191c] border border-[#2a2c30] rounded-xl pl-10 pr-3 py-3 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-orange-500 transition resize-none"
+                className="w-full bg-[#18191c] border border-[#2a2c30] rounded-xl pl-10 pr-3 py-3 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-primary transition resize-none"
               />
             </div>
           </div>
@@ -179,7 +179,7 @@ export function AddItemModal({ isOpen, onClose, onSuccess }: Props) {
             <button
               type="submit"
               disabled={loading}
-              className="flex-1 py-3 px-4 bg-[#FF5722] hover:bg-[#F4511E] text-white font-semibold rounded-xl shadow-lg shadow-orange-600/30 flex items-center justify-center gap-2 transition cursor-pointer text-sm"
+              className="flex-1 py-3 px-4 bg-primary hover:opacity-90 text-white font-semibold rounded-xl shadow-lg shadow-primary/25 flex items-center justify-center gap-2 transition cursor-pointer text-sm"
             >
               {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <span>Add</span>}
             </button>
@@ -189,3 +189,4 @@ export function AddItemModal({ isOpen, onClose, onSuccess }: Props) {
     </div>
   );
 }
+

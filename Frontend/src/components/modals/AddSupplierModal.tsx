@@ -94,14 +94,14 @@ export function AddSupplierModal({ isOpen, onClose, onSuccess }: Props) {
               SUPPLIER FIRM NAME *
             </label>
             <div className="relative">
-              <Building2 className="w-4 h-4 text-orange-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <Building2 className="w-4 h-4 text-primary absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={supplierFirmName}
                 onChange={(e) => setSupplierFirmName(e.target.value)}
                 placeholder="Enter Supplier Name"
                 disabled={loading}
-                className="w-full bg-[#18191c] border border-[#2a2c30] rounded-xl pl-10 pr-3 py-3 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-orange-500 transition"
+                className="w-full bg-[#18191c] border border-[#2a2c30] rounded-xl pl-10 pr-3 py-3 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-primary transition"
               />
             </div>
           </div>
@@ -112,14 +112,14 @@ export function AddSupplierModal({ isOpen, onClose, onSuccess }: Props) {
               NAME *
             </label>
             <div className="relative">
-              <User className="w-4 h-4 text-orange-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <User className="w-4 h-4 text-primary absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Enter Name"
                 disabled={loading}
-                className="w-full bg-[#18191c] border border-[#2a2c30] rounded-xl pl-10 pr-3 py-3 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-orange-500 transition"
+                className="w-full bg-[#18191c] border border-[#2a2c30] rounded-xl pl-10 pr-3 py-3 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-primary transition"
               />
             </div>
           </div>
@@ -130,14 +130,14 @@ export function AddSupplierModal({ isOpen, onClose, onSuccess }: Props) {
               EMAIL *
             </label>
             <div className="relative">
-              <Mail className="w-4 h-4 text-orange-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <Mail className="w-4 h-4 text-primary absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="Enter Email"
                 disabled={loading}
-                className="w-full bg-[#18191c] border border-[#2a2c30] rounded-xl pl-10 pr-3 py-3 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-orange-500 transition"
+                className="w-full bg-[#18191c] border border-[#2a2c30] rounded-xl pl-10 pr-3 py-3 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-primary transition"
               />
             </div>
           </div>
@@ -148,14 +148,14 @@ export function AddSupplierModal({ isOpen, onClose, onSuccess }: Props) {
               MOBILE NUMBER *
             </label>
             <div className="relative">
-              <Phone className="w-4 h-4 text-orange-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <Phone className="w-4 h-4 text-primary absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 type="tel"
                 value={mobileNumber}
                 onChange={(e) => setMobileNumber(e.target.value)}
                 placeholder="Enter Mobile Number"
                 disabled={loading}
-                className="w-full bg-[#18191c] border border-[#2a2c30] rounded-xl pl-10 pr-3 py-3 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-orange-500 transition"
+                className="w-full bg-[#18191c] border border-[#2a2c30] rounded-xl pl-10 pr-3 py-3 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-primary transition"
               />
             </div>
           </div>
@@ -166,14 +166,14 @@ export function AddSupplierModal({ isOpen, onClose, onSuccess }: Props) {
               ADRESS *
             </label>
             <div className="relative">
-              <MapPin className="w-4 h-4 text-orange-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <MapPin className="w-4 h-4 text-primary absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={address}
                 onChange={(e) => setAddress(e.target.value)}
                 placeholder="Enter Address"
                 disabled={loading}
-                className="w-full bg-[#18191c] border border-[#2a2c30] rounded-xl pl-10 pr-3 py-3 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-orange-500 transition"
+                className="w-full bg-[#18191c] border border-[#2a2c30] rounded-xl pl-10 pr-3 py-3 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-primary transition"
               />
             </div>
           </div>
@@ -184,14 +184,14 @@ export function AddSupplierModal({ isOpen, onClose, onSuccess }: Props) {
               CITY *
             </label>
             <div className="relative">
-              <Building className="w-4 h-4 text-orange-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <Building className="w-4 h-4 text-primary absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={city}
                 onChange={(e) => setCity(e.target.value)}
                 placeholder="Enter City"
                 disabled={loading}
-                className="w-full bg-[#18191c] border border-[#2a2c30] rounded-xl pl-10 pr-3 py-3 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-orange-500 transition"
+                className="w-full bg-[#18191c] border border-[#2a2c30] rounded-xl pl-10 pr-3 py-3 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-primary transition"
               />
             </div>
           </div>
@@ -202,14 +202,14 @@ export function AddSupplierModal({ isOpen, onClose, onSuccess }: Props) {
               GST NUMBER *
             </label>
             <div className="relative">
-              <FileText className="w-4 h-4 text-orange-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <FileText className="w-4 h-4 text-primary absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={gstNumber}
                 onChange={(e) => setGstNumber(e.target.value)}
                 placeholder="Enter GSTIN Number"
                 disabled={loading}
-                className="w-full bg-[#18191c] border border-[#2a2c30] rounded-xl pl-10 pr-3 py-3 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-orange-500 transition uppercase"
+                className="w-full bg-[#18191c] border border-[#2a2c30] rounded-xl pl-10 pr-3 py-3 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-primary transition uppercase"
               />
             </div>
           </div>
@@ -220,12 +220,12 @@ export function AddSupplierModal({ isOpen, onClose, onSuccess }: Props) {
               STATUS *
             </label>
             <div className="relative">
-              <CheckCircle2 className="w-4 h-4 text-orange-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <CheckCircle2 className="w-4 h-4 text-primary absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               <select
                 value={status}
                 onChange={(e) => setStatus(e.target.value)}
                 disabled={loading}
-                className="w-full bg-[#18191c] border border-[#2a2c30] rounded-xl pl-10 pr-3 py-3 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-orange-500 transition cursor-pointer"
+                className="w-full bg-[#18191c] border border-[#2a2c30] rounded-xl pl-10 pr-3 py-3 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-primary transition cursor-pointer"
               >
                 <option value="Active">Active</option>
                 <option value="Inactive">Inactive</option>
@@ -246,7 +246,7 @@ export function AddSupplierModal({ isOpen, onClose, onSuccess }: Props) {
             <button
               type="submit"
               disabled={loading}
-              className="flex-1 py-3 px-4 bg-[#FF5722] hover:bg-[#F4511E] text-white font-semibold rounded-xl shadow-lg shadow-orange-600/30 flex items-center justify-center gap-2 transition cursor-pointer text-sm tracking-wide"
+              className="flex-1 py-3 px-4 bg-primary hover:opacity-90 text-white font-semibold rounded-xl shadow-lg shadow-primary/25 flex items-center justify-center gap-2 transition cursor-pointer text-sm tracking-wide"
             >
               {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <span>+SAVE</span>}
             </button>
@@ -256,3 +256,4 @@ export function AddSupplierModal({ isOpen, onClose, onSuccess }: Props) {
     </div>
   );
 }
+

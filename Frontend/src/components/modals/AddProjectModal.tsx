@@ -133,7 +133,7 @@ export function AddProjectModal({ isOpen, onClose, onSuccess }: Props) {
                 onClick={() => setProjectType('Internal Project')}
                 className={`py-2.5 px-4 rounded-xl border flex items-center justify-center gap-2 font-semibold text-xs transition cursor-pointer ${
                   projectType === 'Internal Project'
-                    ? 'border-[#FF5722] bg-[#FF5722]/10 text-white shadow-sm'
+                    ? 'border-primary bg-primary/10 text-primary dark:text-white shadow-sm'
                     : 'border-[#2a2d32] bg-[#181a1d] text-slate-400 hover:text-white'
                 }`}
               >
@@ -146,11 +146,11 @@ export function AddProjectModal({ isOpen, onClose, onSuccess }: Props) {
                 onClick={() => setProjectType('Client Project')}
                 className={`py-2.5 px-4 rounded-xl border flex items-center justify-center gap-2 font-semibold text-xs transition cursor-pointer ${
                   projectType === 'Client Project'
-                    ? 'border-[#FF5722] bg-[#FF5722]/10 text-white shadow-sm'
+                    ? 'border-primary bg-primary/10 text-primary dark:text-white shadow-sm'
                     : 'border-[#2a2d32] bg-[#181a1d] text-slate-400 hover:text-white'
                 }`}
               >
-                <Home className="w-4 h-4 text-orange-400" />
+                <Home className="w-4 h-4 text-primary" />
                 <span>Client Project</span>
               </button>
             </div>
@@ -167,7 +167,7 @@ export function AddProjectModal({ isOpen, onClose, onSuccess }: Props) {
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Project Name"
                 required
-                className="w-full bg-[#181a1d] border border-[#2a2d32] rounded-xl pl-10 pr-3 py-2.5 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-[#FF5722] transition"
+                className="w-full bg-[#181a1d] border border-[#2a2d32] rounded-xl pl-10 pr-3 py-2.5 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-primary transition"
               />
             </div>
           </div>
@@ -183,7 +183,7 @@ export function AddProjectModal({ isOpen, onClose, onSuccess }: Props) {
                 placeholder="About..."
                 required
                 rows={3}
-                className="w-full bg-[#181a1d] border border-[#2a2d32] rounded-xl pl-10 pr-3 py-2.5 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-[#FF5722] transition resize-none"
+                className="w-full bg-[#181a1d] border border-[#2a2d32] rounded-xl pl-10 pr-3 py-2.5 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-primary transition resize-none"
               />
             </div>
           </div>
@@ -198,7 +198,7 @@ export function AddProjectModal({ isOpen, onClose, onSuccess }: Props) {
                   value={customerId}
                   onChange={(e) => setCustomerId(e.target.value)}
                   required
-                  className="w-full bg-[#181a1d] border border-[#2a2d32] rounded-xl pl-10 pr-3 py-2.5 text-xs text-white focus:outline-none focus:border-[#FF5722] transition cursor-pointer"
+                  className="w-full bg-[#181a1d] border border-[#2a2d32] rounded-xl pl-10 pr-3 py-2.5 text-xs text-white focus:outline-none focus:border-primary transition cursor-pointer"
                 >
                   <option value="">Select a customer</option>
                   {customers.map((c) => (
@@ -218,7 +218,7 @@ export function AddProjectModal({ isOpen, onClose, onSuccess }: Props) {
               <select
                 value={status}
                 onChange={(e) => setStatus(e.target.value)}
-                className="w-full bg-[#181a1d] border border-[#2a2d32] rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-[#FF5722] transition cursor-pointer"
+                className="w-full bg-[#181a1d] border border-[#2a2d32] rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-primary transition cursor-pointer"
               >
                 <option value="Planning">Planning</option>
                 <option value="In Progress">In Progress</option>
@@ -238,7 +238,7 @@ export function AddProjectModal({ isOpen, onClose, onSuccess }: Props) {
                   value={budget}
                   onChange={(e) => setBudget(e.target.value)}
                   placeholder="0"
-                  className="w-full bg-[#181a1d] border border-[#2a2d32] rounded-xl pl-8 pr-3 py-2.5 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-[#FF5722] transition"
+                  className="w-full bg-[#181a1d] border border-[#2a2d32] rounded-xl pl-8 pr-3 py-2.5 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-primary transition"
                 />
               </div>
             </div>
@@ -252,7 +252,7 @@ export function AddProjectModal({ isOpen, onClose, onSuccess }: Props) {
                 value={pricePerSqFt}
                 onChange={(e) => setPricePerSqFt(e.target.value)}
                 placeholder="e.g., 4500"
-                className="w-full bg-[#181a1d] border border-[#2a2d32] rounded-xl px-3 py-2.5 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-[#FF5722] transition"
+                className="w-full bg-[#181a1d] border border-[#2a2d32] rounded-xl px-3 py-2.5 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-primary transition"
               />
             </div>
           </div>
@@ -269,7 +269,7 @@ export function AddProjectModal({ isOpen, onClose, onSuccess }: Props) {
                   value={startDate}
                   onChange={(e) => setStartDate(e.target.value)}
                   required
-                  className="w-full bg-[#181a1d] border border-[#2a2d32] rounded-xl px-3 py-2.5 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-[#FF5722] transition"
+                  className="w-full bg-[#181a1d] border border-[#2a2d32] rounded-xl px-3 py-2.5 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-primary transition"
                 />
               </div>
             </div>
@@ -283,7 +283,7 @@ export function AddProjectModal({ isOpen, onClose, onSuccess }: Props) {
                   type="date"
                   value={endDate}
                   onChange={(e) => setEndDate(e.target.value)}
-                  className="w-full bg-[#181a1d] border border-[#2a2d32] rounded-xl px-3 py-2.5 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-[#FF5722] transition"
+                  className="w-full bg-[#181a1d] border border-[#2a2d32] rounded-xl px-3 py-2.5 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-primary transition"
                 />
               </div>
             </div>
@@ -300,7 +300,7 @@ export function AddProjectModal({ isOpen, onClose, onSuccess }: Props) {
                 onChange={(e) => setAddress(e.target.value)}
                 placeholder="Address"
                 required
-                className="w-full bg-[#181a1d] border border-[#2a2d32] rounded-xl pl-10 pr-3 py-2.5 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-[#FF5722] transition"
+                className="w-full bg-[#181a1d] border border-[#2a2d32] rounded-xl pl-10 pr-3 py-2.5 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-primary transition"
               />
             </div>
           </div>
@@ -315,7 +315,7 @@ export function AddProjectModal({ isOpen, onClose, onSuccess }: Props) {
                 value={amenities}
                 onChange={(e) => setAmenities(e.target.value)}
                 placeholder="Enter amenities (comma separated)"
-                className="w-full bg-[#181a1d] border border-[#2a2d32] rounded-xl pl-10 pr-3 py-2.5 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-[#FF5722] transition"
+                className="w-full bg-[#181a1d] border border-[#2a2d32] rounded-xl pl-10 pr-3 py-2.5 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-primary transition"
               />
             </div>
           </div>
@@ -333,7 +333,7 @@ export function AddProjectModal({ isOpen, onClose, onSuccess }: Props) {
             <button
               type="submit"
               disabled={loading}
-              className="px-6 py-2.5 rounded-xl bg-[#FF5722] hover:bg-[#F4511E] text-white text-xs font-bold transition flex items-center gap-1.5 shadow-lg shadow-orange-500/20 cursor-pointer disabled:opacity-50"
+              className="px-6 py-2.5 rounded-xl bg-primary hover:opacity-90 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-lg shadow-primary/25 cursor-pointer disabled:opacity-50"
             >
               {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <span>Preview Project</span>}
             </button>
@@ -343,3 +343,4 @@ export function AddProjectModal({ isOpen, onClose, onSuccess }: Props) {
     </div>
   );
 }
+

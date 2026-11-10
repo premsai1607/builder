@@ -114,12 +114,12 @@ export function AddAssignmentModal({ isOpen, onClose, onSuccess }: Props) {
               TEAM MEMBER *
             </label>
             <div className="relative">
-              <User className="w-4 h-4 text-orange-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <User className="w-4 h-4 text-primary absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               <select
                 value={employeeId}
                 onChange={(e) => setEmployeeId(e.target.value)}
                 disabled={loading || loadingData}
-                className="w-full bg-[#18191c] border border-[#2a2c30] rounded-xl pl-10 pr-9 py-3 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-orange-500 transition appearance-none cursor-pointer"
+                className="w-full bg-[#18191c] border border-[#2a2c30] rounded-xl pl-10 pr-9 py-3 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-primary transition appearance-none cursor-pointer"
               >
                 <option value="">Select Employee</option>
                 {employees.map((emp) => (
@@ -137,12 +137,12 @@ export function AddAssignmentModal({ isOpen, onClose, onSuccess }: Props) {
               ASSIGNED PROJECT *
             </label>
             <div className="relative">
-              <Building className="w-4 h-4 text-orange-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Building className="w-4 h-4 text-primary absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               <select
                 value={projectId}
                 onChange={(e) => setProjectId(e.target.value)}
                 disabled={loading || loadingData}
-                className="w-full bg-[#18191c] border border-[#2a2c30] rounded-xl pl-10 pr-9 py-3 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-orange-500 transition appearance-none cursor-pointer"
+                className="w-full bg-[#18191c] border border-[#2a2c30] rounded-xl pl-10 pr-9 py-3 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-primary transition appearance-none cursor-pointer"
               >
                 <option value="">Select Project</option>
                 {projects.map((proj) => (
@@ -161,13 +161,13 @@ export function AddAssignmentModal({ isOpen, onClose, onSuccess }: Props) {
                 EFFECTIVE DATE *
               </label>
               <div className="relative">
-                <Calendar className="w-4 h-4 text-orange-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <Calendar className="w-4 h-4 text-primary absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   type="date"
                   value={effectiveDate}
                   onChange={(e) => setEffectiveDate(e.target.value)}
                   disabled={loading}
-                  className="w-full bg-[#18191c] border border-[#2a2c30] rounded-xl pl-10 pr-3 py-3 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-orange-500 transition cursor-pointer [color-scheme:dark]"
+                  className="w-full bg-[#18191c] border border-[#2a2c30] rounded-xl pl-10 pr-3 py-3 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-primary transition cursor-pointer [color-scheme:dark]"
                 />
               </div>
             </div>
@@ -180,7 +180,7 @@ export function AddAssignmentModal({ isOpen, onClose, onSuccess }: Props) {
                 value={status}
                 onChange={(e) => setStatus(e.target.value)}
                 disabled={loading}
-                className="w-full bg-[#18191c] border border-[#2a2c30] rounded-xl px-3 py-3 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-orange-500 transition cursor-pointer"
+                className="w-full bg-[#18191c] border border-[#2a2c30] rounded-xl px-3 py-3 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-primary transition cursor-pointer"
               >
                 <option value="Active">Active</option>
                 <option value="Pending">Pending</option>
@@ -202,7 +202,7 @@ export function AddAssignmentModal({ isOpen, onClose, onSuccess }: Props) {
             <button
               type="submit"
               disabled={loading}
-              className="flex-1 py-3 px-4 bg-[#FF5722] hover:bg-[#F4511E] text-white font-semibold rounded-xl shadow-lg shadow-orange-600/30 flex items-center justify-center gap-2 transition cursor-pointer text-sm"
+              className="flex-1 py-3 px-4 bg-primary hover:opacity-90 text-white font-semibold rounded-xl shadow-lg shadow-primary/25 flex items-center justify-center gap-2 transition cursor-pointer text-sm"
             >
               {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4 stroke-[3]" />}
               <span>Add</span>
@@ -213,3 +213,4 @@ export function AddAssignmentModal({ isOpen, onClose, onSuccess }: Props) {
     </div>
   );
 }
+

@@ -103,8 +103,8 @@ export function AddEmployeeModal({ isOpen, onClose, onSuccess }: Props) {
           <div>
             <h2 className="text-lg font-bold text-white tracking-tight">Add Employee</h2>
             <div className="flex items-center gap-1.5 mt-0.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#FF5722]" />
-              <span className="text-[11px] font-semibold text-[#FF5722] tracking-wider uppercase">STAFF REG</span>
+              <span className="w-1.5 h-1.5 rounded-full bg-primary" />
+              <span className="text-[11px] font-semibold text-primary tracking-wider uppercase">STAFF REG</span>
             </div>
           </div>
           <button
@@ -128,7 +128,7 @@ export function AddEmployeeModal({ isOpen, onClose, onSuccess }: Props) {
           {/* Section 1: PERSONAL INFO */}
           <div>
             <div className="flex items-center gap-2 mb-3.5">
-              <div className="p-1.5 bg-[#FF5722]/15 text-[#FF5722] rounded-lg">
+              <div className="p-1.5 bg-primary/15 text-primary rounded-lg">
                 <User className="w-4 h-4" />
               </div>
               <h3 className="font-bold tracking-wide uppercase text-slate-200 text-xs">PERSONAL INFO</h3>
@@ -145,12 +145,12 @@ export function AddEmployeeModal({ isOpen, onClose, onSuccess }: Props) {
                     onChange={(e) => setEmployeeId(e.target.value)}
                     placeholder="Enter ID"
                     required
-                    className="w-full bg-[#181a1d] border border-[#2a2d32] rounded-xl px-3 py-2 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-[#FF5722] transition"
+                    className="w-full bg-[#181a1d] border border-[#2a2d32] rounded-xl px-3 py-2 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-primary transition"
                   />
                   <button
                     type="button"
                     onClick={handleAutoId}
-                    className="absolute right-2 top-1/2 -translate-y-1/2 px-2 py-0.5 rounded-md bg-[#FF5722] text-[10px] font-bold text-white hover:bg-[#F4511E] transition cursor-pointer"
+                    className="absolute right-2 top-1/2 -translate-y-1/2 px-2 py-0.5 rounded-md bg-primary text-[10px] font-bold text-white hover:opacity-90 transition cursor-pointer"
                   >
                     AUTO
                   </button>
@@ -166,7 +166,7 @@ export function AddEmployeeModal({ isOpen, onClose, onSuccess }: Props) {
                   onChange={(e) => setName(e.target.value)}
                   placeholder="John Doe"
                   required
-                  className="w-full bg-[#181a1d] border border-[#2a2d32] rounded-xl px-3 py-2 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-[#FF5722] transition"
+                  className="w-full bg-[#181a1d] border border-[#2a2d32] rounded-xl px-3 py-2 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-primary transition"
                 />
               </div>
 
@@ -179,7 +179,7 @@ export function AddEmployeeModal({ isOpen, onClose, onSuccess }: Props) {
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="john@example.com"
                   required
-                  className="w-full bg-[#181a1d] border border-[#2a2d32] rounded-xl px-3 py-2 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-[#FF5722] transition"
+                  className="w-full bg-[#181a1d] border border-[#2a2d32] rounded-xl px-3 py-2 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-primary transition"
                 />
               </div>
 
@@ -192,7 +192,7 @@ export function AddEmployeeModal({ isOpen, onClose, onSuccess }: Props) {
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
                   required
-                  className="w-full bg-[#181a1d] border border-[#2a2d32] rounded-xl px-3 py-2 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-[#FF5722] transition"
+                  className="w-full bg-[#181a1d] border border-[#2a2d32] rounded-xl px-3 py-2 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-primary transition"
                 />
               </div>
 
@@ -205,7 +205,7 @@ export function AddEmployeeModal({ isOpen, onClose, onSuccess }: Props) {
                   onChange={(e) => setPhone(e.target.value)}
                   placeholder="10 digit mobile"
                   required
-                  className="w-full bg-[#181a1d] border border-[#2a2d32] rounded-xl px-3 py-2 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-[#FF5722] transition"
+                  className="w-full bg-[#181a1d] border border-[#2a2d32] rounded-xl px-3 py-2 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-primary transition"
                 />
               </div>
 
@@ -217,7 +217,7 @@ export function AddEmployeeModal({ isOpen, onClose, onSuccess }: Props) {
                   value={designation}
                   onChange={(e) => setDesignation(e.target.value)}
                   placeholder="e.g. Site Supervisor"
-                  className="w-full bg-[#181a1d] border border-[#2a2d32] rounded-xl px-3 py-2 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-[#FF5722] transition"
+                  className="w-full bg-[#181a1d] border border-[#2a2d32] rounded-xl px-3 py-2 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-primary transition"
                 />
               </div>
 
@@ -229,7 +229,7 @@ export function AddEmployeeModal({ isOpen, onClose, onSuccess }: Props) {
                   value={department}
                   onChange={(e) => setDepartment(e.target.value)}
                   placeholder="e.g. Construction"
-                  className="w-full bg-[#181a1d] border border-[#2a2d32] rounded-xl px-3 py-2 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-[#FF5722] transition"
+                  className="w-full bg-[#181a1d] border border-[#2a2d32] rounded-xl px-3 py-2 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-primary transition"
                 />
               </div>
 
@@ -241,7 +241,7 @@ export function AddEmployeeModal({ isOpen, onClose, onSuccess }: Props) {
                   value={joiningDate}
                   onChange={(e) => setJoiningDate(e.target.value)}
                   required
-                  className="w-full bg-[#181a1d] border border-[#2a2d32] rounded-xl px-3 py-2 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-[#FF5722] transition"
+                  className="w-full bg-[#181a1d] border border-[#2a2d32] rounded-xl px-3 py-2 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-primary transition"
                 />
               </div>
 
@@ -253,7 +253,7 @@ export function AddEmployeeModal({ isOpen, onClose, onSuccess }: Props) {
                   value={experience}
                   onChange={(e) => setExperience(e.target.value)}
                   placeholder="e.g. 5 years"
-                  className="w-full bg-[#181a1d] border border-[#2a2d32] rounded-xl px-3 py-2 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-[#FF5722] transition"
+                  className="w-full bg-[#181a1d] border border-[#2a2d32] rounded-xl px-3 py-2 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-primary transition"
                 />
               </div>
 
@@ -265,7 +265,7 @@ export function AddEmployeeModal({ isOpen, onClose, onSuccess }: Props) {
                   value={salary}
                   onChange={(e) => setSalary(e.target.value)}
                   placeholder="₹0.00"
-                  className="w-full bg-[#181a1d] border border-[#2a2d32] rounded-xl px-3 py-2 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-[#FF5722] transition"
+                  className="w-full bg-[#181a1d] border border-[#2a2d32] rounded-xl px-3 py-2 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-primary transition"
                 />
               </div>
 
@@ -277,7 +277,7 @@ export function AddEmployeeModal({ isOpen, onClose, onSuccess }: Props) {
                   onChange={(e) => setAddress(e.target.value)}
                   placeholder="Enter complete address"
                   rows={2}
-                  className="w-full bg-[#181a1d] border border-[#2a2d32] rounded-xl p-3 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-[#FF5722] transition resize-none"
+                  className="w-full bg-[#181a1d] border border-[#2a2d32] rounded-xl p-3 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-primary transition resize-none"
                 />
               </div>
 
@@ -289,7 +289,7 @@ export function AddEmployeeModal({ isOpen, onClose, onSuccess }: Props) {
                   value={emergencyContact}
                   onChange={(e) => setEmergencyContact(e.target.value)}
                   placeholder="Name and phone number"
-                  className="w-full bg-[#181a1d] border border-[#2a2d32] rounded-xl px-3 py-2 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-[#FF5722] transition"
+                  className="w-full bg-[#181a1d] border border-[#2a2d32] rounded-xl px-3 py-2 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-primary transition"
                 />
               </div>
 
@@ -301,7 +301,7 @@ export function AddEmployeeModal({ isOpen, onClose, onSuccess }: Props) {
                   value={qualifications}
                   onChange={(e) => setQualifications(e.target.value)}
                   placeholder="Educational background"
-                  className="w-full bg-[#181a1d] border border-[#2a2d32] rounded-xl px-3 py-2 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-[#FF5722] transition"
+                  className="w-full bg-[#181a1d] border border-[#2a2d32] rounded-xl px-3 py-2 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-primary transition"
                 />
               </div>
             </div>
@@ -310,7 +310,7 @@ export function AddEmployeeModal({ isOpen, onClose, onSuccess }: Props) {
           {/* Section 2: BANK INFO */}
           <div>
             <div className="flex items-center gap-2 mb-3.5">
-              <div className="p-1.5 bg-[#FF5722]/15 text-[#FF5722] rounded-lg">
+              <div className="p-1.5 bg-primary/15 text-primary rounded-lg">
                 <Landmark className="w-4 h-4" />
               </div>
               <h3 className="font-bold tracking-wide uppercase text-slate-200 text-xs">BANK INFO</h3>
@@ -324,7 +324,7 @@ export function AddEmployeeModal({ isOpen, onClose, onSuccess }: Props) {
                   value={bankName}
                   onChange={(e) => setBankName(e.target.value)}
                   placeholder="Enter bank name"
-                  className="w-full bg-[#181a1d] border border-[#2a2d32] rounded-xl px-3 py-2 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-[#FF5722] transition"
+                  className="w-full bg-[#181a1d] border border-[#2a2d32] rounded-xl px-3 py-2 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-primary transition"
                 />
               </div>
 
@@ -335,7 +335,7 @@ export function AddEmployeeModal({ isOpen, onClose, onSuccess }: Props) {
                   value={accountNumber}
                   onChange={(e) => setAccountNumber(e.target.value)}
                   placeholder="Enter account number"
-                  className="w-full bg-[#181a1d] border border-[#2a2d32] rounded-xl px-3 py-2 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-[#FF5722] transition"
+                  className="w-full bg-[#181a1d] border border-[#2a2d32] rounded-xl px-3 py-2 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-primary transition"
                 />
               </div>
 
@@ -346,7 +346,7 @@ export function AddEmployeeModal({ isOpen, onClose, onSuccess }: Props) {
                   value={ifscCode}
                   onChange={(e) => setIfscCode(e.target.value)}
                   placeholder="e.g. SBIN0001234"
-                  className="w-full bg-[#181a1d] border border-[#2a2d32] rounded-xl px-3 py-2 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-[#FF5722] transition"
+                  className="w-full bg-[#181a1d] border border-[#2a2d32] rounded-xl px-3 py-2 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-primary transition"
                 />
               </div>
 
@@ -357,7 +357,7 @@ export function AddEmployeeModal({ isOpen, onClose, onSuccess }: Props) {
                   value={branchName}
                   onChange={(e) => setBranchName(e.target.value)}
                   placeholder="Enter branch name"
-                  className="w-full bg-[#181a1d] border border-[#2a2d32] rounded-xl px-3 py-2 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-[#FF5722] transition"
+                  className="w-full bg-[#181a1d] border border-[#2a2d32] rounded-xl px-3 py-2 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-primary transition"
                 />
               </div>
 
@@ -368,7 +368,7 @@ export function AddEmployeeModal({ isOpen, onClose, onSuccess }: Props) {
                   value={panNumber}
                   onChange={(e) => setPanNumber(e.target.value)}
                   placeholder="ABCDE1234F"
-                  className="w-full bg-[#181a1d] border border-[#2a2d32] rounded-xl px-3 py-2 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-[#FF5722] transition"
+                  className="w-full bg-[#181a1d] border border-[#2a2d32] rounded-xl px-3 py-2 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-primary transition"
                 />
               </div>
 
@@ -379,7 +379,7 @@ export function AddEmployeeModal({ isOpen, onClose, onSuccess }: Props) {
                   value={aadharNumber}
                   onChange={(e) => setAadharNumber(e.target.value)}
                   placeholder="12 digit number"
-                  className="w-full bg-[#181a1d] border border-[#2a2d32] rounded-xl px-3 py-2 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-[#FF5722] transition"
+                  className="w-full bg-[#181a1d] border border-[#2a2d32] rounded-xl px-3 py-2 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-primary transition"
                 />
               </div>
             </div>
@@ -388,7 +388,7 @@ export function AddEmployeeModal({ isOpen, onClose, onSuccess }: Props) {
           {/* Section 3: STATUS */}
           <div>
             <div className="flex items-center gap-2 mb-3.5">
-              <div className="p-1.5 bg-[#FF5722]/15 text-[#FF5722] rounded-lg">
+              <div className="p-1.5 bg-primary/15 text-primary rounded-lg">
                 <RotateCcw className="w-4 h-4" />
               </div>
               <h3 className="font-bold tracking-wide uppercase text-slate-200 text-xs">STATUS</h3>
@@ -399,7 +399,7 @@ export function AddEmployeeModal({ isOpen, onClose, onSuccess }: Props) {
               <select
                 value={status}
                 onChange={(e) => setStatus(e.target.value)}
-                className="w-full bg-[#181a1d] border border-[#2a2d32] rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-[#FF5722] transition cursor-pointer"
+                className="w-full bg-[#181a1d] border border-[#2a2d32] rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-primary transition cursor-pointer"
               >
                 <option value="Active">Active</option>
                 <option value="Inactive">Inactive</option>
@@ -421,7 +421,7 @@ export function AddEmployeeModal({ isOpen, onClose, onSuccess }: Props) {
             <button
               type="submit"
               disabled={loading}
-              className="px-6 py-2.5 rounded-xl bg-[#FF5722] hover:bg-[#F4511E] text-white text-xs font-bold transition flex items-center gap-1.5 shadow-lg shadow-orange-500/20 cursor-pointer disabled:opacity-50"
+              className="px-6 py-2.5 rounded-xl bg-primary hover:opacity-90 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-lg shadow-primary/25 cursor-pointer disabled:opacity-50"
             >
               {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <span>+ Add</span>}
             </button>
@@ -431,3 +431,4 @@ export function AddEmployeeModal({ isOpen, onClose, onSuccess }: Props) {
     </div>
   );
 }
+

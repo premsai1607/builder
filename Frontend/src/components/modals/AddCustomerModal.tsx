@@ -92,14 +92,14 @@ export function AddCustomerModal({ isOpen, onClose, onSuccess }: Props) {
           <div>
             <label className="block text-[11px] font-medium text-slate-400 uppercase mb-1">NAME *</label>
             <div className="relative">
-              <User className="w-4 h-4 text-orange-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <User className="w-4 h-4 text-primary absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Enter Name"
                 required
-                className="w-full bg-[#181a1d] border border-[#2a2d32] rounded-xl pl-10 pr-3 py-2.5 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-[#FF5722] transition"
+                className="w-full bg-[#181a1d] border border-[#2a2d32] rounded-xl pl-10 pr-3 py-2.5 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-primary transition"
               />
             </div>
           </div>
@@ -108,14 +108,14 @@ export function AddCustomerModal({ isOpen, onClose, onSuccess }: Props) {
           <div>
             <label className="block text-[11px] font-medium text-slate-400 uppercase mb-1">EMAIL *</label>
             <div className="relative">
-              <Mail className="w-4 h-4 text-orange-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <Mail className="w-4 h-4 text-primary absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="Enter Email"
                 required
-                className="w-full bg-[#181a1d] border border-[#2a2d32] rounded-xl pl-10 pr-3 py-2.5 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-[#FF5722] transition"
+                className="w-full bg-[#181a1d] border border-[#2a2d32] rounded-xl pl-10 pr-3 py-2.5 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-primary transition"
               />
             </div>
           </div>
@@ -124,14 +124,14 @@ export function AddCustomerModal({ isOpen, onClose, onSuccess }: Props) {
           <div>
             <label className="block text-[11px] font-medium text-slate-400 uppercase mb-1">MOBILE NUMBER *</label>
             <div className="relative">
-              <Phone className="w-4 h-4 text-orange-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <Phone className="w-4 h-4 text-primary absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={mobileNumber}
                 onChange={(e) => setMobileNumber(e.target.value)}
                 placeholder="Enter Phone number"
                 required
-                className="w-full bg-[#181a1d] border border-[#2a2d32] rounded-xl pl-10 pr-3 py-2.5 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-[#FF5722] transition"
+                className="w-full bg-[#181a1d] border border-[#2a2d32] rounded-xl pl-10 pr-3 py-2.5 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-primary transition"
               />
             </div>
           </div>
@@ -140,14 +140,14 @@ export function AddCustomerModal({ isOpen, onClose, onSuccess }: Props) {
           <div>
             <label className="block text-[11px] font-medium text-slate-400 uppercase mb-1">ADRESS *</label>
             <div className="relative">
-              <MapPin className="w-4 h-4 text-orange-500 absolute left-3.5 top-3.5" />
+              <MapPin className="w-4 h-4 text-primary absolute left-3.5 top-3.5" />
               <textarea
                 value={address}
                 onChange={(e) => setAddress(e.target.value)}
                 placeholder="Enter Full adress"
                 required
                 rows={2}
-                className="w-full bg-[#181a1d] border border-[#2a2d32] rounded-xl pl-10 pr-3 py-2.5 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-[#FF5722] transition resize-none"
+                className="w-full bg-[#181a1d] border border-[#2a2d32] rounded-xl pl-10 pr-3 py-2.5 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-primary transition resize-none"
               />
             </div>
           </div>
@@ -156,14 +156,14 @@ export function AddCustomerModal({ isOpen, onClose, onSuccess }: Props) {
           <div>
             <label className="block text-[11px] font-medium text-slate-400 uppercase mb-1">CITY *</label>
             <div className="relative">
-              <Building className="w-4 h-4 text-orange-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <Building className="w-4 h-4 text-primary absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={city}
                 onChange={(e) => setCity(e.target.value)}
                 placeholder="Enter City, Street Layout"
                 required
-                className="w-full bg-[#181a1d] border border-[#2a2d32] rounded-xl pl-10 pr-3 py-2.5 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-[#FF5722] transition"
+                className="w-full bg-[#181a1d] border border-[#2a2d32] rounded-xl pl-10 pr-3 py-2.5 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-primary transition"
               />
             </div>
           </div>
@@ -172,14 +172,14 @@ export function AddCustomerModal({ isOpen, onClose, onSuccess }: Props) {
           <div>
             <label className="block text-[11px] font-medium text-slate-400 uppercase mb-1">REFERRED BY *</label>
             <div className="relative">
-              <User className="w-4 h-4 text-orange-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <User className="w-4 h-4 text-primary absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={referredBy}
                 onChange={(e) => setReferredBy(e.target.value)}
                 placeholder="Person Name"
                 required
-                className="w-full bg-[#181a1d] border border-[#2a2d32] rounded-xl pl-10 pr-3 py-2.5 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-[#FF5722] transition"
+                className="w-full bg-[#181a1d] border border-[#2a2d32] rounded-xl pl-10 pr-3 py-2.5 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-primary transition"
               />
             </div>
           </div>
@@ -188,14 +188,14 @@ export function AddCustomerModal({ isOpen, onClose, onSuccess }: Props) {
           <div>
             <label className="block text-[11px] font-medium text-slate-400 uppercase mb-1">REFERRED PHONE *</label>
             <div className="relative">
-              <Phone className="w-4 h-4 text-orange-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <Phone className="w-4 h-4 text-primary absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={referredPhone}
                 onChange={(e) => setReferredPhone(e.target.value)}
                 placeholder="Refer Mobile"
                 required
-                className="w-full bg-[#181a1d] border border-[#2a2d32] rounded-xl pl-10 pr-3 py-2.5 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-[#FF5722] transition"
+                className="w-full bg-[#181a1d] border border-[#2a2d32] rounded-xl pl-10 pr-3 py-2.5 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-primary transition"
               />
             </div>
           </div>
@@ -204,13 +204,13 @@ export function AddCustomerModal({ isOpen, onClose, onSuccess }: Props) {
           <div>
             <label className="block text-[11px] font-medium text-slate-400 uppercase mb-1">ADDITIONAL NOTES *</label>
             <div className="relative">
-              <FileText className="w-4 h-4 text-orange-500 absolute left-3.5 top-3.5" />
+              <FileText className="w-4 h-4 text-primary absolute left-3.5 top-3.5" />
               <textarea
                 value={additionalNotes}
                 onChange={(e) => setAdditionalNotes(e.target.value)}
                 placeholder="Add any special information or details about the customer."
                 rows={3}
-                className="w-full bg-[#181a1d] border border-[#2a2d32] rounded-xl pl-10 pr-3 py-2.5 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-[#FF5722] transition resize-none"
+                className="w-full bg-[#181a1d] border border-[#2a2d32] rounded-xl pl-10 pr-3 py-2.5 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-primary transition resize-none"
               />
             </div>
           </div>
@@ -228,7 +228,7 @@ export function AddCustomerModal({ isOpen, onClose, onSuccess }: Props) {
             <button
               type="submit"
               disabled={loading}
-              className="px-6 py-2.5 rounded-xl bg-[#FF5722] hover:bg-[#F4511E] text-white text-xs font-bold transition flex items-center gap-1.5 shadow-lg shadow-orange-500/20 cursor-pointer disabled:opacity-50"
+              className="px-6 py-2.5 rounded-xl bg-primary hover:opacity-90 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-lg shadow-primary/25 cursor-pointer disabled:opacity-50"
             >
               {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <span>Add</span>}
             </button>
@@ -238,3 +238,4 @@ export function AddCustomerModal({ isOpen, onClose, onSuccess }: Props) {
     </div>
   );
 }
+
