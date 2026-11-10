@@ -1,6 +1,13 @@
 import dotenv from 'dotenv';
+import path from 'path';
+import { fileURLToPath } from 'url';
 import { z } from 'zod';
 
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+dotenv.config({ path: path.resolve(__dirname, '../../../.env') });
+dotenv.config({ path: path.resolve(__dirname, '../../.env') });
 dotenv.config();
 
 const envSchema = z.object({
@@ -13,8 +20,8 @@ const envSchema = z.object({
   PG_USER: z.string().default('postgres'),
   PG_PASSWORD: z.string().default('postgres'),
 
-  // Single Database URL
-  DATABASE_URL: z.string().min(1, 'DATABASE_URL is required'),
+  // Single Database URL (fallback to MASTER_DATABASE_URL if set)
+  DATABASE_URL: z.string().default(() => process.env.DATABASE_URL || process.env.MASTER_DATABASE_URL || 'postgresql://postgres:postgres@localhost:5432/builder?schema=public'),
 
   // JWT
   MASTER_JWT_SECRET: z.string().min(16, 'MASTER_JWT_SECRET must be at least 16 characters'),

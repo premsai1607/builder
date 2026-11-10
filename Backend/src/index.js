@@ -30,7 +30,7 @@ async function bootstrap() {
   const app = createApp();
   const server = app.listen(env.PORT, () => {
     console.log(`[Bootstrap] Server running on http://localhost:${env.PORT} in ${env.NODE_ENV} mode`);
-    console.log(`[Bootstrap] Master DB: ${env.MASTER_DATABASE_URL.replace(/:[^:@]+@/, ':***@')}`);
+    console.log(`[Bootstrap] Database: ${(env.DATABASE_URL || env.MASTER_DATABASE_URL || '').replace(/:[^:@]+@/, ':***@')}`);
     console.log(`[Bootstrap] Ready to handle Master and Tenant requests.`);
   });
 
