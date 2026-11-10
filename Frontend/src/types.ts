@@ -237,6 +237,15 @@ export type PurchaseRequest = {
   status: PurchaseRequestStatus
   remarks: string
   createdAt: string
+  department?: string
+  specifications?: string
+  resources?: Array<{
+    itemId: string
+    itemName: string
+    quantity: number
+    unit: string
+    specifications?: string
+  }>
 }
 
 export type StockEntryType =
@@ -289,6 +298,13 @@ export type StockEntry = {
   receivedBy: string
   remarks: string
   createdAt: string
+  itemsList?: Array<{
+    itemId: string
+    itemName: string
+    quantity: number
+    pricePerUnit: number
+    total: number
+  }>
 }
 
 export type StockIssueType =
@@ -302,6 +318,15 @@ export type ChargeableStatus =
   | 'Free Issue (Builder Scope)'
   | 'Chargeable to Contractor'
   | 'Recovery on Excess Consumption'
+
+export type AllocatedMaterial = {
+  itemId: string
+  itemName: string
+  itemCode: string
+  quantity: number
+  unit?: string
+  availableStock?: number
+}
 
 export type StockIssue = {
   id: string
@@ -337,6 +362,8 @@ export type StockIssue = {
   authorizedBy: string
   issuedBy: string
   remarks: string
+  allocatedMaterials?: AllocatedMaterial[]
+  purpose?: string
   createdAt: string
 }
 
@@ -457,4 +484,52 @@ export type DashboardSeed = {
   cashflow: CashPoint[]
   tasks: TaskItem[]
   dueBills: DueBill[]
+}
+
+export type PaymentType = 'Supplier' | 'Employee' | 'Contractor'
+
+export type Payment = {
+  id: string
+  paymentCode: string
+  paymentType: PaymentType
+  targetAccountId: string
+  targetAccountName: string
+  amount: number
+  transactionDate: string
+  budgetAllocation: string
+  paymentMethod: string
+  transactionNarrative: string
+  createdAt: string
+}
+
+export type IncomeType = 'Project Income' | 'Booking Income'
+
+export type Income = {
+  id: string
+  incomeCode: string
+  incomeType: IncomeType
+  customerId: string
+  customerName: string
+  projectId: string
+  projectName: string
+  amount: number
+  paymentMethod: string
+  date: string
+  receivedById: string
+  receivedByName: string
+  description: string
+  createdAt: string
+}
+
+export type Expenditure = {
+  id: string
+  expenditureCode: string
+  employeeId: string
+  employeeName: string
+  projectId: string
+  projectName: string
+  amount: number
+  date: string
+  description: string
+  createdAt: string
 }

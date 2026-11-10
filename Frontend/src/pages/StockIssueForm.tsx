@@ -1,619 +1,441 @@
 import { useState, useEffect } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { ArrowLeft, Check } from 'lucide-react'
+import {
+  AlertTriangle,
+  ArrowLeft,
+  Building2,
+  Calendar,
+  Check,
+  Plus,
+  Trash2,
+  User,
+  Warehouse,
+} from 'lucide-react'
 import { toast } from 'sonner'
-import { ErrorState, PageFrame } from '@/components/ui/empty-state'
-import { DateField, Input, TextArea } from '@/components/ui/input'
-import { Select } from '@/components/ui/select'
+import { PageFrame } from '@/components/ui/empty-state'
 import { useData } from '@/context/DataContext'
-import { peekStockIssueCode } from '@/lib/db'
-import { formatInr } from '@/lib/format'
-import type { ChargeableStatus, StockIssueType } from '@/types'
+import type { AllocatedMaterial } from '@/types'
 
-type Draft = {
-  issueDate: string
-  issueType: StockIssueType
-  projectId: string
-  destinationProjectId: string
-  storageLocation: string
-  issueToType: 'Contractor' | 'Worker / Gang' | 'Departmental Team'
-  contractorId: string
-  contractorName: string
-  workOrderRef: string
-  issuedToPerson: string
-  issuedToPhone: string
-  stage: string
-  blockOrTower: string
-  indentRef: string
+interface MaterialRow {
   itemId: string
-  itemName: string
-  itemCode: string
-  category: string
-  uom: string
-  availableStock: number
-  issueQuantity: string
-  unitRate: string
-  chargeableStatus: ChargeableStatus
-  theoreticalConsumption: string
-  gatePassNumber: string
-  authorizedBy: string
-  issuedBy: string
-  remarks: string
+  quantity: string
 }
-
-const ISSUE_TYPE_OPTIONS: { value: StockIssueType; label: string }[] = [
-  { value: 'Contractor Issue', label: 'Contractor Issue (Civil / MEP / Finishing)' },
-  { value: 'Direct Site Execution', label: 'Direct Site Execution (Departmental Labour)' },
-  { value: 'Inter-Site Transfer Outward', label: 'Inter-Site Transfer Outward (To Another Project)' },
-  { value: 'Plant & Equipment Maintenance', label: 'Plant & Equipment / Machinery Maintenance' },
-  { value: 'Scrap / Wastage Write-off', label: 'Scrap / Wastage Write-off' },
-]
-
-const CHARGEABLE_STATUS_OPTIONS: { value: ChargeableStatus; label: string }[] = [
-  { value: 'Free Issue (Builder Scope)', label: 'Free Issue (Standard Builder Contract Scope)' },
-  { value: 'Chargeable to Contractor', label: 'Chargeable to Contractor (Deducted from RA Bill)' },
-  { value: 'Recovery on Excess Consumption', label: 'Recovery on Excess Consumption (> Allowed Wastage)' },
-]
-
-const ISSUE_TO_TYPE_OPTIONS = [
-  { value: 'Contractor', label: 'Contractor (Sub-contractor / Agency)' },
-  { value: 'Worker / Gang', label: 'Worker / Gang Leader (Departmental)' },
-  { value: 'Departmental Team', label: 'Departmental Team / Site Engineers' },
-]
-
-const CONSTRUCTION_STAGES = [
-  'Excavation & Piling',
-  'Foundation & Footing',
-  'Plinth Beam & Slab',
-  'RCC Slab Casting',
-  'Reinforcement Tying',
-  'Brick & AAC Block Masonry',
-  'Internal & External Plastering',
-  'Waterproofing & Grouting',
-  'Flooring & Wall Tiling',
-  'Electrical Rough-in & Wiring',
-  'Plumbing & Sanitation',
-  'Doors, Windows & Fabrication',
-  'Painting & Finishing',
-  'Inter-Site Stock Transfer',
-]
 
 export function StockIssueForm() {
   const { id } = useParams<{ id: string }>()
   const isEdit = Boolean(id)
   const navigate = useNavigate()
-  const {
-    stockIssues,
-    items,
-    projects,
-    contractors,
-    addStockIssue,
-    updateStockIssue,
-  } = useData()
+  const { projects, employees, items, stockIssues, addStockIssue, updateStockIssue } = useData()
 
-  const [code, setCode] = useState(() => (isEdit ? '' : peekStockIssueCode()))
-  const [draft, setDraft] = useState<Draft>(() => {
-    const today = new Date().toISOString().slice(0, 10)
-    const initialItem = items[0]
-    return {
-      issueDate: today,
-      issueType: 'Contractor Issue',
-      projectId: projects[0]?.id || '',
-      destinationProjectId: projects[1]?.id || '',
-      storageLocation: 'Central Site Godown - Bay A',
-      issueToType: 'Contractor',
-      contractorId: contractors[0]?.id || '',
-      contractorName: contractors[0]?.companyName || '',
-      workOrderRef: 'WO-2026-001',
-      issuedToPerson: contractors[0]?.contactPerson || 'Site Supervisor',
-      issuedToPhone: contractors[0]?.phone || '',
-      stage: 'RCC Slab Casting',
-      blockOrTower: 'Tower B - 4th Floor Slab',
-      indentRef: '',
-      itemId: initialItem?.id || '',
-      itemName: initialItem?.name || '',
-      itemCode: initialItem?.itemCode || '',
-      category: initialItem?.category || '',
-      uom: initialItem?.uom || 'Nos',
-      availableStock: initialItem?.currentStock || 0,
-      issueQuantity: '50',
-      unitRate: String(initialItem?.standardRate || 0),
-      chargeableStatus: 'Free Issue (Builder Scope)',
-      theoreticalConsumption: '48',
-      gatePassNumber: '',
-      authorizedBy: 'Rajesh Kumar (Project Manager)',
-      issuedBy: 'Suresh Babu (Storekeeper)',
-      remarks: '',
-    }
-  })
+  const existing = isEdit ? stockIssues.find((s) => s.id === id) : null
 
-  const [errors, setErrors] = useState<Record<string, string>>({})
+  const [projectId, setProjectId] = useState('')
+  const [issueDate, setIssueDate] = useState(() => new Date().toISOString().slice(0, 10))
+  const [issuedTo, setIssuedTo] = useState('')
+  const [authorizedBy, setAuthorizedBy] = useState('')
+  const [originWarehouse, setOriginWarehouse] = useState('SITE STORE ALPHA / MAIN')
+  const [purpose, setPurpose] = useState('')
+  const [allocatedMaterials, setAllocatedMaterials] = useState<MaterialRow[]>([
+    { itemId: items[0]?.id || '', quantity: '10' },
+  ])
+  const [isSubmitting, setIsSubmitting] = useState(false)
 
   useEffect(() => {
-    if (isEdit && id) {
-      const existing = stockIssues.find((si) => si.id === id)
-      if (existing) {
-        setCode(existing.issueCode)
-        setDraft({
-          issueDate: existing.issueDate,
-          issueType: existing.issueType,
-          projectId: existing.projectId,
-          destinationProjectId: existing.destinationProjectId || '',
-          storageLocation: existing.storageLocation,
-          issueToType: existing.issueToType,
-          contractorId: existing.contractorId || '',
-          contractorName: existing.contractorName || '',
-          workOrderRef: existing.workOrderRef,
-          issuedToPerson: existing.issuedToPerson,
-          issuedToPhone: existing.issuedToPhone,
-          stage: existing.stage,
-          blockOrTower: existing.blockOrTower,
-          indentRef: existing.indentRef,
-          itemId: existing.itemId,
-          itemName: existing.itemName,
-          itemCode: existing.itemCode,
-          category: existing.category,
-          uom: existing.uom,
-          availableStock: existing.availableStock,
-          issueQuantity: String(existing.issueQuantity),
-          unitRate: String(existing.unitRate),
-          chargeableStatus: existing.chargeableStatus,
-          theoreticalConsumption: existing.theoreticalConsumption ? String(existing.theoreticalConsumption) : '',
-          gatePassNumber: existing.gatePassNumber,
-          authorizedBy: existing.authorizedBy,
-          issuedBy: existing.issuedBy,
-          remarks: existing.remarks,
-        })
+    if (existing) {
+      setProjectId(existing.projectId || '')
+      setIssueDate(existing.issueDate || new Date().toISOString().slice(0, 10))
+      setIssuedTo(existing.issuedToPerson || '')
+      setAuthorizedBy(existing.authorizedBy || '')
+      setOriginWarehouse(existing.storageLocation || 'SITE STORE ALPHA / MAIN')
+      setPurpose(existing.purpose || existing.remarks || '')
+
+      if (existing.allocatedMaterials && existing.allocatedMaterials.length > 0) {
+        setAllocatedMaterials(
+          existing.allocatedMaterials.map((m) => ({
+            itemId: m.itemId,
+            quantity: String(m.quantity),
+          })),
+        )
+      } else if (existing.itemId) {
+        setAllocatedMaterials([
+          { itemId: existing.itemId, quantity: String(existing.issueQuantity || 1) },
+        ])
       }
-    }
-  }, [id, isEdit, stockIssues])
-
-  // Computed values
-  const issueQtyNum = Number(draft.issueQuantity) || 0
-  const unitRateNum = Number(draft.unitRate) || 0
-  const totalCost = issueQtyNum * unitRateNum
-  const remainingStock = Math.max(0, draft.availableStock - issueQtyNum)
-
-  // Handle item change: auto-fill item details and live available stock
-  function handleItemChange(itemId: string) {
-    const selected = items.find((i) => i.id === itemId)
-    if (!selected) {
-      setDraft((prev) => ({ ...prev, itemId }))
-      return
-    }
-    setDraft((prev) => ({
-      ...prev,
-      itemId: selected.id,
-      itemName: selected.name,
-      itemCode: selected.itemCode,
-      category: selected.category,
-      uom: selected.uom,
-      availableStock: selected.currentStock,
-      unitRate: String(selected.standardRate),
-    }))
-  }
-
-  // Handle contractor change
-  function handleContractorChange(contractorId: string) {
-    const selected = contractors.find((c) => c.id === contractorId)
-    setDraft((prev) => ({
-      ...prev,
-      contractorId,
-      contractorName: selected ? selected.companyName : '',
-      issuedToPerson: selected ? selected.contactPerson : prev.issuedToPerson,
-      issuedToPhone: selected ? selected.phone : prev.issuedToPhone,
-    }))
-  }
-
-  function validate() {
-    const next: Record<string, string> = {}
-    if (!draft.projectId) next.projectId = 'Project site is required'
-    if (!draft.itemId) next.itemId = 'Material item is required'
-    if (!draft.issueQuantity || Number(draft.issueQuantity) <= 0) {
-      next.issueQuantity = 'Issue quantity must be greater than 0'
-    } else if (Number(draft.issueQuantity) > draft.availableStock && !isEdit) {
-      next.issueQuantity = `Cannot issue more than available stock (${draft.availableStock} ${draft.uom})`
-    }
-    if (draft.issueType === 'Inter-Site Transfer Outward' && !draft.destinationProjectId) {
-      next.destinationProjectId = 'Destination project is required for transfer'
-    }
-    if (!draft.issuedToPerson.trim()) {
-      next.issuedToPerson = 'Recipient name is required'
-    }
-    if (!draft.authorizedBy.trim()) {
-      next.authorizedBy = 'Authorized by (Engineer/PM) is required'
-    }
-    if (!draft.issuedBy.trim()) {
-      next.issuedBy = 'Storekeeper / Issued by is required'
-    }
-    setErrors(next)
-    return Object.keys(next).length === 0
-  }
-
-  function handleSubmit(e: React.FormEvent) {
-    e.preventDefault()
-    if (!validate()) {
-      toast.error('Please check required fields in the form.')
-      return
-    }
-
-    const selectedProject = projects.find((p) => p.id === draft.projectId)
-    const projectName = selectedProject ? selectedProject.name : 'Site'
-    const destProject = projects.find((p) => p.id === draft.destinationProjectId)
-
-    const payload = {
-      issueDate: draft.issueDate,
-      issueType: draft.issueType,
-      projectId: draft.projectId,
-      projectName,
-      destinationProjectId: draft.issueType === 'Inter-Site Transfer Outward' ? draft.destinationProjectId : undefined,
-      destinationProjectName: draft.issueType === 'Inter-Site Transfer Outward' && destProject ? destProject.name : undefined,
-      storageLocation: draft.storageLocation.trim() || 'Central Site Godown',
-      issueToType: draft.issueToType,
-      contractorId: draft.issueToType === 'Contractor' ? draft.contractorId : undefined,
-      contractorName: draft.issueToType === 'Contractor' ? draft.contractorName : undefined,
-      workOrderRef: draft.workOrderRef.trim() || 'WO-DIRECT',
-      issuedToPerson: draft.issuedToPerson.trim(),
-      issuedToPhone: draft.issuedToPhone.trim(),
-      stage: draft.stage.trim() || 'General Construction',
-      blockOrTower: draft.blockOrTower.trim() || 'General Site',
-      indentRef: draft.indentRef.trim() || 'INDENT-VERBAL',
-      itemId: draft.itemId,
-      itemName: draft.itemName,
-      itemCode: draft.itemCode,
-      category: draft.category,
-      uom: draft.uom,
-      availableStock: draft.availableStock,
-      issueQuantity: issueQtyNum,
-      unitRate: unitRateNum,
-      totalCost: Math.round(totalCost * 100) / 100,
-      chargeableStatus: draft.chargeableStatus,
-      theoreticalConsumption: draft.theoreticalConsumption ? Number(draft.theoreticalConsumption) : undefined,
-      gatePassNumber: draft.gatePassNumber.trim(),
-      authorizedBy: draft.authorizedBy.trim(),
-      issuedBy: draft.issuedBy.trim(),
-      remarks: draft.remarks.trim(),
-    }
-
-    if (isEdit && id) {
-      updateStockIssue(id, payload)
-      toast.success(`Stock Issue ${code} updated successfully.`)
     } else {
-      const created = addStockIssue(payload)
-      toast.success(`Stock Issue ${created.issueCode} recorded! Stock deducted by -${issueQtyNum} ${draft.uom}.`)
+      setProjectId(projects[0]?.id || '')
+      setIssueDate(new Date().toISOString().slice(0, 10))
+      const firstEmp = employees[0] ? employees[0].name : 'Patchipala praveen'
+      setIssuedTo(firstEmp)
+      setAuthorizedBy(firstEmp)
+      setOriginWarehouse('SITE STORE ALPHA / MAIN')
+      setPurpose('')
+      setAllocatedMaterials([{ itemId: items[0]?.id || '', quantity: '10' }])
     }
-    navigate('/stock-issues')
+  }, [existing, projects, employees, items])
+
+  const handleAppendResource = () => {
+    const unselected = items.find((i) => !allocatedMaterials.some((m) => m.itemId === i.id))
+    setAllocatedMaterials((prev) => [
+      ...prev,
+      { itemId: unselected ? unselected.id : items[0]?.id || '', quantity: '1' },
+    ])
   }
 
-  if (isEdit && id && !stockIssues.some((si) => si.id === id)) {
-    return (
-      <PageFrame>
-        <ErrorState
-          title="Stock issue voucher not found"
-          description="The requested store issue voucher (SIV) does not exist or has been removed."
-          onRetry={() => navigate('/stock-issues')}
-        />
-      </PageFrame>
+  const handleRemoveResource = (index: number) => {
+    if (allocatedMaterials.length <= 1) return
+    setAllocatedMaterials((prev) => prev.filter((_, idx) => idx !== index))
+  }
+
+  const handleMaterialChange = (index: number, field: keyof MaterialRow, val: string) => {
+    setAllocatedMaterials((prev) =>
+      prev.map((m, idx) => (idx === index ? { ...m, [field]: val } : m)),
     )
+  }
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault()
+
+    const selectedProj = projects.find((p) => p.id === projectId)
+    const validMaterials: AllocatedMaterial[] = []
+
+    for (const row of allocatedMaterials) {
+      const itm = items.find((i) => i.id === row.itemId)
+      const qty = parseFloat(row.quantity) || 0
+      if (!itm) continue
+      if (qty <= 0) {
+        toast.error(`Please enter a valid quantity for ${itm.name}`)
+        return
+      }
+      validMaterials.push({
+        itemId: itm.id,
+        itemName: itm.name,
+        itemCode: itm.itemCode,
+        quantity: qty,
+        unit: itm.uom,
+        availableStock: itm.currentStock,
+      })
+    }
+
+    if (validMaterials.length === 0) {
+      toast.error('Please add at least one material to allocate')
+      return
+    }
+
+    setIsSubmitting(true)
+
+    try {
+      const primaryMaterial = validMaterials[0]
+      const totalCost = validMaterials.reduce((acc, m) => {
+        const itemObj = items.find((i) => i.id === m.itemId)
+        return acc + m.quantity * (itemObj?.standardRate || 100)
+      }, 0)
+
+      const payload = {
+        issueDate,
+        issueType: existing ? existing.issueType : ('Contractor Issue' as const),
+        projectId: selectedProj?.id || 'proj-main',
+        projectName: selectedProj?.name || 'Main Project Site',
+        storageLocation: originWarehouse.trim() || 'SITE STORE ALPHA / MAIN',
+        issueToType: existing ? existing.issueToType : ('Contractor' as const),
+        contractorName: existing?.contractorName || 'Site Sub-Contractor',
+        workOrderRef: existing?.workOrderRef || 'WO-DIRECT-ALLOC',
+        issuedToPerson: issuedTo.trim() || 'Site Supervisor',
+        issuedToPhone: existing?.issuedToPhone || '9876543210',
+        stage: existing?.stage || 'RCC Slab Casting',
+        blockOrTower: existing?.blockOrTower || 'Tower A',
+        indentRef: existing?.indentRef || 'IND-DIRECT',
+        itemId: primaryMaterial.itemId,
+        itemName: primaryMaterial.itemName,
+        itemCode: primaryMaterial.itemCode,
+        category: 'Construction Materials',
+        uom: primaryMaterial.unit || 'Unit',
+        availableStock: primaryMaterial.availableStock || 0,
+        issueQuantity: primaryMaterial.quantity,
+        unitRate: items.find((i) => i.id === primaryMaterial.itemId)?.standardRate || 100,
+        totalCost,
+        chargeableStatus: existing ? existing.chargeableStatus : ('Free Issue (Builder Scope)' as const),
+        gatePassNumber: existing?.gatePassNumber || `GP-OUT-${Date.now().toString().slice(-4)}`,
+        authorizedBy: authorizedBy.trim() || 'Project Manager',
+        issuedBy: authorizedBy.trim() || 'Store Manager',
+        remarks: purpose.trim() || 'Material issued for site operations.',
+        purpose: purpose.trim(),
+        allocatedMaterials: validMaterials,
+      }
+
+      if (existing) {
+        updateStockIssue(existing.id, payload)
+        toast.success(`Stock Issue ${existing.issueCode} updated successfully!`)
+      } else {
+        const newIssue = addStockIssue(payload)
+        toast.success(`Stock Issue ${newIssue.issueCode} created & inventory deducted!`)
+      }
+
+      navigate('/stock-issues')
+    } catch {
+      toast.error('Failed to save stock issue transaction')
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   return (
     <PageFrame>
-      <div className="flex items-center justify-between gap-3 mb-4">
-        <div className="flex items-center gap-3">
-          <button
-            type="button"
-            onClick={() => navigate('/stock-issues')}
-            className="flex h-10 w-10 items-center justify-center rounded-full border border-border bg-card text-foreground transition hover:bg-muted active:scale-95 cursor-pointer"
-          >
-            <ArrowLeft size={18} />
-          </button>
-          <div>
-            <h1 className="text-lg sm:text-xl font-bold tracking-tight text-foreground">
-              {isEdit ? `Edit issue voucher (${code})` : 'Issue stock'}
+      <div className="mx-auto max-w-3xl pb-16">
+        <button
+          onClick={() => navigate('/stock-issues')}
+          className="mb-4 inline-flex items-center gap-1.5 text-xs font-semibold text-neutral-400 hover:text-white transition"
+        >
+          <ArrowLeft className="w-4 h-4" />
+          Back to Stock Issues
+        </button>
+
+        <div className="rounded-2xl border border-neutral-800 bg-[#0e1015] shadow-2xl overflow-hidden">
+          {/* Header */}
+          <div className="px-6 py-5 border-b border-neutral-800/80 bg-[#12141a]">
+            <h1 className="text-lg font-bold text-white tracking-wide">
+              {existing ? 'Update Stock Issue' : 'Add Stock Issue'}
             </h1>
-            <p className="text-xs text-muted-foreground hidden sm:block">
-              Release materials from storage, allocate to site stage, and deduct live inventory
+            <p className="text-xs font-bold text-orange-500 uppercase tracking-wider mt-0.5">
+              {existing ? 'UPDATE EXISTING MATERIAL ALLOCATION' : 'RECORD NEW MATERIAL DISBURSEMENT FROM SITE VAULT'}
             </p>
           </div>
-        </div>
-        <span className="rounded-full bg-primary/10 px-3 py-1 font-mono text-xs font-semibold text-primary">
-          {code}
-        </span>
-      </div>
 
-      <form onSubmit={handleSubmit} className="space-y-5">
-        {/* Section 1: Issue Header & Project Site */}
-        <div className="rounded-2xl border border-border bg-card p-5 shadow-xs">
-          <div className="mb-4 border-b border-border/80 pb-3">
-            <h2 className="text-sm font-bold text-foreground">1. Issue Voucher & Project Origin</h2>
-            <p className="text-xs text-muted-foreground">Voucher code, date of issuance, issue type, and originating site/warehouse.</p>
-          </div>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <Input
-              label="SIV / Issue Code"
-              value={code}
-              readOnly
-              className="bg-muted text-muted-foreground font-mono"
-            />
-            <DateField
-              label="Issue Date *"
-              value={draft.issueDate}
-              onChange={(val) => setDraft((p) => ({ ...p, issueDate: val }))}
-              required
-            />
-            <Select
-              label="Issue Type *"
-              value={draft.issueType}
-              options={ISSUE_TYPE_OPTIONS}
-              onChange={(val) => setDraft((p) => ({ ...p, issueType: val as StockIssueType }))}
-            />
-            <Select
-              label="Origin Project Site *"
-              value={draft.projectId}
-              options={projects.map((p) => ({ value: p.id, label: p.name }))}
-              onChange={(val) => setDraft((p) => ({ ...p, projectId: val }))}
-              error={errors.projectId}
-            />
-          </div>
+          <form onSubmit={handleSubmit} className="p-6 space-y-6">
+            {/* Row 1: Target Project & Issue Date */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="space-y-1.5">
+                <label className="block text-[11px] font-bold tracking-wider text-neutral-300 uppercase">
+                  Target Project *
+                </label>
+                <div className="relative flex items-center bg-[#17191e] border border-neutral-800 rounded-xl px-3.5 py-2.5 focus-within:border-orange-500 transition">
+                  <Building2 className="w-4 h-4 text-orange-500 shrink-0 mr-2.5" />
+                  <select
+                    value={projectId}
+                    onChange={(e) => setProjectId(e.target.value)}
+                    required
+                    className="w-full bg-transparent text-xs text-white focus:outline-none cursor-pointer appearance-none"
+                  >
+                    <option value="" className="bg-[#17191e] text-neutral-400">
+                      Select Project...
+                    </option>
+                    {projects.map((p) => (
+                      <option key={p.id} value={p.id} className="bg-[#17191e] text-white">
+                        {p.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
 
-          <div className="mt-4 grid gap-4 sm:grid-cols-2">
-            <Input
-              label="Yard / Storage Location"
-              placeholder="e.g. Central Warehouse Shed #2, Bay A, or Rebar Yard"
-              value={draft.storageLocation}
-              onChange={(e) => setDraft((p) => ({ ...p, storageLocation: e.target.value }))}
-            />
-            {draft.issueType === 'Inter-Site Transfer Outward' && (
-              <Select
-                label="Destination Project Site *"
-                value={draft.destinationProjectId}
-                options={projects.filter((p) => p.id !== draft.projectId).map((p) => ({ value: p.id, label: p.name }))}
-                onChange={(val) => setDraft((p) => ({ ...p, destinationProjectId: val }))}
-                error={errors.destinationProjectId}
-              />
-            )}
-          </div>
-        </div>
+              <div className="space-y-1.5">
+                <label className="block text-[11px] font-bold tracking-wider text-neutral-300 uppercase">
+                  Issue Date *
+                </label>
+                <div className="relative flex items-center bg-[#17191e] border border-neutral-800 rounded-xl px-3.5 py-2.5 focus-within:border-orange-500 transition">
+                  <Calendar className="w-4 h-4 text-orange-500 shrink-0 mr-2.5" />
+                  <input
+                    type="date"
+                    value={issueDate}
+                    onChange={(e) => setIssueDate(e.target.value)}
+                    required
+                    className="w-full bg-transparent text-xs text-white focus:outline-none [color-scheme:dark]"
+                  />
+                </div>
+              </div>
+            </div>
 
-        {/* Section 2: Recipient & Contractor Allocation */}
-        <div className="rounded-xl border border-border bg-card p-6 shadow-card">
-          <div className="mb-4 border-b border-border pb-3">
-            <h2 className="text-base font-semibold text-foreground">2. Recipient, Contractor & Work Order Allocation</h2>
-            <p className="text-xs text-muted-foreground">Select whether materials are drawn by a contractor, worker gang, or departmental team.</p>
-          </div>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            <Select
-              label="Issue To *"
-              value={draft.issueToType}
-              options={ISSUE_TO_TYPE_OPTIONS}
-              onChange={(val) => setDraft((p) => ({ ...p, issueToType: val as any }))}
-            />
+            {/* Row 2: Issued To (Recipient) & Authorized By (Issuer) */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="space-y-1.5">
+                <label className="block text-[11px] font-bold tracking-wider text-neutral-300 uppercase">
+                  Issued To (Recipient) *
+                </label>
+                <div className="relative flex items-center bg-[#17191e] border border-neutral-800 rounded-xl px-3.5 py-2.5 focus-within:border-orange-500 transition">
+                  <User className="w-4 h-4 text-orange-500 shrink-0 mr-2.5" />
+                  <select
+                    value={issuedTo}
+                    onChange={(e) => setIssuedTo(e.target.value)}
+                    required
+                    className="w-full bg-transparent text-xs text-white focus:outline-none cursor-pointer appearance-none"
+                  >
+                    <option value="" className="bg-[#17191e] text-neutral-400">
+                      Select Recipient...
+                    </option>
+                    {employees.map((emp) => (
+                      <option key={emp.id} value={emp.name} className="bg-[#17191e] text-white">
+                        {emp.name} ({emp.designation || 'Staff'})
+                      </option>
+                    ))}
+                    <option value="Patchipala praveen" className="bg-[#17191e] text-white">
+                      Patchipala praveen (Admin)
+                    </option>
+                  </select>
+                </div>
+              </div>
 
-            {draft.issueToType === 'Contractor' ? (
-              <Select
-                label="Contractor / Agency *"
-                value={draft.contractorId}
-                options={contractors.map((c) => ({ value: c.id, label: `${c.companyName} (${c.category})` }))}
-                onChange={handleContractorChange}
-              />
-            ) : (
-              <Input
-                label="Team / Gang Name"
-                placeholder="e.g. Masonry Gang #2 or In-house Electricals"
-                value={draft.contractorName}
-                onChange={(e) => setDraft((p) => ({ ...p, contractorName: e.target.value }))}
-              />
-            )}
+              <div className="space-y-1.5">
+                <label className="block text-[11px] font-bold tracking-wider text-neutral-300 uppercase">
+                  Authorized By (Issuer) *
+                </label>
+                <div className="relative flex items-center bg-[#17191e] border border-neutral-800 rounded-xl px-3.5 py-2.5 focus-within:border-orange-500 transition">
+                  <User className="w-4 h-4 text-orange-500 shrink-0 mr-2.5" />
+                  <select
+                    value={authorizedBy}
+                    onChange={(e) => setAuthorizedBy(e.target.value)}
+                    required
+                    className="w-full bg-transparent text-xs text-white focus:outline-none cursor-pointer appearance-none"
+                  >
+                    <option value="" className="bg-[#17191e] text-neutral-400">
+                      Select Issuer...
+                    </option>
+                    <option value="Patchipala praveen" className="bg-[#17191e] text-white">
+                      Patchipala praveen (Admin)
+                    </option>
+                    {employees.map((emp) => (
+                      <option key={emp.id} value={emp.name} className="bg-[#17191e] text-white">
+                        {emp.name} ({emp.designation || 'Staff'})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+            </div>
 
-            <Input
-              label="Work Order / Agreement Ref"
-              placeholder="e.g. WO-2025-014 or Civil Tender Clause 4"
-              value={draft.workOrderRef}
-              onChange={(e) => setDraft((p) => ({ ...p, workOrderRef: e.target.value }))}
-            />
-          </div>
+            {/* Row 3: Origin Warehouse / Location */}
+            <div className="space-y-1.5">
+              <label className="block text-[11px] font-bold tracking-wider text-neutral-300 uppercase">
+                Origin Warehouse / Location
+              </label>
+              <div className="relative flex items-center bg-[#17191e] border border-neutral-800 rounded-xl px-3.5 py-2.5 focus-within:border-orange-500 transition">
+                <Warehouse className="w-4 h-4 text-orange-500 shrink-0 mr-2.5" />
+                <input
+                  type="text"
+                  value={originWarehouse}
+                  onChange={(e) => setOriginWarehouse(e.target.value)}
+                  placeholder="SITE STORE ALPHA / MAIN"
+                  className="w-full bg-transparent text-xs text-white placeholder-neutral-500 focus:outline-none"
+                />
+              </div>
+            </div>
 
-          <div className="mt-4 grid gap-4 sm:grid-cols-2">
-            <Input
-              label="Issued To (Person Name) *"
-              placeholder="e.g. Suresh Patel or Ramulu Maistry"
-              value={draft.issuedToPerson}
-              onChange={(e) => setDraft((p) => ({ ...p, issuedToPerson: e.target.value }))}
-              error={errors.issuedToPerson}
-              required
-            />
-            <Input
-              label="Recipient Mobile Phone"
-              placeholder="e.g. 9823011223"
-              value={draft.issuedToPhone}
-              onChange={(e) => setDraft((p) => ({ ...p, issuedToPhone: e.target.value }))}
-            />
-          </div>
-        </div>
-
-        {/* Section 3: Construction Stage & Location */}
-        <div className="rounded-xl border border-border bg-card p-6 shadow-card">
-          <div className="mb-4 border-b border-border pb-3">
-            <h2 className="text-base font-semibold text-foreground">3. Construction Stage, Location & Indent Link</h2>
-            <p className="text-xs text-muted-foreground">Tag material consumption to a specific building floor, tower, wing, and construction activity.</p>
-          </div>
-          <div className="grid gap-4 sm:grid-cols-3">
-            <Select
-              label="Construction Stage *"
-              value={draft.stage}
-              options={CONSTRUCTION_STAGES.map((s) => ({ value: s, label: s }))}
-              onChange={(val) => setDraft((p) => ({ ...p, stage: val }))}
-            />
-            <Input
-              label="Building Block / Tower / Floor *"
-              placeholder="e.g. Tower B - 4th Floor Slab, Villa #12, or Clubhouse"
-              value={draft.blockOrTower}
-              onChange={(e) => setDraft((p) => ({ ...p, blockOrTower: e.target.value }))}
-              required
-            />
-            <Input
-              label="Purchase Request / Indent Ref"
-              placeholder="e.g. PR-2026-0001 or Site Slip #44"
-              value={draft.indentRef}
-              onChange={(e) => setDraft((p) => ({ ...p, indentRef: e.target.value }))}
-            />
-          </div>
-        </div>
-
-        {/* Section 4: Material Item & Quantity Dispensed */}
-        <div className="rounded-xl border border-border bg-card p-6 shadow-card">
-          <div className="mb-4 border-b border-border pb-3">
-            <h2 className="text-base font-semibold text-foreground">4. Material Item, Quantity & Live Stock Consumption</h2>
-            <p className="text-xs text-muted-foreground">Select material from warehouse catalog, check live stock, specify issue quantity, and choose billing terms.</p>
-          </div>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="lg:col-span-2">
-              <Select
-                label="Material Item (Master Catalog) *"
-                value={draft.itemId}
-                options={items.map((i) => ({ value: i.id, label: `${i.name} (${i.itemCode}) • In Stock: ${i.currentStock} ${i.uom}` }))}
-                onChange={handleItemChange}
-                error={errors.itemId}
+            {/* Row 4: Issue Context / Purpose */}
+            <div className="space-y-1.5">
+              <label className="block text-[11px] font-bold tracking-wider text-neutral-300 uppercase">
+                Issue Context / Purpose
+              </label>
+              <textarea
+                rows={3}
+                value={purpose}
+                onChange={(e) => setPurpose(e.target.value)}
+                placeholder="Provide reason or purpose for this material request..."
+                className="w-full bg-[#17191e] border border-neutral-800 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-neutral-500 focus:outline-none focus:border-orange-500 transition"
               />
             </div>
-            <Input
-              label="Unit of Measurement (UOM)"
-              value={draft.uom}
-              readOnly
-              className="bg-muted text-muted-foreground"
-            />
-            <Input
-              label="Unit Valuation Rate (₹) *"
-              type="number"
-              min="0"
-              step="any"
-              value={draft.unitRate}
-              onChange={(e) => setDraft((p) => ({ ...p, unitRate: e.target.value }))}
-            />
-          </div>
 
-          <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <div>
-              <Input
-                label="Current Available Stock"
-                value={`${draft.availableStock} ${draft.uom}`}
-                readOnly
-                className="bg-muted font-bold text-foreground"
-              />
-            </div>
-            <Input
-              label="Quantity to Issue *"
-              type="number"
-              min="0.01"
-              step="any"
-              placeholder="Quantity to dispense"
-              value={draft.issueQuantity}
-              onChange={(e) => setDraft((p) => ({ ...p, issueQuantity: e.target.value }))}
-              error={errors.issueQuantity}
-              required
-            />
-            <Input
-              label="Theoretical Drawing Qty (BBS)"
-              type="number"
-              min="0"
-              step="any"
-              placeholder="Design estimated qty"
-              value={draft.theoreticalConsumption}
-              onChange={(e) => setDraft((p) => ({ ...p, theoreticalConsumption: e.target.value }))}
-            />
-            <Select
-              label="Billing / Scope Terms *"
-              value={draft.chargeableStatus}
-              options={CHARGEABLE_STATUS_OPTIONS}
-              onChange={(val) => setDraft((p) => ({ ...p, chargeableStatus: val as ChargeableStatus }))}
-            />
-          </div>
-
-          {/* Live Inventory Consumption Banner */}
-          <div className="mt-5 rounded-lg border border-primary/20 bg-primary-soft/30 p-4">
-            <div className="grid gap-3 sm:grid-cols-3">
-              <div>
-                <span className="text-xs text-muted-foreground">Material Valuation</span>
-                <p className="text-xl font-bold text-foreground">{formatInr(totalCost)}</p>
-                <span className="text-xs text-muted-foreground">{issueQtyNum} {draft.uom} @ {formatInr(unitRateNum)}</span>
-              </div>
-              <div>
-                <span className="text-xs text-muted-foreground">Stock Reduction</span>
-                <p className="text-xl font-bold text-danger">- {issueQtyNum} {draft.uom}</p>
-                <span className="text-xs text-muted-foreground">Remaining after issue: {remainingStock} {draft.uom}</span>
-              </div>
-              <div>
-                <span className="text-xs text-muted-foreground">Contractor Cost Impact</span>
-                <p className="text-base font-bold text-foreground">{draft.chargeableStatus}</p>
-                <span className="text-xs text-muted-foreground">
-                  {draft.chargeableStatus === 'Chargeable to Contractor' ? 'Will be debited in next RA bill' : 'Free builder material supply'}
+            {/* Section: Allocated Materials */}
+            <div className="pt-2">
+              <div className="flex items-center justify-between pb-2 border-b border-neutral-800">
+                <span className="text-xs font-bold uppercase tracking-wider text-neutral-300">
+                  ALLOCATED MATERIALS
                 </span>
+                <button
+                  type="button"
+                  onClick={handleAppendResource}
+                  className="flex items-center gap-1.5 text-xs font-bold text-orange-500 hover:text-orange-400 uppercase tracking-wider bg-orange-500/10 hover:bg-orange-500/20 px-3 py-1.5 rounded-lg transition"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  APPEND RESOURCE
+                </button>
+              </div>
+
+              <div className="space-y-3 mt-3">
+                {allocatedMaterials.map((row, idx) => (
+                  <div
+                    key={idx}
+                    className="bg-[#14161c] border border-neutral-800/80 rounded-xl p-3 space-y-3"
+                  >
+                    <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
+                      <div className="sm:col-span-8 space-y-1">
+                        <label className="block text-[10px] font-bold uppercase tracking-wider text-neutral-400">
+                          AVAILABLE RESOURCE MATRIX
+                        </label>
+                        <select
+                          value={row.itemId}
+                          onChange={(e) => handleMaterialChange(idx, 'itemId', e.target.value)}
+                          className="w-full bg-[#1b1e26] border border-neutral-800 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-orange-500 transition cursor-pointer"
+                        >
+                          {items.map((i) => (
+                            <option key={i.id} value={i.id} className="bg-[#1b1e26] text-white">
+                              {i.name} ({i.itemCode}) - {i.currentStock.toFixed(2)} {i.uom} in vault
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+
+                      <div className="sm:col-span-3 space-y-1">
+                        <label className="block text-[10px] font-bold uppercase tracking-wider text-neutral-400">
+                          QUANTITY
+                        </label>
+                        <input
+                          type="number"
+                          min="0.01"
+                          step="any"
+                          value={row.quantity}
+                          onChange={(e) => handleMaterialChange(idx, 'quantity', e.target.value)}
+                          className="w-full bg-[#1b1e26] border border-neutral-800 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-orange-500 transition"
+                        />
+                      </div>
+
+                      <div className="sm:col-span-1 flex items-end justify-center pt-3 sm:pt-4">
+                        {allocatedMaterials.length > 1 && (
+                          <button
+                            type="button"
+                            onClick={() => handleRemoveResource(idx)}
+                            className="p-2 text-neutral-400 hover:text-red-400 hover:bg-red-500/10 rounded-lg transition"
+                            title="Remove Material"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                ))}
               </div>
             </div>
-          </div>
-        </div>
 
-        {/* Section 5: Authorization, Gate Pass & Sign-off */}
-        <div className="rounded-xl border border-border bg-card p-6 shadow-card">
-          <div className="mb-4 border-b border-border pb-3">
-            <h2 className="text-base font-semibold text-foreground">5. Authorization, Outward Gate Pass & Site Sign-off</h2>
-            <p className="text-xs text-muted-foreground">Sign-off by Project Manager / Site Engineer, Storekeeper dispatch, and outward gate pass.</p>
-          </div>
-          <div className="grid gap-4 sm:grid-cols-3">
-            <Input
-              label="Authorized By (Project Manager / Engineer) *"
-              placeholder="e.g. Rajesh Kumar (Project Manager)"
-              value={draft.authorizedBy}
-              onChange={(e) => setDraft((p) => ({ ...p, authorizedBy: e.target.value }))}
-              error={errors.authorizedBy}
-              required
-            />
-            <Input
-              label="Issued By (Storekeeper) *"
-              placeholder="e.g. Suresh Babu (Storekeeper)"
-              value={draft.issuedBy}
-              onChange={(e) => setDraft((p) => ({ ...p, issuedBy: e.target.value }))}
-              error={errors.issuedBy}
-              required
-            />
-            <Input
-              label="Outward Gate Pass (OGP No.)"
-              placeholder="e.g. OGP-2026-0044 (if moving off-site)"
-              value={draft.gatePassNumber}
-              onChange={(e) => setDraft((p) => ({ ...p, gatePassNumber: e.target.value }))}
-            />
-          </div>
+            {/* Warning Banner */}
+            <div className="flex items-start gap-3 bg-[#1d1712] border border-amber-900/40 rounded-xl p-3.5">
+              <div className="p-1 rounded-md bg-amber-500/10 text-amber-500 shrink-0 mt-0.5">
+                <AlertTriangle className="w-4 h-4" />
+              </div>
+              <p className="text-xs italic text-amber-200/90 leading-relaxed">
+                Warning: Confirm quantities against site requirements before disbursement. This action reduces live vault inventory.
+              </p>
+            </div>
 
-          <div className="mt-4">
-            <TextArea
-              label="Voucher Remarks / Bar Bending Notes / Wastage Reasons"
-              placeholder="e.g. Issued for 4th slab casting work as per structural drawings REV-03. Scrap ends to be bundled and returned."
-              rows={3}
-              value={draft.remarks}
-              onChange={(e) => setDraft((p) => ({ ...p, remarks: e.target.value }))}
-            />
-          </div>
+            {/* Footer Buttons */}
+            <div className="flex items-center justify-end gap-3 pt-4 border-t border-neutral-800">
+              <button
+                type="button"
+                onClick={() => navigate('/stock-issues')}
+                disabled={isSubmitting}
+                className="px-5 py-2.5 rounded-xl border border-neutral-800 text-xs font-semibold text-neutral-300 hover:bg-neutral-800 transition disabled:opacity-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={isSubmitting}
+                className="flex items-center gap-2 px-6 py-2.5 rounded-xl bg-[#ff5500] hover:bg-[#e64d00] text-white text-xs font-bold uppercase tracking-wider shadow-lg shadow-orange-500/20 transition disabled:opacity-50"
+              >
+                <Check className="w-4 h-4" />
+                {existing ? 'UPDATE ISSUE' : 'ISSUE MATERIAL'}
+              </button>
+            </div>
+          </form>
         </div>
-
-        {/* Sticky Bottom Actions */}
-        <div className="sticky bottom-0 z-20 -mx-4 -mb-4 mt-6 flex items-center gap-3 border-t border-border bg-card/95 px-4 py-3.5 backdrop-blur-md">
-          <button
-            type="button"
-            onClick={() => navigate('/stock-issues')}
-            className="flex-1 min-h-11 sm:min-h-12 rounded-xl sm:rounded-2xl border border-border bg-card font-bold text-xs sm:text-sm text-foreground transition hover:bg-muted active:scale-95 cursor-pointer"
-          >
-            Cancel
-          </button>
-          <button
-            type="submit"
-            className="flex-2 min-h-11 sm:min-h-12 items-center justify-center gap-2 rounded-xl sm:rounded-2xl bg-primary px-5 font-bold text-xs sm:text-sm text-primary-foreground shadow-sm transition hover:opacity-90 active:scale-95 cursor-pointer flex"
-          >
-            <span>{isEdit ? 'Save Changes' : 'Issue stock'}</span>
-            <Check size={16} />
-          </button>
-        </div>
-      </form>
+      </div>
     </PageFrame>
   )
 }

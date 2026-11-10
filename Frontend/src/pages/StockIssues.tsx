@@ -12,8 +12,9 @@ import {
   UserCheck,
 } from 'lucide-react'
 import { useMemo, useState, useEffect } from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
+import { AddStockIssueModal } from '@/components/modals/AddStockIssueModal'
 import { Button } from '@/components/ui/button'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { DetailDrawer, DetailRow } from '@/components/ui/detail-drawer'
@@ -28,7 +29,6 @@ import { formatInr } from '@/lib/format'
 import type { StockIssue } from '@/types'
 
 export function StockIssues() {
-  const navigate = useNavigate()
   const [searchParams, setSearchParams] = useSearchParams()
   const { stockIssues, projects, deleteStockIssue } = useData()
 
@@ -39,6 +39,8 @@ export function StockIssues() {
   const [viewMode, setViewMode] = useState<'table' | 'grid'>('table')
   const [selectedIssue, setSelectedIssue] = useState<StockIssue | null>(null)
   const [deleteTarget, setDeleteTarget] = useState<StockIssue | null>(null)
+  const [isAddModalOpen, setIsAddModalOpen] = useState(false)
+  const [editingIssue, setEditingIssue] = useState<StockIssue | null>(null)
 
   // Handle URL param ?open=id
   const openId = searchParams.get('open')
@@ -112,7 +114,13 @@ export function StockIssues() {
         description="Release materials to contractors, worker gangs, and sub-tasks, monitor construction stage consumption, and deduct site warehouse inventory."
       >
         <div className="flex items-center gap-2">
-          <Button variant="primary" onClick={() => navigate('/stock-issues/new')}>
+          <Button
+            variant="primary"
+            onClick={() => {
+              setEditingIssue(null)
+              setIsAddModalOpen(true)
+            }}
+          >
             <Plus size={16} className="mr-1.5" />
             Issue Material
           </Button>
@@ -239,7 +247,10 @@ export function StockIssues() {
             title="No stock issue vouchers found"
             description={query || projectFilter !== 'all' || typeFilter !== 'all' || chargeFilter !== 'all' ? 'Try adjusting your search terms or filters.' : 'No materials have been issued from the store yet.'}
             actionLabel="Issue Material from Store"
-            onAction={() => navigate('/stock-issues/new')}
+            onAction={() => {
+              setEditingIssue(null)
+              setIsAddModalOpen(true)
+            }}
           />
         </div>
       ) : viewMode === 'table' ? (
@@ -313,7 +324,13 @@ export function StockIssues() {
                         label={`Actions for ${si.issueCode}`}
                         items={[
                           { label: 'View Details', onSelect: () => handleSelectIssue(si) },
-                          { label: 'Edit Voucher', onSelect: () => navigate(`/stock-issues/${si.id}`) },
+                          {
+                            label: 'Edit Allocation',
+                            onSelect: () => {
+                              setEditingIssue(si)
+                              setIsAddModalOpen(true)
+                            },
+                          },
                           {
                             label: 'Delete Voucher',
                             destructive: true,
@@ -515,9 +532,12 @@ export function StockIssues() {
               </Button>
               <Button
                 variant="primary"
-                onClick={() => navigate(`/stock-issues/${selectedIssue.id}`)}
+                onClick={() => {
+                  setEditingIssue(selectedIssue)
+                  setIsAddModalOpen(true)
+                }}
               >
-                Edit Voucher
+                Edit Allocation
               </Button>
             </div>
           </div>
@@ -533,7 +553,23 @@ export function StockIssues() {
         onConfirm={handleDeleteConfirm}
         onClose={() => setDeleteTarget(null)}
       />
-      <Fab label="Stock issue" onClick={() => navigate('/stock-issues/new')} />
+      <Fab
+        label="Stock issue"
+        onClick={() => {
+          setEditingIssue(null)
+          setIsAddModalOpen(true)
+        }}
+      />
+
+      {/* Add / Update Stock Issue Modal */}
+      <AddStockIssueModal
+        open={isAddModalOpen}
+        onClose={() => {
+          setIsAddModalOpen(false)
+          setEditingIssue(null)
+        }}
+        existing={editingIssue}
+      />
     </PageFrame>
   )
 }

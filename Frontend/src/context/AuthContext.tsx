@@ -59,10 +59,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       isTenantUser: Boolean(tenantToken && tenantSlug),
       ready: true,
       login: async (email, password, companySlug) => {
-        // 1. If company slug is provided, attempt live tenant database authentication
-        if (companySlug && companySlug.trim()) {
-          const cleanSlug = companySlug.trim().toLowerCase();
-          const res = await tenantApi.login(cleanSlug, email, password);
+        try {
+          // 1. Authenticate against database; auto-discovering company workspace
+          const res = await tenantApi.login(email, password, companySlug);
+          const cleanSlug = res.company?.slug || companySlug || 'default';
+          const companyName = res.company?.name || cleanSlug;
 
           const roleMapped: RoleName =
             res.user.role === 'COMPANY_ADMIN' ? 'Admin' : 'Project Manager';
@@ -84,6 +85,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
           localStorage.setItem(TENANT_TOKEN_KEY, res.token);
           localStorage.setItem(TENANT_SLUG_KEY, cleanSlug);
+          localStorage.setItem('tenant.company_name', companyName);
           localStorage.setItem(TENANT_USER_KEY, JSON.stringify(tenantAccount));
           sessionStorage.setItem(SESSION_KEY, tenantAccount.id);
 
@@ -92,20 +94,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           setUser(tenantAccount);
 
           return tenantAccount;
+        } catch (apiErr: any) {
+          // If live database authentication returned an error, bubble it up to UI
+          const msg = apiErr?.message;
+          if (msg && !msg.includes('Failed to fetch')) {
+            throw apiErr;
+          }
+
+          // 2. Offline fallback to mock accounts if backend is unreachable
+          const match = users.find(
+            (account) =>
+              account.email.toLowerCase() === email.trim().toLowerCase() && account.password === password
+          );
+          if (!match) throw apiErr;
+
+          sessionStorage.setItem(SESSION_KEY, match.id);
+          setTenantSlug(null);
+          setTenantToken(null);
+          setUser(match);
+          return match;
         }
-
-        // 2. Fallback to mock accounts if no company slug specified
-        const match = users.find(
-          (account) =>
-            account.email.toLowerCase() === email.trim().toLowerCase() && account.password === password
-        );
-        if (!match) return null;
-
-        sessionStorage.setItem(SESSION_KEY, match.id);
-        setUser(match);
-        setTenantSlug(null);
-        setTenantToken(null);
-        return match;
       },
       resetPassword: (email, password) => {
         const match = users.find((account) => account.email.toLowerCase() === email.trim().toLowerCase());

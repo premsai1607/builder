@@ -1,3 +1,4 @@
+import jwt from 'jsonwebtoken';
 import { masterPrisma } from '../database/masterClient.js';
 import { COMPANY_STATUS } from '../config/constants.js';
 import { BadRequestError, NotFoundError, ForbiddenError, AppError } from '../errors/index.js';
@@ -28,7 +29,21 @@ export function extractTenantSlug(req) {
     return headerSlug.trim().toLowerCase();
   }
 
-  // 2. URL params
+  // 2. JWT Authorization token extraction fallback
+  const authHeader = req.headers.authorization;
+  if (authHeader && authHeader.startsWith('Bearer ')) {
+    try {
+      const token = authHeader.split(' ')[1];
+      const decoded = jwt.decode(token);
+      if (decoded?.companySlug) {
+        return decoded.companySlug.toLowerCase().trim();
+      }
+    } catch {
+      // ignore decoding error
+    }
+  }
+
+  // 3. URL params
   if (req.params?.tenantSlug) return req.params.tenantSlug.toLowerCase().trim();
   if (req.params?.companySlug) return req.params.companySlug.toLowerCase().trim();
 

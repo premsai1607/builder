@@ -1,7 +1,7 @@
 import { createContext, useContext, useMemo, useSyncExternalStore, type ReactNode } from 'react'
 import dashboardJson from '@/data/dashboard.json'
 import { db, getSnapshot, subscribe } from '@/lib/db'
-import type { Assignment, Booking, Contractor, Customer, DashboardSeed, Employee, FollowUp, Item, Project, PurchaseRequest, PurchaseRequestStatus, StockEntry, StockIssue, Supplier, Worker } from '@/types'
+import type { Assignment, Booking, Contractor, Customer, DashboardSeed, Employee, Expenditure, FollowUp, Income, Item, Payment, Project, PurchaseRequest, PurchaseRequestStatus, StockEntry, StockIssue, Supplier, Worker } from '@/types'
 
 type DataValue = ReturnType<typeof getSnapshot> & {
   stats: DashboardSeed
@@ -11,6 +11,12 @@ type DataValue = ReturnType<typeof getSnapshot> & {
   addStockIssue: (input: Omit<StockIssue, 'id' | 'issueCode' | 'createdAt'>) => StockIssue
   updateStockIssue: (id: string, input: Partial<Omit<StockIssue, 'id' | 'issueCode'>>) => void
   deleteStockIssue: (id: string) => void
+  addPayment: (input: Omit<Payment, 'id' | 'paymentCode' | 'createdAt'>) => Payment
+  deletePayment: (id: string) => void
+  addIncome: (input: Omit<Income, 'id' | 'incomeCode' | 'createdAt'>) => Income
+  deleteIncome: (id: string) => void
+  addExpenditure: (input: Omit<Expenditure, 'id' | 'expenditureCode' | 'createdAt'>) => Expenditure
+  deleteExpenditure: (id: string) => void
   addPurchaseRequest: (input: Omit<PurchaseRequest, 'id' | 'requestCode' | 'createdAt'>) => PurchaseRequest
   updatePurchaseRequest: (id: string, input: Partial<Omit<PurchaseRequest, 'id' | 'requestCode'>>) => void
   approvePurchaseRequest: (id: string, status?: PurchaseRequestStatus) => void
@@ -69,6 +75,12 @@ export function DataProvider({ children }: { children: ReactNode }) {
       addStockIssue: (input) => db.addStockIssue(input),
       updateStockIssue: (id, input) => db.updateStockIssue(id, input),
       deleteStockIssue: (id) => db.deleteStockIssue(id),
+      addPayment: (input) => db.addPayment(input),
+      deletePayment: (id) => db.deletePayment(id),
+      addIncome: (input) => db.addIncome(input),
+      deleteIncome: (id) => db.deleteIncome(id),
+      addExpenditure: (input) => db.addExpenditure(input),
+      deleteExpenditure: (id) => db.deleteExpenditure(id),
       addPurchaseRequest: (input) => db.addPurchaseRequest(input),
       updatePurchaseRequest: (id, input) => db.updatePurchaseRequest(id, input),
       approvePurchaseRequest: (id, status) => db.approvePurchaseRequest(id, status),

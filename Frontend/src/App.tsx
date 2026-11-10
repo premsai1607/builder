@@ -31,6 +31,9 @@ const StockEntries = lazy(() => import('@/pages/StockEntries').then((module) => 
 const StockEntryForm = lazy(() => import('@/pages/StockEntryForm').then((module) => ({ default: module.StockEntryForm })))
 const StockIssues = lazy(() => import('@/pages/StockIssues').then((module) => ({ default: module.StockIssues })))
 const StockIssueForm = lazy(() => import('@/pages/StockIssueForm').then((module) => ({ default: module.StockIssueForm })))
+const Payments = lazy(() => import('@/pages/Payments').then((module) => ({ default: module.Payments })))
+const Income = lazy(() => import('@/pages/Income').then((module) => ({ default: module.IncomePage })))
+const Expenditure = lazy(() => import('@/pages/Expenditure').then((module) => ({ default: module.ExpenditurePage })))
 const DesignSystem = lazy(() => import('@/pages/DesignSystem').then((module) => ({ default: module.DesignSystem })))
 const SuperAdminLogin = lazy(() => import('@/pages/superadmin/SuperAdminLogin').then((module) => ({ default: module.SuperAdminLogin })))
 const SuperAdminDashboard = lazy(() => import('@/pages/superadmin/SuperAdminDashboard').then((module) => ({ default: module.SuperAdminDashboard })))
@@ -107,6 +110,9 @@ export default function App() {
             <Route path="/stock-issues" element={<StockIssues />} />
             <Route path="/stock-issues/new" element={<StockIssueForm />} />
             <Route path="/stock-issues/:id" element={<StockIssueForm />} />
+            <Route path="/payments" element={<Payments />} />
+            <Route path="/income" element={<Income />} />
+            <Route path="/expenditure" element={<Expenditure />} />
             <Route path="/assign" element={<AssignProject />} />
           </Route>
           <Route path="*" element={<Navigate to="/dashboard" replace />} />

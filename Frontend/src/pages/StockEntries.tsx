@@ -26,6 +26,7 @@ import { StatusChip } from '@/components/ui/status-chip'
 import { useData } from '@/context/DataContext'
 import { formatInr } from '@/lib/format'
 import type { StockEntry } from '@/types'
+import { AddStockEntryModal } from '@/components/modals/AddStockEntryModal'
 
 export function StockEntries() {
   const navigate = useNavigate()
@@ -39,6 +40,7 @@ export function StockEntries() {
   const [viewMode, setViewMode] = useState<'table' | 'grid'>('table')
   const [selectedEntry, setSelectedEntry] = useState<StockEntry | null>(null)
   const [deleteTarget, setDeleteTarget] = useState<StockEntry | null>(null)
+  const [isAddModalOpen, setIsAddModalOpen] = useState(false)
 
   // Handle URL param ?open=id
   const openId = searchParams.get('open')
@@ -111,7 +113,7 @@ export function StockEntries() {
         description="Record physical material receipts at project sites, verify vendor challans against received stock, inspect quality, and update live site inventory."
       >
         <div className="flex items-center gap-2">
-          <Button variant="primary" onClick={() => navigate('/stock-entries/new')}>
+          <Button variant="primary" onClick={() => setIsAddModalOpen(true)}>
             <Plus size={16} className="mr-1.5" />
             Record Stock Entry
           </Button>
@@ -238,7 +240,7 @@ export function StockEntries() {
             title="No stock entries found"
             description={query || projectFilter !== 'all' || typeFilter !== 'all' || qcFilter !== 'all' ? 'Try adjusting your filters or search keywords.' : 'No material goods receipt notes recorded yet.'}
             actionLabel="Record New Stock Entry"
-            onAction={() => navigate('/stock-entries/new')}
+            onAction={() => setIsAddModalOpen(true)}
           />
         </div>
       ) : viewMode === 'table' ? (
@@ -434,22 +436,43 @@ export function StockEntries() {
                 Material & Cost Valuation
               </h4>
               <div className="rounded-xl border border-border bg-card p-4 space-y-2.5">
-                <DetailRow label="Material Item" value={`${selectedEntry.itemName} (${selectedEntry.itemCode})`} />
-                <DetailRow label="Category" value={selectedEntry.category} />
-                <DetailRow label="Challan Dispatched Qty" value={`${selectedEntry.challanQuantity} ${selectedEntry.uom}`} />
-                <DetailRow label="Physical Received Qty" value={`${selectedEntry.receivedQuantity} ${selectedEntry.uom}`} />
-                <DetailRow label="Rejected / Damaged Qty" value={`${selectedEntry.rejectedQuantity} ${selectedEntry.uom}`} />
-                <DetailRow
-                  label="Net Accepted Qty"
-                  value={
-                    <span className="font-bold text-success">
-                      {selectedEntry.acceptedQuantity} {selectedEntry.uom}
-                    </span>
-                  }
-                />
-                <DetailRow label="Unit Rate" value={`${formatInr(selectedEntry.unitRate)} / ${selectedEntry.uom}`} />
-                <DetailRow label="GST Tax" value={`${selectedEntry.taxPercent}% (${formatInr(selectedEntry.taxAmount)})`} />
-                <DetailRow label="Total Landed Value" value={<span className="font-bold text-primary-dark">{formatInr(selectedEntry.totalAmount)}</span>} />
+                {selectedEntry.itemsList && selectedEntry.itemsList.length > 0 ? (
+                  <div>
+                    <div className="space-y-2 mb-3">
+                      {selectedEntry.itemsList.map((item, idx) => (
+                        <div key={idx} className="flex items-center justify-between py-1.5 border-b border-border/40 last:border-b-0 text-xs">
+                          <div>
+                            <p className="font-medium text-foreground">{item.itemName}</p>
+                            <p className="text-[11px] text-muted-foreground">{item.quantity} qty × {formatInr(item.pricePerUnit)}</p>
+                          </div>
+                          <span className="font-semibold text-primary-dark">{formatInr(item.total)}</span>
+                        </div>
+                      ))}
+                    </div>
+                    <div className="border-t border-border pt-2">
+                      <DetailRow label="Total Bill Amount" value={<span className="font-bold text-primary-dark">{formatInr(selectedEntry.totalAmount)}</span>} />
+                    </div>
+                  </div>
+                ) : (
+                  <>
+                    <DetailRow label="Material Item" value={`${selectedEntry.itemName} (${selectedEntry.itemCode})`} />
+                    <DetailRow label="Category" value={selectedEntry.category} />
+                    <DetailRow label="Challan Dispatched Qty" value={`${selectedEntry.challanQuantity} ${selectedEntry.uom}`} />
+                    <DetailRow label="Physical Received Qty" value={`${selectedEntry.receivedQuantity} ${selectedEntry.uom}`} />
+                    <DetailRow label="Rejected / Damaged Qty" value={`${selectedEntry.rejectedQuantity} ${selectedEntry.uom}`} />
+                    <DetailRow
+                      label="Net Accepted Qty"
+                      value={
+                        <span className="font-bold text-success">
+                          {selectedEntry.acceptedQuantity} {selectedEntry.uom}
+                        </span>
+                      }
+                    />
+                    <DetailRow label="Unit Rate" value={`${formatInr(selectedEntry.unitRate)} / ${selectedEntry.uom}`} />
+                    <DetailRow label="GST Tax" value={`${selectedEntry.taxPercent}% (${formatInr(selectedEntry.taxAmount)})`} />
+                    <DetailRow label="Total Landed Value" value={<span className="font-bold text-primary-dark">{formatInr(selectedEntry.totalAmount)}</span>} />
+                  </>
+                )}
               </div>
             </div>
 
@@ -538,7 +561,13 @@ export function StockEntries() {
         onConfirm={handleDeleteConfirm}
         onClose={() => setDeleteTarget(null)}
       />
-      <Fab label="Stock entry" onClick={() => navigate('/stock-entries/new')} />
+      <Fab label="Stock entry" onClick={() => setIsAddModalOpen(true)} />
+
+      {/* Add Stock Entry Modal */}
+      <AddStockEntryModal
+        isOpen={isAddModalOpen}
+        onClose={() => setIsAddModalOpen(false)}
+      />
     </PageFrame>
   )
 }

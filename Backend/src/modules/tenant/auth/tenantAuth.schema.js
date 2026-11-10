@@ -3,7 +3,8 @@ import { z } from 'zod';
 export const tenantLoginSchema = z.object({
   body: z.object({
     email: z.string().email('Valid email is required'),
-    password: z.string().min(1, 'Password is required')
+    password: z.string().min(1, 'Password is required'),
+    companySlug: z.string().optional()
   })
 });
 

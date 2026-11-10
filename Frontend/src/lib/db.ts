@@ -13,7 +13,7 @@ import stockEntriesJson from '@/data/stock-entries.json'
 import stockIssuesJson from '@/data/stock-issues.json'
 import suppliersJson from '@/data/suppliers.json'
 import workersJson from '@/data/workers.json'
-import type { AppNotification, Assignment, Booking, Contractor, Customer, Employee, FollowUp, Item, Project, PurchaseRequest, PurchaseRequestStatus, StockEntry, StockIssue, Supplier, Worker } from '@/types'
+import type { AppNotification, Assignment, Booking, Contractor, Customer, Employee, Expenditure, FollowUp, Income, Item, Payment, Project, PurchaseRequest, PurchaseRequestStatus, StockEntry, StockIssue, Supplier, Worker } from '@/types'
 
 const STORAGE_KEY = 'buildpro.data.v1'
 
@@ -26,6 +26,9 @@ export type Store = {
   purchaseRequests: PurchaseRequest[]
   stockEntries: StockEntry[]
   stockIssues: StockIssue[]
+  payments: Payment[]
+  incomes: Income[]
+  expenditures: Expenditure[]
   customers: Customer[]
   followUps: FollowUp[]
   bookings: Booking[]
@@ -43,6 +46,110 @@ type RemovedEmployee = {
   assignments: Assignment[]
 }
 
+const initialPayments: Payment[] = [
+  {
+    id: 'pay-001',
+    paymentCode: 'PAY-0001',
+    paymentType: 'Supplier',
+    targetAccountId: 'sup-001',
+    targetAccountName: 'UltraTech Cement Ltd (Balaji Traders)',
+    amount: 145000,
+    transactionDate: '2026-11-04',
+    budgetAllocation: 'Skyline Towers',
+    paymentMethod: 'Bank Transfer',
+    transactionNarrative: 'Advance payment for 500 bags OPC 53 grade cement delivery.',
+    createdAt: '2026-11-04',
+  },
+  {
+    id: 'pay-002',
+    paymentCode: 'PAY-0002',
+    paymentType: 'Contractor',
+    targetAccountId: 'cnt-001',
+    targetAccountName: 'Sri Sai Constructions (Ramesh Naidu)',
+    amount: 85000,
+    transactionDate: '2026-11-08',
+    budgetAllocation: 'Green Valley Villas',
+    paymentMethod: 'Bank Transfer',
+    transactionNarrative: 'RA Bill #3 foundation masonry stage disbursement.',
+    createdAt: '2026-11-08',
+  },
+  {
+    id: 'pay-003',
+    paymentCode: 'PAY-0003',
+    paymentType: 'Employee',
+    targetAccountId: 'emp-001',
+    targetAccountName: 'Rajesh Kumar',
+    amount: 45000,
+    transactionDate: '2026-11-01',
+    budgetAllocation: 'General Overhead',
+    paymentMethod: 'Bank Transfer',
+    transactionNarrative: 'Monthly salary disbursement for October 2026.',
+    createdAt: '2026-11-01',
+  },
+]
+
+const initialIncomes: Income[] = [
+  {
+    id: 'inc-001',
+    incomeCode: 'INC-0001',
+    incomeType: 'Booking Income',
+    customerId: 'cust-001',
+    customerName: 'Anand Sharma',
+    projectId: 'proj-001',
+    projectName: 'Skyline Towers',
+    amount: 250000,
+    paymentMethod: 'Bank Transfer',
+    date: '2026-11-02',
+    receivedById: 'emp-001',
+    receivedByName: 'Rajesh Kumar',
+    description: 'Booking token advance for Unit A-402, 3BHK luxury apartment.',
+    createdAt: '2026-11-02',
+  },
+  {
+    id: 'inc-002',
+    incomeCode: 'INC-0002',
+    incomeType: 'Project Income',
+    customerId: 'cust-002',
+    customerName: 'Pooja Reddy',
+    projectId: 'proj-002',
+    projectName: 'Green Valley Villas',
+    amount: 500000,
+    paymentMethod: 'Cheque',
+    date: '2026-11-06',
+    receivedById: 'emp-002',
+    receivedByName: 'Suresh Patel',
+    description: 'Plinth completion milestone payment for Villa #12.',
+    createdAt: '2026-11-06',
+  },
+]
+
+const initialExpenditures: Expenditure[] = [
+  {
+    id: 'exp-001',
+    expenditureCode: 'EXP-0001',
+    employeeId: 'emp-001',
+    employeeName: 'Rajesh Kumar',
+    projectId: 'proj-001',
+    projectName: 'Skyline Towers',
+    amount: 12500,
+    date: '2026-11-05',
+    description: 'Site petty cash expenses: local binding wire, worker hydration & diesel for generator.',
+    createdAt: '2026-11-05',
+  },
+  {
+    id: 'exp-002',
+    expenditureCode: 'EXP-0002',
+    employeeId: 'emp-002',
+    employeeName: 'Suresh Patel',
+    projectId: 'proj-002',
+    projectName: 'Green Valley Villas',
+    amount: 8200,
+    date: '2026-11-07',
+    description: 'Soil testing sample delivery and municipal survey team transport charges.',
+    createdAt: '2026-11-07',
+  },
+]
+
 function seedStore(): Store {
   return {
     employees: employeesJson as Employee[],
@@ -53,6 +160,9 @@ function seedStore(): Store {
     purchaseRequests: purchaseRequestsJson as PurchaseRequest[],
     stockEntries: stockEntriesJson as StockEntry[],
     stockIssues: stockIssuesJson as StockIssue[],
+    payments: initialPayments,
+    incomes: initialIncomes,
+    expenditures: initialExpenditures,
     customers: customersJson as Customer[],
     followUps: followUpsJson as FollowUp[],
     bookings: bookingsJson as Booking[],
@@ -81,6 +191,9 @@ function readStore(): Store {
       purchaseRequests: parsed.purchaseRequests?.length ? parsed.purchaseRequests : seed.purchaseRequests,
       stockEntries: parsed.stockEntries?.length ? parsed.stockEntries : seed.stockEntries,
       stockIssues: parsed.stockIssues?.length ? parsed.stockIssues : seed.stockIssues,
+      payments: parsed.payments?.length ? parsed.payments : seed.payments,
+      incomes: parsed.incomes?.length ? parsed.incomes : seed.incomes,
+      expenditures: parsed.expenditures?.length ? parsed.expenditures : seed.expenditures,
       customers: parsed.customers?.length ? parsed.customers : seed.customers,
       followUps: parsed.followUps?.length ? parsed.followUps : seed.followUps,
       bookings: parsed.bookings?.length ? parsed.bookings : seed.bookings,
@@ -145,6 +258,21 @@ function nextStockEntryCode(stockEntries: StockEntry[]) {
 function nextStockIssueCode(stockIssues: StockIssue[]) {
   const numbers = stockIssues.map((si) => Number(si.issueCode.replace(/\D/g, '')) || 0)
   return `SIV-${String(Math.max(10, ...numbers) + 1).padStart(4, '0')}`
+}
+
+function nextPaymentCode(payments: Payment[]) {
+  const numbers = payments.map((p) => Number(p.paymentCode.replace(/\D/g, '')) || 0)
+  return `PAY-${String(Math.max(10, ...numbers) + 1).padStart(4, '0')}`
+}
+
+function nextIncomeCode(incomes: Income[]) {
+  const numbers = incomes.map((i) => Number(i.incomeCode.replace(/\D/g, '')) || 0)
+  return `INC-${String(Math.max(10, ...numbers) + 1).padStart(4, '0')}`
+}
+
+function nextExpenditureCode(expenditures: Expenditure[]) {
+  const numbers = expenditures.map((e) => Number(e.expenditureCode.replace(/\D/g, '')) || 0)
+  return `EXP-${String(Math.max(10, ...numbers) + 1).padStart(4, '0')}`
 }
 
 function uid(prefix: string) {
@@ -274,6 +402,14 @@ export const db = {
       createdAt: new Date().toISOString().slice(0, 10),
     }
     const updatedItems = state.items.map((item) => {
+      const matchInList = input.itemsList?.find((it) => it.itemId === item.id)
+      if (matchInList) {
+        return {
+          ...item,
+          currentStock: Math.max(0, item.currentStock + matchInList.quantity),
+          standardRate: matchInList.pricePerUnit > 0 ? matchInList.pricePerUnit : item.standardRate,
+        }
+      }
       if (item.id === input.itemId) {
         return {
           ...item,
@@ -347,15 +483,29 @@ export const db = {
       issueCode: nextStockIssueCode(state.stockIssues),
       createdAt: new Date().toISOString().slice(0, 10),
     }
-    const updatedItems = state.items.map((item) => {
-      if (item.id === input.itemId) {
-        return {
-          ...item,
-          currentStock: Math.max(0, item.currentStock - input.issueQuantity),
+    let updatedItems = state.items
+    if (input.allocatedMaterials && input.allocatedMaterials.length > 0) {
+      updatedItems = updatedItems.map((item) => {
+        const mat = input.allocatedMaterials?.find((m) => m.itemId === item.id)
+        if (mat) {
+          return {
+            ...item,
+            currentStock: Math.max(0, item.currentStock - mat.quantity),
+          }
         }
-      }
-      return item
-    })
+        return item
+      })
+    } else {
+      updatedItems = updatedItems.map((item) => {
+        if (item.id === input.itemId) {
+          return {
+            ...item,
+            currentStock: Math.max(0, item.currentStock - input.issueQuantity),
+          }
+        }
+        return item
+      })
+    }
     state = {
       ...state,
       stockIssues: [si, ...state.stockIssues],
@@ -369,20 +519,51 @@ export const db = {
     if (!current) return null
     const next: StockIssue = { ...current, ...patch, id, issueCode: current.issueCode }
     let updatedItems = state.items
-    const oldQty = current.issueQuantity || 0
-    const newQty = next.issueQuantity || 0
-    const diff = newQty - oldQty
-    if (diff !== 0) {
-      updatedItems = updatedItems.map((item) => {
-        if (item.id === next.itemId) {
-          return {
-            ...item,
-            currentStock: Math.max(0, item.currentStock - diff),
+
+    // Handle inventory adjustment
+    if (next.allocatedMaterials && next.allocatedMaterials.length > 0) {
+      // Restore previous allocated materials
+      if (current.allocatedMaterials && current.allocatedMaterials.length > 0) {
+        updatedItems = updatedItems.map((item) => {
+          const oldMat = current.allocatedMaterials?.find((m) => m.itemId === item.id)
+          if (oldMat) {
+            return { ...item, currentStock: item.currentStock + oldMat.quantity }
           }
+          return item
+        })
+      } else {
+        updatedItems = updatedItems.map((item) => {
+          if (item.id === current.itemId) {
+            return { ...item, currentStock: item.currentStock + (current.issueQuantity || 0) }
+          }
+          return item
+        })
+      }
+      // Deduct new allocated materials
+      updatedItems = updatedItems.map((item) => {
+        const newMat = next.allocatedMaterials?.find((m) => m.itemId === item.id)
+        if (newMat) {
+          return { ...item, currentStock: Math.max(0, item.currentStock - newMat.quantity) }
         }
         return item
       })
+    } else {
+      const oldQty = current.issueQuantity || 0
+      const newQty = next.issueQuantity || 0
+      const diff = newQty - oldQty
+      if (diff !== 0) {
+        updatedItems = updatedItems.map((item) => {
+          if (item.id === next.itemId) {
+            return {
+              ...item,
+              currentStock: Math.max(0, item.currentStock - diff),
+            }
+          }
+          return item
+        })
+      }
     }
+
     state = {
       ...state,
       stockIssues: state.stockIssues.map((item) => (item.id === id ? next : item)),
@@ -395,20 +576,99 @@ export const db = {
     const current = state.stockIssues.find((item) => item.id === id)
     let updatedItems = state.items
     if (current) {
-      updatedItems = updatedItems.map((item) => {
-        if (item.id === current.itemId) {
-          return {
-            ...item,
-            currentStock: Math.max(0, item.currentStock + current.issueQuantity),
+      if (current.allocatedMaterials && current.allocatedMaterials.length > 0) {
+        updatedItems = updatedItems.map((item) => {
+          const mat = current.allocatedMaterials?.find((m) => m.itemId === item.id)
+          if (mat) {
+            return {
+              ...item,
+              currentStock: item.currentStock + mat.quantity,
+            }
           }
-        }
-        return item
-      })
+          return item
+        })
+      } else {
+        updatedItems = updatedItems.map((item) => {
+          if (item.id === current.itemId) {
+            return {
+              ...item,
+              currentStock: Math.max(0, item.currentStock + current.issueQuantity),
+            }
+          }
+          return item
+        })
+      }
     }
     state = {
       ...state,
       stockIssues: state.stockIssues.filter((item) => item.id !== id),
       items: updatedItems,
+    }
+    emit()
+  },
+  listPayments: () => [...state.payments],
+  addPayment(input: Omit<Payment, 'id' | 'paymentCode' | 'createdAt'>) {
+    const payment: Payment = {
+      ...input,
+      id: uid('pay'),
+      paymentCode: nextPaymentCode(state.payments),
+      createdAt: new Date().toISOString().slice(0, 10),
+    }
+    state = {
+      ...state,
+      payments: [payment, ...state.payments],
+    }
+    emit()
+    return payment
+  },
+  deletePayment(id: string) {
+    state = {
+      ...state,
+      payments: state.payments.filter((p) => p.id !== id),
+    }
+    emit()
+  },
+  listIncomes: () => [...state.incomes],
+  addIncome(input: Omit<Income, 'id' | 'incomeCode' | 'createdAt'>) {
+    const income: Income = {
+      ...input,
+      id: uid('inc'),
+      incomeCode: nextIncomeCode(state.incomes),
+      createdAt: new Date().toISOString().slice(0, 10),
+    }
+    state = {
+      ...state,
+      incomes: [income, ...state.incomes],
+    }
+    emit()
+    return income
+  },
+  deleteIncome(id: string) {
+    state = {
+      ...state,
+      incomes: state.incomes.filter((i) => i.id !== id),
+    }
+    emit()
+  },
+  listExpenditures: () => [...state.expenditures],
+  addExpenditure(input: Omit<Expenditure, 'id' | 'expenditureCode' | 'createdAt'>) {
+    const exp: Expenditure = {
+      ...input,
+      id: uid('exp'),
+      expenditureCode: nextExpenditureCode(state.expenditures),
+      createdAt: new Date().toISOString().slice(0, 10),
+    }
+    state = {
+      ...state,
+      expenditures: [exp, ...state.expenditures],
+    }
+    emit()
+    return exp
+  },
+  deleteExpenditure(id: string) {
+    state = {
+      ...state,
+      expenditures: state.expenditures.filter((e) => e.id !== id),
     }
     emit()
   },

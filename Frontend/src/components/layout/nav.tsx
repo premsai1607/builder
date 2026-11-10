@@ -60,11 +60,11 @@ export const sidebarGroups: { label: string; items: NavLink[] }[] = [
   {
     label: 'Finance',
     items: [
-      { label: 'Income', icon: Wallet },
-      { label: 'Expenditure', icon: Wallet },
+      { label: 'Income', to: '/income', icon: Wallet },
+      { label: 'Expenditure', to: '/expenditure', icon: Wallet },
       { label: 'Advance', icon: Wallet },
       { label: 'Borrowing', icon: Wallet },
-      { label: 'Payments', icon: Wallet },
+      { label: 'Payments', to: '/payments', icon: Wallet },
     ],
   },
   { label: 'Settings', items: [

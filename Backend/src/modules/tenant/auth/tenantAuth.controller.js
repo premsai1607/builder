@@ -2,12 +2,13 @@ import * as authService from './tenantAuth.service.js';
 
 export async function login(req, res, next) {
   try {
-    const { email, password } = req.body;
+    const { email, password, companySlug } = req.body;
     const ipAddress = req.ip;
 
-    const result = await authService.loginTenantUser(req.tenantDb, req.tenantSlug, {
+    const result = await authService.loginTenantUser({
       email,
       password,
+      companySlug: companySlug || req.headers['x-tenant-slug'] || req.tenantSlug,
       ipAddress
     });
 

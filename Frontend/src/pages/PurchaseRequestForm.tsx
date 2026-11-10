@@ -1,125 +1,134 @@
-import { useState, useEffect } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
-import { toast } from 'sonner'
-import { Button } from '@/components/ui/button'
-import { ErrorState, PageFrame } from '@/components/ui/empty-state'
-import { DateField, Input, TextArea } from '@/components/ui/input'
-import { PageHeader } from '@/components/ui/page-header'
-import { Select } from '@/components/ui/select'
-import { useData } from '@/context/DataContext'
-import { peekPurchaseRequestCode } from '@/lib/db'
-import { formatInr } from '@/lib/format'
-import type { PurchaseRequestPriority, PurchaseRequestStatus } from '@/types'
+import { useState, useEffect } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
+import { toast } from 'sonner';
+import {
+  GitFork,
+  User,
+  AlertTriangle,
+  Calendar,
+  Layers,
+  Plus,
+  Trash2,
+  CheckCircle2,
+  ArrowLeft
+} from 'lucide-react';
+import { ErrorState, PageFrame } from '@/components/ui/empty-state';
+import { useData } from '@/context/DataContext';
+import { useAuth } from '@/context/AuthContext';
+import { peekPurchaseRequestCode } from '@/lib/db';
+import type { PurchaseRequestPriority } from '@/types';
 
-type Draft = {
-  projectId: string
-  requestedBy: string
-  requestDate: string
-  requiredByDate: string
-  priority: PurchaseRequestPriority
-  itemId: string
-  itemName: string
-  uom: string
-  quantity: string
-  estimatedRate: string
-  purpose: string
-  suggestedSupplierId: string
-  deliveryLocation: string
-  status: PurchaseRequestStatus
-  remarks: string
+interface ResourceRow {
+  id: string;
+  itemId: string;
+  itemName: string;
+  quantity: string;
+  unit: string;
+  specifications: string;
 }
 
-const emptyDraft: Draft = {
-  projectId: '',
-  requestedBy: '',
-  requestDate: new Date().toISOString().slice(0, 10),
-  requiredByDate: new Date(Date.now() + 5 * 86400000).toISOString().slice(0, 10),
-  priority: 'High',
-  itemId: '',
-  itemName: '',
-  uom: 'Nos',
-  quantity: '',
-  estimatedRate: '',
-  purpose: '',
-  suggestedSupplierId: '',
-  deliveryLocation: '',
-  status: 'Pending Approval',
-  remarks: '',
-}
+const DEPARTMENTS = [
+  'CONSTRUCTION',
+  'CIVIL',
+  'ELECTRICAL',
+  'PLUMBING',
+  'MECHANICAL',
+  'PROCUREMENT',
+  'FINISHING',
+  'GENERAL'
+];
 
-const priorityOptions: { value: PurchaseRequestPriority; label: string }[] = [
-  { value: 'Urgent', label: 'Urgent (Pour / Casting within 24-48 hrs)' },
-  { value: 'High', label: 'High Priority (Next 3-5 days schedule)' },
-  { value: 'Medium', label: 'Medium (Standard 7-10 days procurement)' },
-  { value: 'Low', label: 'Low (Buffer / advance replenishment)' },
-]
+const PRIORITIES: { value: PurchaseRequestPriority; label: string }[] = [
+  { value: 'Low', label: 'LOW' },
+  { value: 'Medium', label: 'MEDIUM' },
+  { value: 'High', label: 'HIGH' },
+  { value: 'Urgent', label: 'URGENT' }
+];
 
-const statusOptions: { value: PurchaseRequestStatus; label: string }[] = [
-  { value: 'Pending Approval', label: 'Pending Approval (Awaiting PM Review)' },
-  { value: 'Approved', label: 'Approved (Approved for PO)' },
-  { value: 'PO Issued', label: 'PO Issued (Order placed with vendor)' },
-  { value: 'Partially Received', label: 'Partially Received' },
-  { value: 'Completed', label: 'Completed (Fully Received at Site)' },
-  { value: 'Rejected', label: 'Rejected / Deferred' },
-]
+const UNITS = [
+  'Piece',
+  'Nos',
+  'Bags',
+  'Kg',
+  'MT',
+  'Tons',
+  'CFT',
+  'Sq Ft',
+  'Meters',
+  'Liters',
+  'Boxes',
+  'Bundles',
+  'Unit'
+];
 
 export function PurchaseRequestForm() {
-  const { id } = useParams()
-  const isEdit = Boolean(id)
-  const navigate = useNavigate()
-  const { purchaseRequests, projects, items, suppliers, addPurchaseRequest, updatePurchaseRequest } = useData()
+  const { id } = useParams();
+  const isEdit = Boolean(id);
+  const navigate = useNavigate();
+  const { user } = useAuth();
+  const { purchaseRequests, projects, items, employees, addPurchaseRequest, updatePurchaseRequest } = useData();
 
-  const existing = id ? purchaseRequests.find((p) => p.id === id) : undefined
-  const [draft, setDraft] = useState<Draft>(() => {
+  const existing = id ? purchaseRequests.find((p) => p.id === id) : undefined;
+
+  const [targetProjectId, setTargetProjectId] = useState(existing?.projectId || '');
+  const [requestedBy, setRequestedBy] = useState(existing?.requestedBy || user?.name || '');
+  const [priority, setPriority] = useState<PurchaseRequestPriority>(existing?.priority || 'Medium');
+  const [requiredByDate, setRequiredByDate] = useState(() => {
+    if (existing?.requiredByDate) return existing.requiredByDate;
+    const d = new Date();
+    d.setDate(d.getDate() + 5);
+    return d.toISOString().slice(0, 10);
+  });
+  const [departmentScope, setDepartmentScope] = useState(existing?.department || 'CONSTRUCTION');
+
+  const [resources, setResources] = useState<ResourceRow[]>(() => {
+    if (existing?.resources && existing.resources.length > 0) {
+      return existing.resources.map((r, i) => ({
+        id: `res-loaded-${i}`,
+        itemId: r.itemId,
+        itemName: r.itemName,
+        quantity: String(r.quantity),
+        unit: r.unit || 'Piece',
+        specifications: r.specifications || ''
+      }));
+    }
     if (existing) {
-      return {
-        projectId: existing.projectId || '',
-        requestedBy: existing.requestedBy || '',
-        requestDate: existing.requestDate || '',
-        requiredByDate: existing.requiredByDate || '',
-        priority: existing.priority,
-        itemId: existing.itemId || '',
-        itemName: existing.itemName || '',
-        uom: existing.uom || 'Nos',
-        quantity: String(existing.quantity || ''),
-        estimatedRate: String(existing.estimatedRate || ''),
-        purpose: existing.purpose || '',
-        suggestedSupplierId: existing.suggestedSupplierId || '',
-        deliveryLocation: existing.deliveryLocation || '',
-        status: existing.status,
-        remarks: existing.remarks || '',
+      return [
+        {
+          id: 'res-existing-1',
+          itemId: existing.itemId || '',
+          itemName: existing.itemName || '',
+          quantity: String(existing.quantity || '1'),
+          unit: existing.uom || 'Piece',
+          specifications: existing.specifications || ''
+        }
+      ];
+    }
+    return [
+      {
+        id: 'res-1',
+        itemId: '',
+        itemName: '',
+        quantity: '',
+        unit: 'Piece',
+        specifications: ''
       }
-    }
-    return emptyDraft
-  })
-  const [touched, setTouched] = useState(false)
+    ];
+  });
 
-  // Auto-fill Item properties when an item is selected from catalog
-  function handleItemChange(selectedItemId: string) {
-    const selectedItem = items.find((i) => i.id === selectedItemId)
-    if (selectedItem) {
-      setDraft((prev) => ({
-        ...prev,
-        itemId: selectedItem.id,
-        itemName: selectedItem.name,
-        uom: selectedItem.uom,
-        estimatedRate: String(selectedItem.standardRate || ''),
-        suggestedSupplierId: selectedItem.supplierId || prev.suggestedSupplierId,
-      }))
-    } else {
-      setDraft((prev) => ({ ...prev, itemId: selectedItemId }))
-    }
-  }
+  const [motive, setMotive] = useState(existing?.purpose || '');
+  const [error, setError] = useState<string | null>(null);
 
-  // Auto-fill delivery location from project site address
   useEffect(() => {
-    if (!existing && draft.projectId) {
-      const proj = projects.find((p) => p.id === draft.projectId)
-      if (proj && !draft.deliveryLocation) {
-        setDraft((prev) => ({ ...prev, deliveryLocation: `${proj.name} - Site Store & Unloading Bay` }))
-      }
+    if (existing) {
+      setTargetProjectId(existing.projectId || '');
+      setRequestedBy(existing.requestedBy || '');
+      setPriority(existing.priority || 'Medium');
+      setRequiredByDate(existing.requiredByDate || '');
+      setDepartmentScope(existing.department || 'CONSTRUCTION');
+      setMotive(existing.purpose || '');
     }
-  }, [draft.projectId, existing, projects, draft.deliveryLocation])
+  }, [existing]);
 
   if (isEdit && !existing) {
     return (
@@ -130,288 +139,431 @@ export function PurchaseRequestForm() {
           onRetry={() => navigate('/purchase-requests')}
         />
       </PageFrame>
-    )
+    );
   }
 
-  const numericQty = Number(draft.quantity) || 0
-  const numericRate = Number(draft.estimatedRate) || 0
-  const totalCost = numericQty * numericRate
+  const handleAppendResource = () => {
+    setResources((prev) => [
+      ...prev,
+      {
+        id: `res-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
+        itemId: '',
+        itemName: '',
+        quantity: '',
+        unit: 'Piece',
+        specifications: ''
+      }
+    ]);
+  };
 
-  const errors = {
-    projectId: !draft.projectId ? 'Please select a construction project site.' : null,
-    requestedBy: !draft.requestedBy.trim() ? 'Engineer / incharge name is required.' : null,
-    itemName: !draft.itemName.trim() ? 'Material item name is required.' : null,
-    quantity: !numericQty || numericQty <= 0 ? 'Please enter a valid requested quantity.' : null,
-    estimatedRate: !numericRate || numericRate <= 0 ? 'Please enter a valid estimated unit rate.' : null,
-    requiredByDate: !draft.requiredByDate ? 'Delivery target date is required.' : null,
-    purpose: !draft.purpose.trim() ? 'Purpose or stage of construction is required.' : null,
-  }
+  const handleRemoveResource = (rowId: string) => {
+    if (resources.length <= 1) return;
+    setResources((prev) => prev.filter((r) => r.id !== rowId));
+  };
 
-  const show = (field: keyof typeof errors) => (touched ? errors[field] : null)
+  const handleResourceChange = (rowId: string, field: keyof ResourceRow, value: string) => {
+    setResources((prev) =>
+      prev.map((r) => {
+        if (r.id !== rowId) return r;
+        if (field === 'itemId') {
+          const matchedItem = items.find((i) => i.id === value);
+          return {
+            ...r,
+            itemId: value,
+            itemName: matchedItem ? matchedItem.name : value,
+            unit: matchedItem?.uom || r.unit
+          };
+        }
+        return { ...r, [field]: value };
+      })
+    );
+  };
 
-  function save() {
-    setTouched(true)
-    if (Object.values(errors).some(Boolean)) {
-      toast.error('Please resolve the highlighted form errors.')
-      return
+  function handleSave(e: React.FormEvent) {
+    e.preventDefault();
+    setError(null);
+
+    if (!targetProjectId) {
+      setError('Target Project is required');
+      toast.error('Please select a Target Project');
+      return;
     }
 
-    const assignedProject = projects.find((p) => p.id === draft.projectId)
-    const suggestedSupplier = suppliers.find((s) => s.id === draft.suggestedSupplierId)
+    if (!requestedBy.trim()) {
+      setError('Requester is required');
+      toast.error('Please specify who is requesting');
+      return;
+    }
+
+    if (!requiredByDate) {
+      setError('Required by date is required');
+      toast.error('Please specify the required by date');
+      return;
+    }
+
+    const validResources = resources.filter((r) => r.itemName.trim() || r.itemId);
+    if (validResources.length === 0) {
+      setError('Please add at least one resource item');
+      toast.error('Please select at least one material/item resource');
+      return;
+    }
+
+    const assignedProject = projects.find((p) => p.id === targetProjectId);
+    const firstResource = validResources[0];
+    const parsedQty = parseFloat(firstResource.quantity) || 1;
 
     const payload = {
-      projectId: draft.projectId,
-      projectName: assignedProject ? assignedProject.name : 'Unassigned',
-      requestedBy: draft.requestedBy.trim(),
-      requestDate: draft.requestDate,
-      requiredByDate: draft.requiredByDate,
-      priority: draft.priority,
-      itemId: draft.itemId,
-      itemName: draft.itemName.trim(),
-      uom: draft.uom,
-      quantity: numericQty,
-      estimatedRate: numericRate,
-      estimatedCost: totalCost,
-      purpose: draft.purpose.trim(),
-      suggestedSupplierId: draft.suggestedSupplierId,
-      suggestedSupplierName: suggestedSupplier ? suggestedSupplier.vendorName : 'Open Market / To be decided',
-      deliveryLocation: draft.deliveryLocation.trim(),
-      status: draft.status,
-      remarks: draft.remarks.trim(),
-    }
+      projectId: targetProjectId,
+      projectName: assignedProject ? assignedProject.name : 'Unassigned Project',
+      requestedBy: requestedBy.trim(),
+      requestDate: existing ? existing.requestDate : new Date().toISOString().slice(0, 10),
+      requiredByDate,
+      priority,
+      department: departmentScope,
+      itemId: firstResource.itemId || 'itm-custom',
+      itemName: firstResource.itemName || 'Requested Material Resource',
+      uom: firstResource.unit || 'Piece',
+      quantity: parsedQty,
+      estimatedRate: existing ? existing.estimatedRate : 0,
+      estimatedCost: existing ? existing.estimatedCost : 0,
+      purpose: motive.trim() || 'Procurement requisition',
+      suggestedSupplierId: existing?.suggestedSupplierId || '',
+      suggestedSupplierName: existing?.suggestedSupplierName || 'Open Market / Procurement Dept',
+      deliveryLocation: assignedProject ? `${assignedProject.name} Site Yard` : 'Central Store',
+      status: existing ? existing.status : ('Pending Approval' as const),
+      remarks: `Department: ${departmentScope}. ${firstResource.specifications ? `Specs: ${firstResource.specifications}` : ''}`,
+      specifications: firstResource.specifications,
+      resources: validResources.map((r) => ({
+        itemId: r.itemId || 'itm-custom',
+        itemName: r.itemName,
+        quantity: parseFloat(r.quantity) || 1,
+        unit: r.unit,
+        specifications: r.specifications
+      }))
+    };
 
     if (existing) {
-      updatePurchaseRequest(existing.id, payload)
-      toast.success(`Purchase request ${existing.requestCode} updated successfully.`)
+      updatePurchaseRequest(existing.id, payload);
+      toast.success(`Purchase request ${existing.requestCode} updated successfully.`);
     } else {
-      addPurchaseRequest(payload)
-      toast.success(`Purchase request created for ${draft.itemName}.`)
+      addPurchaseRequest(payload);
+      toast.success('Purchase request registered successfully!');
     }
 
-    navigate('/purchase-requests')
+    navigate('/purchase-requests');
   }
 
-  const projectOptions = [
-    { value: '', label: 'Select Project Site' },
-    ...projects.map((p) => ({ value: p.id, label: `${p.name} (${p.status})` })),
-  ]
-
-  const itemOptions = [
-    { value: '', label: 'Select from Catalog or Type Below' },
-    ...items.map((i) => ({ value: i.id, label: `${i.name} [Stock: ${i.currentStock} ${i.uom}]` })),
-  ]
-
-  const supplierOptions = [
-    { value: '', label: 'Open Market / To be decided by procurement' },
-    ...suppliers.map((s) => ({ value: s.id, label: `${s.vendorName} (${s.category})` })),
-  ]
-
-  const codePreview = existing ? existing.requestCode : peekPurchaseRequestCode()
+  const codePreview = existing ? existing.requestCode : peekPurchaseRequestCode();
 
   return (
     <PageFrame>
-      <PageHeader
-        title={isEdit ? `Edit Purchase Request • ${codePreview}` : 'Create Site Purchase Request'}
-        description={`Request Code: ${codePreview} • Raise site material indent, schedule deliveries, and track PM approvals`}
-      >
-        <div className="flex items-center gap-2">
-          <Button variant="secondary" onClick={() => navigate('/purchase-requests')}>
-            Cancel
-          </Button>
-          <Button onClick={save}>
-            {isEdit ? 'Update Request' : 'Submit Request'}
-          </Button>
-        </div>
-      </PageHeader>
+      <div className="mx-auto max-w-2xl py-4 sm:py-8 px-2 sm:px-0">
+        {/* Back Link */}
+        <button
+          type="button"
+          onClick={() => navigate('/purchase-requests')}
+          className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground mb-4 transition cursor-pointer"
+        >
+          <ArrowLeft className="w-3.5 h-3.5" />
+          Back to Purchase Requests
+        </button>
 
-      <div className="mx-auto mt-6 max-w-4xl space-y-6">
-        {/* Section 1: Project Site & Requisitioner */}
-        <section className="rounded-xl border border-border bg-card p-6 shadow-xs">
-          <h2 className="text-base font-semibold text-foreground">Site & Requisition Details</h2>
-          <p className="mt-1 text-xs text-muted-foreground">
-            Construction project site requiring materials, site incharge, timeline, and urgency.
-          </p>
-
-          <div className="mt-5 grid gap-4 sm:grid-cols-2">
-            <Select
-              label="Construction Project Site"
-              value={draft.projectId}
-              onChange={(val) => setDraft((prev) => ({ ...prev, projectId: val }))}
-              options={projectOptions}
-              error={show('projectId')}
-              required
-            />
-
-            <Input
-              label="Requested By (Site Engineer / Storekeeper)"
-              placeholder="e.g. Rajesh Varma (Site Engineer)"
-              value={draft.requestedBy}
-              onChange={(e) => setDraft((prev) => ({ ...prev, requestedBy: e.target.value }))}
-              error={show('requestedBy')}
-              required
-            />
-
-            <DateField
-              label="Indent Request Date"
-              value={draft.requestDate}
-              onChange={(val) => setDraft((prev) => ({ ...prev, requestDate: val }))}
-              required
-            />
-
-            <DateField
-              label="Required By (Delivery Target Date)"
-              value={draft.requiredByDate}
-              onChange={(val) => setDraft((prev) => ({ ...prev, requiredByDate: val }))}
-              error={show('requiredByDate')}
-              required
-            />
-
-            <Select
-              label="Urgency / Priority Level"
-              value={draft.priority}
-              onChange={(val) => setDraft((prev) => ({ ...prev, priority: val as PurchaseRequestPriority }))}
-              options={priorityOptions}
-            />
-
-            <Select
-              label="Approval Status"
-              value={draft.status}
-              onChange={(val) => setDraft((prev) => ({ ...prev, status: val as PurchaseRequestStatus }))}
-              options={statusOptions}
-            />
-          </div>
-        </section>
-
-        {/* Section 2: Material & Estimated Cost */}
-        <section className="rounded-xl border border-border bg-card p-6 shadow-xs">
-          <h2 className="text-base font-semibold text-foreground">Material Item & Required Quantities</h2>
-          <p className="mt-1 text-xs text-muted-foreground">
-            Pick from current materials catalog or enter ad-hoc site requirements.
-          </p>
-
-          <div className="mt-5 grid gap-4 sm:grid-cols-2">
-            <div className="sm:col-span-2">
-              <Select
-                label="Pick from Materials Catalog"
-                value={draft.itemId}
-                onChange={handleItemChange}
-                options={itemOptions}
-              />
-            </div>
-
-            <div className="sm:col-span-2">
-              <Input
-                label="Material / Item Name"
-                placeholder="e.g. UltraTech OPC 53 Grade Cement (50kg Bag)"
-                value={draft.itemName}
-                onChange={(e) => setDraft((prev) => ({ ...prev, itemName: e.target.value }))}
-                error={show('itemName')}
-                required
-              />
-            </div>
-
-            <Input
-              label="Quantity Required"
-              placeholder="e.g. 400"
-              value={draft.quantity}
-              onChange={(e) => setDraft((prev) => ({ ...prev, quantity: e.target.value }))}
-              error={show('quantity')}
-              type="number"
-              min={1}
-              required
-            />
-
-            <Input
-              label="Unit of Measurement (UOM)"
-              placeholder="e.g. Bags, MT, CFT, Nos"
-              value={draft.uom}
-              onChange={(e) => setDraft((prev) => ({ ...prev, uom: e.target.value }))}
-              required
-            />
-
+        {/* Modal-style Form Container matching user design */}
+        <div className="bg-[#101216] border border-neutral-800 rounded-2xl shadow-2xl overflow-hidden text-neutral-100 font-sans">
+          {/* Header */}
+          <div className="px-6 py-5 border-b border-neutral-800/80 flex items-center justify-between">
             <div>
-              <Input
-                label={`Estimated Rate per ${draft.uom || 'Unit'} (₹)`}
-                placeholder="e.g. 385"
-                value={draft.estimatedRate}
-                onChange={(e) => setDraft((prev) => ({ ...prev, estimatedRate: e.target.value }))}
-                error={show('estimatedRate')}
-                type="number"
-                min={0}
-                required
-              />
-            </div>
-
-            {/* Calculated Estimated Indent Budget Banner */}
-            <div className="rounded-lg border border-border bg-muted/40 p-4">
-              <span className="text-xs uppercase tracking-wider text-muted-foreground font-semibold">
-                Estimated Total Indent Cost
-              </span>
-              <div className="text-2xl font-bold text-foreground">
-                {formatInr(totalCost)}
-              </div>
-              <p className="mt-0.5 text-xs text-muted-foreground">
-                {numericQty} {draft.uom} @ {formatInr(numericRate)} each
+              <h1 className="text-lg font-bold tracking-tight text-white">
+                {isEdit ? `Edit Purchase Request • ${codePreview}` : 'Add Purchase Request'}
+              </h1>
+              <p className="text-[10px] font-mono tracking-widest text-neutral-400 uppercase mt-0.5">
+                REGISTER A NEW PROCUREMENT REQUEST
               </p>
             </div>
+            <button
+              type="button"
+              onClick={() => navigate('/purchase-requests')}
+              className="text-xs text-neutral-400 hover:text-white transition cursor-pointer px-3 py-1.5 rounded-lg hover:bg-neutral-800"
+            >
+              Cancel
+            </button>
           </div>
-        </section>
 
-        {/* Section 3: Purpose & Logistics */}
-        <section className="rounded-xl border border-border bg-card p-6 shadow-xs">
-          <h2 className="text-base font-semibold text-foreground">Purpose of Indent & Delivery Logistics</h2>
-          <p className="mt-1 text-xs text-muted-foreground">
-            Stage of construction, specific slab or floor casting, and site delivery unloading bay.
-          </p>
+          {/* Form Body */}
+          <form onSubmit={handleSave} className="p-6 space-y-5">
+            {error && (
+              <div className="p-3 bg-red-500/10 border border-red-500/30 rounded-xl text-xs text-red-400">
+                {error}
+              </div>
+            )}
 
-          <div className="mt-5 grid gap-4 sm:grid-cols-2">
-            <div className="sm:col-span-2">
-              <Input
-                label="Construction Stage / Purpose of Material"
-                placeholder="e.g. Tower A 8th Floor Roof Slab Casting (M30 Mix)"
-                value={draft.purpose}
-                onChange={(e) => setDraft((prev) => ({ ...prev, purpose: e.target.value }))}
-                error={show('purpose')}
-                required
-              />
+            {/* TARGET PROJECT */}
+            <div className="space-y-1.5">
+              <label className="block text-[11px] font-bold tracking-wider text-neutral-300 uppercase">
+                TARGET PROJECT *
+              </label>
+              <div className="relative flex items-center bg-[#17191e] border border-neutral-800 rounded-xl px-3.5 py-2.5 focus-within:border-orange-500 transition">
+                <GitFork className="w-4 h-4 text-orange-500 shrink-0 mr-2.5" />
+                <select
+                  value={targetProjectId}
+                  onChange={(e) => setTargetProjectId(e.target.value)}
+                  required
+                  className="w-full bg-transparent text-xs text-white focus:outline-none cursor-pointer appearance-none"
+                >
+                  <option value="" className="bg-[#17191e] text-neutral-400">
+                    Select Project...
+                  </option>
+                  {projects.map((p) => (
+                    <option key={p.id} value={p.id} className="bg-[#17191e] text-white">
+                      {p.name} ({p.status})
+                    </option>
+                  ))}
+                </select>
+              </div>
             </div>
 
-            <Select
-              label="Suggested / Preferred Vendor"
-              value={draft.suggestedSupplierId}
-              onChange={(val) => setDraft((prev) => ({ ...prev, suggestedSupplierId: val }))}
-              options={supplierOptions}
-            />
+            {/* REQUESTED BY & PRIORITY MATRIX (2 COLUMNS) */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {/* REQUESTED BY */}
+              <div className="space-y-1.5">
+                <label className="block text-[11px] font-bold tracking-wider text-neutral-300 uppercase">
+                  REQUESTED BY *
+                </label>
+                <div className="relative flex items-center bg-[#17191e] border border-neutral-800 rounded-xl px-3.5 py-2.5 focus-within:border-orange-500 transition">
+                  <User className="w-4 h-4 text-orange-500 shrink-0 mr-2.5" />
+                  {employees && employees.length > 0 ? (
+                    <select
+                      value={requestedBy}
+                      onChange={(e) => setRequestedBy(e.target.value)}
+                      required
+                      className="w-full bg-transparent text-xs text-white focus:outline-none cursor-pointer appearance-none"
+                    >
+                      <option value="" className="bg-[#17191e] text-neutral-400">
+                        Select Requester...
+                      </option>
+                      {employees.map((emp) => (
+                        <option key={emp.id} value={emp.name} className="bg-[#17191e] text-white">
+                          {emp.name} ({emp.designation || 'Staff'})
+                        </option>
+                      ))}
+                      {user?.name && !employees.some((e) => e.name === user.name) && (
+                        <option value={user.name} className="bg-[#17191e] text-white">
+                          {user.name} (Current Admin)
+                        </option>
+                      )}
+                    </select>
+                  ) : (
+                    <input
+                      type="text"
+                      value={requestedBy}
+                      onChange={(e) => setRequestedBy(e.target.value)}
+                      placeholder="Select Requester..."
+                      required
+                      className="w-full bg-transparent text-xs text-white placeholder:text-neutral-500 focus:outline-none"
+                    />
+                  )}
+                </div>
+              </div>
 
-            <Input
-              label="Site Delivery & Unloading Point"
-              placeholder="e.g. Tower A Unloading Staging Yard"
-              value={draft.deliveryLocation}
-              onChange={(e) => setDraft((prev) => ({ ...prev, deliveryLocation: e.target.value }))}
-            />
+              {/* PRIORITY MATRIX */}
+              <div className="space-y-1.5">
+                <label className="block text-[11px] font-bold tracking-wider text-neutral-300 uppercase">
+                  PRIORITY MATRIX *
+                </label>
+                <div className="relative flex items-center bg-[#17191e] border border-neutral-800 rounded-xl px-3.5 py-2.5 focus-within:border-orange-500 transition">
+                  <AlertTriangle className="w-4 h-4 text-orange-500 shrink-0 mr-2.5" />
+                  <select
+                    value={priority}
+                    onChange={(e) => setPriority(e.target.value as PurchaseRequestPriority)}
+                    required
+                    className="w-full bg-transparent text-xs font-bold italic text-white focus:outline-none cursor-pointer appearance-none uppercase tracking-wide"
+                  >
+                    {PRIORITIES.map((pr) => (
+                      <option key={pr.value} value={pr.value} className="bg-[#17191e] text-white font-normal not-italic">
+                        {pr.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+            </div>
 
-            <div className="sm:col-span-2">
-              <TextArea
-                label="Engineer Remarks & Justification Notes"
-                placeholder="e.g. Batch test certificates mandatory at gate, concrete pour scheduled for Saturday morning..."
-                value={draft.remarks}
-                onChange={(e) => setDraft((prev) => ({ ...prev, remarks: e.target.value }))}
+            {/* REQUIRED BY DATE & DEPARTMENT SCOPE (2 COLUMNS) */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {/* REQUIRED BY DATE */}
+              <div className="space-y-1.5">
+                <label className="block text-[11px] font-bold tracking-wider text-neutral-300 uppercase">
+                  REQUIRED BY DATE *
+                </label>
+                <div className="relative flex items-center bg-[#17191e] border border-neutral-800 rounded-xl px-3.5 py-2.5 focus-within:border-orange-500 transition">
+                  <Calendar className="w-4 h-4 text-orange-500 shrink-0 mr-2.5" />
+                  <input
+                    type="date"
+                    value={requiredByDate}
+                    onChange={(e) => setRequiredByDate(e.target.value)}
+                    required
+                    className="w-full bg-transparent text-xs text-white focus:outline-none [color-scheme:dark]"
+                  />
+                </div>
+              </div>
+
+              {/* DEPARTMENT SCOPE */}
+              <div className="space-y-1.5">
+                <label className="block text-[11px] font-bold tracking-wider text-neutral-300 uppercase">
+                  DEPARTMENT SCOPE *
+                </label>
+                <div className="relative flex items-center bg-[#17191e] border border-neutral-800 rounded-xl px-3.5 py-2.5 focus-within:border-orange-500 transition">
+                  <Layers className="w-4 h-4 text-orange-500 shrink-0 mr-2.5" />
+                  <select
+                    value={departmentScope}
+                    onChange={(e) => setDepartmentScope(e.target.value)}
+                    required
+                    className="w-full bg-transparent text-xs font-bold text-white focus:outline-none cursor-pointer appearance-none uppercase tracking-wide"
+                  >
+                    {DEPARTMENTS.map((dept) => (
+                      <option key={dept} value={dept} className="bg-[#17191e] text-white font-normal">
+                        {dept}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            {/* REQUIRED RESOURCES SECTION */}
+            <div className="space-y-3 pt-2">
+              <div className="flex items-center justify-between border-t border-neutral-800/80 pt-4">
+                <div className="text-[11px] font-bold tracking-widest text-neutral-400 uppercase flex items-center gap-2">
+                  <span className="w-4 h-[1px] bg-neutral-600 inline-block" />
+                  REQUIRED RESOURCES
+                </div>
+                <button
+                  type="button"
+                  onClick={handleAppendResource}
+                  className="text-[11px] font-bold tracking-wider uppercase text-orange-500 hover:text-orange-400 transition flex items-center gap-1 cursor-pointer"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  APPEND RESOURCE
+                </button>
+              </div>
+
+              {/* Resource Items */}
+              <div className="space-y-3">
+                {resources.map((res) => (
+                  <div
+                    key={res.id}
+                    className="bg-[#17191e] border border-neutral-800 rounded-xl p-3.5 space-y-2.5"
+                  >
+                    {/* Top Row: Item Select, Qty, Unit Select, Delete */}
+                    <div className="flex items-center gap-2.5 flex-wrap sm:flex-nowrap">
+                      {/* Item selector */}
+                      <div className="flex-1 min-w-[160px]">
+                        <select
+                          value={res.itemId}
+                          onChange={(e) => handleResourceChange(res.id, 'itemId', e.target.value)}
+                          className="w-full bg-[#111216] border border-neutral-800 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-orange-500 transition cursor-pointer"
+                        >
+                          <option value="">Select Item...</option>
+                          {items.map((i) => (
+                            <option key={i.id} value={i.id}>
+                              {i.name} ({i.uom})
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+
+                      {/* Qty Input */}
+                      <div className="w-24 shrink-0">
+                        <input
+                          type="number"
+                          min="1"
+                          step="any"
+                          value={res.quantity}
+                          onChange={(e) => handleResourceChange(res.id, 'quantity', e.target.value)}
+                          placeholder="Qty"
+                          required
+                          className="w-full bg-[#111216] border border-neutral-800 rounded-lg px-3 py-2 text-xs text-white placeholder:text-neutral-500 focus:outline-none focus:border-orange-500 transition font-mono"
+                        />
+                      </div>
+
+                      {/* Unit Select */}
+                      <div className="w-28 shrink-0">
+                        <select
+                          value={res.unit}
+                          onChange={(e) => handleResourceChange(res.id, 'unit', e.target.value)}
+                          className="w-full bg-[#111216] border border-neutral-800 rounded-lg px-2.5 py-2 text-xs text-white focus:outline-none focus:border-orange-500 transition cursor-pointer"
+                        >
+                          {UNITS.map((u) => (
+                            <option key={u} value={u}>
+                              {u}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+
+                      {/* Delete button if more than 1 item */}
+                      {resources.length > 1 && (
+                        <button
+                          type="button"
+                          onClick={() => handleRemoveResource(res.id)}
+                          className="p-1.5 text-neutral-500 hover:text-red-400 rounded-lg hover:bg-neutral-800 transition cursor-pointer shrink-0"
+                          title="Remove resource"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      )}
+                    </div>
+
+                    {/* Specifications (Optional) Input */}
+                    <div>
+                      <input
+                        type="text"
+                        value={res.specifications}
+                        onChange={(e) => handleResourceChange(res.id, 'specifications', e.target.value)}
+                        placeholder="Specifications (Optional)"
+                        className="w-full bg-transparent border-b border-neutral-800/80 px-1 py-1 text-xs text-neutral-300 placeholder:text-neutral-600 focus:outline-none focus:border-orange-500 transition italic"
+                      />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* MOTIVE & JUSTIFICATION */}
+            <div className="space-y-1.5 pt-2">
+              <label className="block text-[11px] font-bold tracking-wider text-neutral-300 uppercase">
+                MOTIVE & JUSTIFICATION
+              </label>
+              <textarea
+                value={motive}
+                onChange={(e) => setMotive(e.target.value)}
                 rows={3}
+                placeholder="Provide strategic reason for this PROCUREMENT request..."
+                className="w-full bg-[#17191e] border border-neutral-800 rounded-xl p-3 text-xs text-white placeholder:text-neutral-500 focus:outline-none focus:border-orange-500 transition resize-none font-sans"
               />
             </div>
-          </div>
-        </section>
 
-        {/* Action Buttons */}
-        <div className="flex items-center justify-end gap-3 pt-4 border-t border-border">
-          <Button type="button" variant="secondary" onClick={() => navigate('/purchase-requests')}>
-            Cancel
-          </Button>
-          <Button type="button" onClick={save}>
-            {isEdit ? 'Update Request' : 'Submit Purchase Request'}
-          </Button>
+            {/* Footer Actions */}
+            <div className="pt-4 border-t border-neutral-800/80 flex items-center justify-between gap-3">
+              <button
+                type="button"
+                onClick={() => navigate('/purchase-requests')}
+                className="px-6 py-2.5 rounded-xl bg-neutral-900 border border-neutral-800 text-xs font-semibold text-neutral-300 hover:text-white hover:bg-neutral-800 transition cursor-pointer"
+              >
+                Cancel
+              </button>
+
+              <button
+                type="submit"
+                className="px-6 py-2.5 rounded-xl bg-[#ff5500] hover:bg-[#e04b00] text-white text-xs font-bold uppercase tracking-wider transition cursor-pointer flex items-center gap-2 shadow-lg shadow-orange-600/25 active:scale-98"
+              >
+                <CheckCircle2 className="w-4 h-4" />
+                {isEdit ? 'UPDATE REQUEST' : 'ADD REQUEST'}
+              </button>
+            </div>
+          </form>
         </div>
       </div>
     </PageFrame>
-  )
+  );
 }

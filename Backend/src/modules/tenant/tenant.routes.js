@@ -20,16 +20,16 @@ import * as itemController from './items/items.controller.js';
 
 const router = Router();
 
-// Apply tenant resolution & dynamic database attachment to all tenant routes
-router.use(resolveTenant);
-router.use(attachTenantDb);
-
-// ---------------- Public Tenant Routes (Requires Tenant Context) ----------------
+// ---------------- Public Tenant Auth (No Slug Header Required) ----------------
 router.post(
   '/auth/login',
   validate(authSchemas.tenantLoginSchema),
   authController.login
 );
+
+// Apply tenant resolution & dynamic database attachment to subsequent tenant routes
+router.use(resolveTenant);
+router.use(attachTenantDb);
 
 // ---------------- Protected Tenant Routes (Requires Tenant JWT) ----------------
 router.use(requireTenantAuth);

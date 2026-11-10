@@ -27,6 +27,7 @@ import { useData } from '@/context/DataContext'
 import { formatDate, formatInr } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import type { PurchaseRequestPriority } from '@/types'
+import { AddPurchaseRequestModal } from '@/components/modals/AddPurchaseRequestModal'
 
 const pageSize = 6
 
@@ -50,6 +51,7 @@ export function PurchaseRequests() {
   const [page, setPage] = useState(1)
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [deleteId, setDeleteId] = useState<string | null>(null)
+  const [isAddModalOpen, setIsAddModalOpen] = useState(false)
 
   useEffect(() => {
     const open = params.get('open')
@@ -130,13 +132,13 @@ export function PurchaseRequests() {
         title="Purchase Requests (Site Indents)"
         description="Site engineer material requisitions, procurement approval workflows, and delivery deadlines"
       >
-        <Button onClick={() => navigate('/purchase-requests/new')} className="gap-2">
+        <Button onClick={() => setIsAddModalOpen(true)} className="gap-2">
           <Plus size={16} />
           Raise purchase request
         </Button>
       </PageHeader>
 
-      <Fab label="Raise request" onClick={() => navigate('/purchase-requests/new')} />
+      <Fab label="Raise request" onClick={() => setIsAddModalOpen(true)} />
 
       {/* KPI Highlights */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -306,7 +308,7 @@ export function PurchaseRequests() {
               setStatusFilter('all')
               return
             }
-            navigate('/purchase-requests/new')
+            setIsAddModalOpen(true)
           }}
         />
       ) : mode === 'grid' ? (
@@ -726,6 +728,12 @@ export function PurchaseRequests() {
           }
         }}
         onClose={() => setDeleteId(null)}
+      />
+
+      {/* Add Purchase Request Modal */}
+      <AddPurchaseRequestModal
+        isOpen={isAddModalOpen}
+        onClose={() => setIsAddModalOpen(false)}
       />
     </PageFrame>
   )

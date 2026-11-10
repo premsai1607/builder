@@ -168,26 +168,56 @@ export const tenantApi = {
   },
 
   /**
-   * Login as a company user/admin against that company's dedicated database
+   * Login as a company administrator or user using credentials.
+   * Automatically detects and opens the user's corresponding company workspace!
    */
-  async login(slug: string, email: string, pass: string) {
+  async login(param1: string, param2: string, param3?: string) {
+    let email: string;
+    let password: string;
+    let slug: string | undefined;
+
+    if (param3 !== undefined) {
+      // Legacy signature: login(slug, email, password)
+      slug = param1;
+      email = param2;
+      password = param3;
+    } else {
+      // New unified signature: login(email, password)
+      email = param1;
+      password = param2;
+      slug = undefined;
+    }
+
+    const headers: Record<string, string> = {
+      'Content-Type': 'application/json',
+      ...(slug ? { 'X-Tenant-Slug': slug.toLowerCase().trim() } : {})
+    };
+
     const res = await fetch(`${API_BASE}/api/v1/tenant/auth/login`, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'X-Tenant-Slug': slug.toLowerCase().trim()
-      },
-      body: JSON.stringify({ email: email.trim().toLowerCase(), password: pass })
+      headers,
+      body: JSON.stringify({
+        email: email.trim().toLowerCase(),
+        password,
+        companySlug: slug ? slug.toLowerCase().trim() : undefined
+      })
     });
 
     const data = await res.json().catch(() => null);
     if (!res.ok) {
-      throw new Error(data?.error?.message || data?.message || 'Tenant login failed');
+      throw new Error(data?.error?.message || data?.message || 'Login failed. Please check your credentials.');
     }
 
     return data.data as {
       token: string;
       user: TenantUser;
+      company: {
+        id: string;
+        name: string;
+        slug: string;
+        plan: string;
+        status: string;
+      };
     };
   },
 
