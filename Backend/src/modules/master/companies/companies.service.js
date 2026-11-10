@@ -1,3 +1,4 @@
+import bcrypt from 'bcryptjs';
 import { masterPrisma } from '../../../database/masterClient.js';
 import {
   provisionTenantDatabase,
@@ -336,6 +337,123 @@ export async function deleteCompany(idOrSlug, { dropDatabase = false, adminId, i
   return {
     success: true,
     message: `Company '${company.name}' (${company.slug}) deleted successfully. ${dropDatabase ? 'Database was dropped.' : 'Physical database was preserved.'}`
+  };
+}
+
+export async function listTenantAdmins(idOrSlug) {
+  const company = await findCompanyByIdOrSlug(idOrSlug);
+
+  const admins = await masterPrisma.user.findMany({
+    where: {
+      tenantId: company.id
+    },
+    select: {
+      id: true,
+      tenantId: true,
+      email: true,
+      firstName: true,
+      lastName: true,
+      role: true,
+      status: true,
+      phoneNumber: true,
+      lastLoginAt: true,
+      createdAt: true,
+      updatedAt: true
+    },
+    orderBy: [
+      { role: 'asc' },
+      { createdAt: 'asc' }
+    ]
+  });
+
+  return {
+    company: sanitizeCompany(company),
+    admins
+  };
+}
+
+export async function resetTenantAdminPassword(
+  idOrSlug,
+  userId,
+  password,
+  { adminId, ipAddress, userAgent }
+) {
+  const company = await findCompanyByIdOrSlug(idOrSlug);
+
+  let user = null;
+  if (userId) {
+    user = await masterPrisma.user.findFirst({
+      where: {
+        id: userId,
+        tenantId: company.id
+      }
+    });
+  }
+
+  if (!user) {
+    // Try to find by company's registered adminEmail
+    user = await masterPrisma.user.findFirst({
+      where: {
+        tenantId: company.id,
+        email: company.adminEmail.toLowerCase().trim()
+      }
+    });
+  }
+
+  if (!user) {
+    // Try to find any COMPANY_ADMIN for this tenant
+    user = await masterPrisma.user.findFirst({
+      where: {
+        tenantId: company.id,
+        role: 'COMPANY_ADMIN'
+      }
+    });
+  }
+
+  const passwordHash = await bcrypt.hash(password, 12);
+
+  if (!user) {
+    // If somehow the user record doesn't exist yet, provision it
+    user = await masterPrisma.user.create({
+      data: {
+        tenantId: company.id,
+        email: company.adminEmail.toLowerCase().trim(),
+        passwordHash,
+        firstName: 'Company',
+        lastName: 'Admin',
+        role: 'COMPANY_ADMIN',
+        status: 'ACTIVE'
+      }
+    });
+  } else {
+    user = await masterPrisma.user.update({
+      where: { id: user.id },
+      data: { passwordHash }
+    });
+  }
+
+  await masterPrisma.auditLog.create({
+    data: {
+      action: 'TENANT_ADMIN_PASSWORD_RESET',
+      adminId,
+      companyId: company.id,
+      ipAddress,
+      userAgent,
+      details: {
+        targetUserId: user.id,
+        targetEmail: user.email,
+        companySlug: company.slug
+      }
+    }
+  });
+
+  return {
+    id: user.id,
+    email: user.email,
+    firstName: user.firstName,
+    lastName: user.lastName,
+    role: user.role,
+    updatedAt: user.updatedAt
   };
 }
 

@@ -19,7 +19,7 @@ export function SuperAdminLogin() {
 
   const handleFillDemo = () => {
     setEmail('superadmin@platform.com');
-    setPassword('SuperAdmin@Secure1');
+    setPassword('SuperAdmin@Secure123!');
     setError(null);
   };
 

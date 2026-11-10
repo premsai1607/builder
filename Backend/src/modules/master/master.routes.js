@@ -127,6 +127,27 @@ router.delete(
   companiesController.deleteCompany
 );
 
+// ---------------- Tenant Admins & Password Management ----------------
+router.get(
+  '/companies/:idOrSlug/admins',
+  validate(companiesSchemas.listTenantAdminsSchema),
+  companiesController.listTenantAdmins
+);
+
+router.post(
+  '/companies/:idOrSlug/admins/password',
+  requireSuperAdminRole('SUPER_ADMIN', 'OPERATOR'),
+  validate(companiesSchemas.resetTenantAdminPasswordSchema),
+  companiesController.resetTenantAdminPassword
+);
+
+router.post(
+  '/companies/:idOrSlug/admins/:userId/password',
+  requireSuperAdminRole('SUPER_ADMIN', 'OPERATOR'),
+  validate(companiesSchemas.resetTenantAdminPasswordSchema),
+  companiesController.resetTenantAdminPassword
+);
+
 // Audit Logs
 router.get('/audit-logs', auditController.listLogs);
 

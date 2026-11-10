@@ -5,7 +5,7 @@ let prismaInstance = null;
 
 export function getMasterClient() {
   if (!prismaInstance) {
-    const dbUrl = env.DATABASE_URL || env.MASTER_DATABASE_URL;
+    const dbUrl = env.DATABASE_URL;
     prismaInstance = new PrismaClient({
       datasources: {
         db: {

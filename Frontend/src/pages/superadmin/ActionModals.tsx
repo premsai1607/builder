@@ -10,7 +10,13 @@ import {
   User,
   Mail,
   Lock,
-  Building
+  Building,
+  KeyRound,
+  Eye,
+  EyeOff,
+  Sparkles,
+  CheckCircle2,
+  RefreshCw
 } from 'lucide-react';
 import {
   superAdminApi,
@@ -18,7 +24,8 @@ import {
   type SuperAdminAccount,
   type CreateAdminPayload,
   type UpdateAdminPayload,
-  type UpdateCompanyPayload
+  type UpdateCompanyPayload,
+  type TenantAdminUser
 } from '@/services/superAdminApi';
 import { toast } from 'sonner';
 
@@ -757,3 +764,349 @@ export function DeleteAdminModal({ admin, currentAdminId, isOpen, onClose, onSuc
     </div>
   );
 }
+
+// ============================================================================
+// TENANT ADMINS PASSWORD MANAGEMENT MODAL
+// ============================================================================
+
+interface TenantAdminsModalProps {
+  company: Company | null;
+  isOpen: boolean;
+  onClose: () => void;
+}
+
+export function ManageTenantAdminsModal({ company, isOpen, onClose }: TenantAdminsModalProps) {
+  const [admins, setAdmins] = useState<TenantAdminUser[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [selectedAdmin, setSelectedAdmin] = useState<TenantAdminUser | null>(null);
+  const [newPassword, setNewPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [updating, setUpdating] = useState(false);
+  const [successMessage, setSuccessMessage] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (company && isOpen) {
+      loadAdmins();
+      setSelectedAdmin(null);
+      setNewPassword('');
+      setSuccessMessage(null);
+    }
+  }, [company, isOpen]);
+
+  const loadAdmins = async () => {
+    if (!company) return;
+    setLoading(true);
+    try {
+      const res = await superAdminApi.listTenantAdmins(company.slug);
+      const items = res.data?.admins || [];
+      setAdmins(items);
+      // Auto-select primary admin if available
+      const primary = items.find((a) => a.email.toLowerCase() === company.adminEmail.toLowerCase()) || items[0] || null;
+      if (primary) {
+        setSelectedAdmin(primary);
+      }
+    } catch (err: any) {
+      toast.error(err.message || 'Failed to load company administrators');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const generateRandomPassword = () => {
+    const chars = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789!@#$%&*';
+    let pass = 'Admin!';
+    for (let i = 0; i < 8; i++) {
+      pass += chars.charAt(Math.floor(Math.random() * chars.length));
+    }
+    setNewPassword(pass);
+    setShowPassword(true);
+  };
+
+  const handleResetPassword = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!company) return;
+
+    if (!newPassword || newPassword.length < 8) {
+      toast.error('Password must be at least 8 characters long');
+      return;
+    }
+
+    setUpdating(true);
+    setSuccessMessage(null);
+    try {
+      const targetUserId = selectedAdmin ? selectedAdmin.id : undefined;
+      const res = await superAdminApi.resetTenantAdminPassword(company.slug, newPassword, targetUserId);
+      const userEmail = res.data?.user?.email || selectedAdmin?.email || company.adminEmail;
+      setSuccessMessage(`Password successfully updated for ${userEmail}`);
+      toast.success(`Password successfully changed for ${userEmail}`);
+      loadAdmins();
+    } catch (err: any) {
+      toast.error(err.message || 'Failed to update tenant admin password');
+    } finally {
+      setUpdating(false);
+    }
+  };
+
+  if (!isOpen || !company) return null;
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-background/80 backdrop-blur-sm animate-in fade-in duration-200">
+      <div className="bg-card border border-border rounded-2xl w-full max-w-2xl shadow-xl flex flex-col max-h-[90vh] overflow-hidden text-foreground">
+        {/* Header */}
+        <div className="px-6 py-4 border-b border-border flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="p-2.5 bg-primary/10 border border-primary/20 rounded-xl text-primary">
+              <KeyRound className="w-5 h-5" />
+            </div>
+            <div>
+              <h3 className="text-base font-semibold text-foreground">Tenant Administrators & Passwords</h3>
+              <p className="text-xs text-muted-foreground font-mono">
+                {company.name} &bull; <span className="text-primary font-semibold">{company.slug}</span>
+              </p>
+            </div>
+          </div>
+          <button
+            onClick={onClose}
+            className="p-1.5 text-muted-foreground hover:text-foreground rounded-lg hover:bg-muted transition cursor-pointer"
+          >
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+
+        {/* Content */}
+        <div className="p-6 overflow-y-auto space-y-6">
+          {/* Top Info Banner */}
+          <div className="p-3 bg-muted/40 border border-border rounded-xl text-xs flex items-center justify-between">
+            <div className="space-y-0.5">
+              <span className="text-muted-foreground">Primary Registered Admin: </span>
+              <strong className="text-foreground font-mono">{company.adminEmail}</strong>
+            </div>
+            <button
+              onClick={loadAdmins}
+              disabled={loading}
+              className="flex items-center gap-1.5 text-[11px] text-primary hover:underline font-semibold cursor-pointer"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
+              Refresh
+            </button>
+          </div>
+
+          {/* Administrators List */}
+          <div>
+            <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2 flex items-center justify-between">
+              <span>Tenant Users In Database ({admins.length})</span>
+              <span className="text-[10px] lowercase text-muted-foreground font-normal">
+                Click a user to reset their password
+              </span>
+            </h4>
+
+            {loading ? (
+              <div className="p-6 text-center text-xs text-muted-foreground flex items-center justify-center gap-2">
+                <Loader2 className="w-4 h-4 animate-spin text-primary" />
+                <span>Loading tenant administrators...</span>
+              </div>
+            ) : admins.length === 0 ? (
+              <div className="p-4 bg-muted/20 border border-border rounded-xl text-xs text-center text-muted-foreground space-y-2">
+                <p>No tenant user account explicitly created yet in the database.</p>
+                <p className="text-[11px]">
+                  You can set a password below to immediately provision and activate the primary admin account (
+                  <strong className="text-foreground">{company.adminEmail}</strong>).
+                </p>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                {admins.map((adm) => {
+                  const isPrimary = adm.email.toLowerCase() === company.adminEmail.toLowerCase();
+                  const isSelected = selectedAdmin?.id === adm.id;
+                  return (
+                    <div
+                      key={adm.id}
+                      onClick={() => {
+                        setSelectedAdmin(adm);
+                        setSuccessMessage(null);
+                      }}
+                      className={`p-3 rounded-xl border text-left cursor-pointer transition flex flex-col justify-between ${
+                        isSelected
+                          ? 'border-primary bg-primary/5 ring-1 ring-primary'
+                          : 'border-border bg-card hover:bg-muted/30'
+                      }`}
+                    >
+                      <div className="flex items-start justify-between gap-2 mb-1.5">
+                        <div className="flex items-center gap-2 min-w-0">
+                          <div className="w-7 h-7 rounded-lg bg-primary/10 text-primary flex items-center justify-center text-xs font-bold uppercase shrink-0">
+                            {adm.firstName?.[0] || 'A'}
+                          </div>
+                          <div className="min-w-0">
+                            <div className="text-xs font-semibold text-foreground truncate">
+                              {adm.firstName} {adm.lastName}
+                            </div>
+                            <div className="text-[11px] font-mono text-muted-foreground truncate">
+                              {adm.email}
+                            </div>
+                          </div>
+                        </div>
+                        {isSelected && (
+                          <span className="shrink-0 text-primary">
+                            <CheckCircle2 className="w-4 h-4" />
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="flex items-center gap-1.5 mt-2 flex-wrap">
+                        {isPrimary && (
+                          <span className="px-1.5 py-0.5 rounded text-[9px] font-semibold bg-primary/15 text-primary border border-primary/20">
+                            PRIMARY
+                          </span>
+                        )}
+                        <span className="px-1.5 py-0.5 rounded text-[9px] font-semibold bg-muted border border-border text-foreground">
+                          {adm.role}
+                        </span>
+                        <span
+                          className={`px-1.5 py-0.5 rounded text-[9px] font-semibold ${
+                            adm.status === 'ACTIVE'
+                              ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
+                              : 'bg-muted text-muted-foreground'
+                          }`}
+                        >
+                          {adm.status}
+                        </span>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          {/* Reset Password Form */}
+          <form onSubmit={handleResetPassword} className="p-4 bg-muted/30 border border-border rounded-xl space-y-4">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <Lock className="w-4 h-4 text-primary" />
+                <h4 className="text-xs font-semibold text-foreground">
+                  {selectedAdmin ? (
+                    <>
+                      Change Password for:{' '}
+                      <span className="text-primary font-mono">{selectedAdmin.email}</span>
+                    </>
+                  ) : (
+                    <>
+                      Change Password for Primary Admin:{' '}
+                      <span className="text-primary font-mono">{company.adminEmail}</span>
+                    </>
+                  )}
+                </h4>
+              </div>
+
+              <button
+                type="button"
+                onClick={generateRandomPassword}
+                className="flex items-center gap-1 text-[11px] text-primary hover:underline font-semibold cursor-pointer"
+              >
+                <Sparkles className="w-3.5 h-3.5" />
+                Generate Password
+              </button>
+            </div>
+
+            {successMessage && (
+              <div className="p-3 bg-emerald-500/10 border border-emerald-500/20 rounded-xl text-xs text-emerald-600 dark:text-emerald-400 flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 shrink-0" />
+                <span>{successMessage}</span>
+              </div>
+            )}
+
+            <div className="space-y-1.5">
+              <label className="block text-xs font-semibold text-foreground">New Password</label>
+              <div className="relative">
+                <input
+                  type={showPassword ? 'text' : 'password'}
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  placeholder="Enter new administrator password (min 8 characters)"
+                  className="w-full bg-background border border-input rounded-xl px-3 py-2 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary pr-10 font-mono transition"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer p-1"
+                >
+                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
+              </div>
+              <p className="text-[10px] text-muted-foreground">
+                Minimum 8 characters. Tenant admin can immediately log in with this new password.
+              </p>
+            </div>
+
+            {/* Quick Presets */}
+            <div className="flex items-center gap-2 text-[11px] text-muted-foreground">
+              <span>Quick Presets:</span>
+              <button
+                type="button"
+                onClick={() => {
+                  setNewPassword('Admin@Secure123!');
+                  setShowPassword(true);
+                }}
+                className="px-2 py-0.5 rounded bg-muted hover:bg-muted/80 text-foreground font-mono text-[10px] border border-border cursor-pointer"
+              >
+                Admin@Secure123!
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setNewPassword('Builder@Admin2026!');
+                  setShowPassword(true);
+                }}
+                className="px-2 py-0.5 rounded bg-muted hover:bg-muted/80 text-foreground font-mono text-[10px] border border-border cursor-pointer"
+              >
+                Builder@Admin2026!
+              </button>
+            </div>
+
+            <div className="pt-2 flex justify-between items-center border-t border-border">
+              <a
+                href={`/login?slug=${company.slug}&email=${encodeURIComponent(
+                  selectedAdmin?.email || company.adminEmail
+                )}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-xs text-primary hover:underline font-semibold flex items-center gap-1"
+              >
+                Test In Tenant Login &rarr;
+              </a>
+
+              <button
+                type="submit"
+                disabled={updating || !newPassword || newPassword.length < 8}
+                className="px-4 py-2 bg-primary hover:bg-primary/90 disabled:opacity-50 text-primary-foreground text-xs font-semibold rounded-xl flex items-center gap-1.5 shadow-sm transition cursor-pointer"
+              >
+                {updating ? (
+                  <>
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    Updating Password...
+                  </>
+                ) : (
+                  <>
+                    <KeyRound className="w-3.5 h-3.5" />
+                    Set New Password
+                  </>
+                )}
+              </button>
+            </div>
+          </form>
+        </div>
+
+        {/* Footer */}
+        <div className="px-6 py-4 border-t border-border flex justify-end">
+          <button
+            onClick={onClose}
+            className="px-4 py-2 text-xs font-semibold bg-muted hover:bg-muted/80 text-foreground rounded-xl transition cursor-pointer"
+          >
+            Close
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+

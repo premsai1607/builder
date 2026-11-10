@@ -1,14 +1,15 @@
 import { useEffect, useState } from 'react';
-import { X, Database, Server, Users, FolderKanban, Building, Activity, RefreshCw } from 'lucide-react';
+import { X, Database, Server, Users, FolderKanban, Building, Activity, RefreshCw, KeyRound } from 'lucide-react';
 import { superAdminApi, type Company } from '@/services/superAdminApi';
 
 interface Props {
   company: Company | null;
   isOpen: boolean;
   onClose: () => void;
+  onOpenTenantAdmins?: () => void;
 }
 
-export function CompanyDetailsModal({ company, isOpen, onClose }: Props) {
+export function CompanyDetailsModal({ company, isOpen, onClose, onOpenTenantAdmins }: Props) {
   const [details, setDetails] = useState<any>(null);
   const [loading, setLoading] = useState(false);
 
@@ -144,17 +145,35 @@ export function CompanyDetailsModal({ company, isOpen, onClose }: Props) {
           )}
 
           {/* Administrative Metadata */}
-          <div className="text-xs text-muted-foreground space-y-1 bg-muted/20 p-3 rounded-xl border border-border">
-            <p>
-              Primary Admin: <span className="text-foreground font-medium">{company.adminEmail}</span>
-            </p>
-            <p>
-              Plan: <span className="text-foreground font-semibold">{company.plan}</span> (Max users:{' '}
-              {company.maxUsers})
-            </p>
-            <p>
-              Provisioned At: <span className="text-foreground">{new Date(company.createdAt).toLocaleString()}</span>
-            </p>
+          <div className="text-xs text-muted-foreground space-y-2 bg-muted/20 p-3.5 rounded-xl border border-border">
+            <div className="flex items-center justify-between">
+              <div>
+                <p>
+                  Primary Admin: <span className="text-foreground font-medium">{company.adminEmail}</span>
+                </p>
+                <p>
+                  Plan: <span className="text-foreground font-semibold">{company.plan}</span> (Max users:{' '}
+                  {company.maxUsers})
+                </p>
+                <p>
+                  Provisioned At: <span className="text-foreground">{new Date(company.createdAt).toLocaleString()}</span>
+                </p>
+              </div>
+
+              {onOpenTenantAdmins && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    onClose();
+                    onOpenTenantAdmins();
+                  }}
+                  className="px-3 py-1.5 bg-primary/10 hover:bg-primary/20 text-primary border border-primary/20 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer shrink-0"
+                >
+                  <KeyRound className="w-3.5 h-3.5" />
+                  Change Password
+                </button>
+              )}
+            </div>
           </div>
         </div>
 

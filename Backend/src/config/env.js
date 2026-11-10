@@ -13,10 +13,8 @@ const envSchema = z.object({
   PG_USER: z.string().default('postgres'),
   PG_PASSWORD: z.string().default('postgres'),
 
-  // Single Unified Database
-  DATABASE_URL: z.string().optional(),
-  MASTER_DATABASE_URL: z.string().optional(),
-  TENANT_DATABASE_URL: z.string().optional(),
+  // Single Database URL
+  DATABASE_URL: z.string().min(1, 'DATABASE_URL is required'),
 
   // JWT
   MASTER_JWT_SECRET: z.string().min(16, 'MASTER_JWT_SECRET must be at least 16 characters'),

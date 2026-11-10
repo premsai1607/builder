@@ -110,6 +110,20 @@ export interface AuditLog {
   company?: { id: string; name: string; slug: string; status: string } | null;
 }
 
+export interface TenantAdminUser {
+  id: string;
+  tenantId: string;
+  email: string;
+  firstName: string;
+  lastName: string;
+  role: string;
+  status: string;
+  phoneNumber?: string | null;
+  lastLoginAt?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export const superAdminApi = {
   async login(email: string, password: string) {
     const res = await fetch(`${API_BASE}/api/v1/master/auth/login`, {
@@ -322,6 +336,47 @@ export const superAdminApi = {
       status: string;
       latencyMs?: number;
       error?: string;
+    }>(res);
+  },
+
+  async listTenantAdmins(companyIdOrSlug: string) {
+    const res = await fetch(
+      `${API_BASE}/api/v1/master/companies/${encodeURIComponent(companyIdOrSlug)}/admins`,
+      {
+        headers: getMasterHeaders()
+      }
+    );
+    return handleResponse<{
+      success: boolean;
+      data: {
+        company: Company;
+        admins: TenantAdminUser[];
+      };
+    }>(res);
+  },
+
+  async resetTenantAdminPassword(companyIdOrSlug: string, password: string, userId?: string) {
+    const endpoint = userId
+      ? `${API_BASE}/api/v1/master/companies/${encodeURIComponent(companyIdOrSlug)}/admins/${encodeURIComponent(userId)}/password`
+      : `${API_BASE}/api/v1/master/companies/${encodeURIComponent(companyIdOrSlug)}/admins/password`;
+
+    const res = await fetch(endpoint, {
+      method: 'POST',
+      headers: getMasterHeaders(),
+      body: JSON.stringify({ password, userId })
+    });
+    return handleResponse<{
+      success: boolean;
+      message: string;
+      data: {
+        user: {
+          id: string;
+          email: string;
+          firstName: string;
+          lastName: string;
+          role: string;
+        };
+      };
     }>(res);
   }
 };

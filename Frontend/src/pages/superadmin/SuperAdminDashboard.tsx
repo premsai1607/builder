@@ -21,7 +21,8 @@ import {
   UserPlus,
   User,
   UserCheck,
-  UserX
+  UserX,
+  KeyRound
 } from 'lucide-react';
 import { useSuperAdmin } from '@/context/SuperAdminContext';
 import {
@@ -38,7 +39,8 @@ import {
   EditCompanyModal,
   CreateAdminModal,
   EditAdminModal,
-  DeleteAdminModal
+  DeleteAdminModal,
+  ManageTenantAdminsModal
 } from './ActionModals';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
@@ -81,6 +83,7 @@ export function SuperAdminDashboard() {
   const [isEditCompanyOpen, setIsEditCompanyOpen] = useState(false);
   const [isSuspendOpen, setIsSuspendOpen] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
+  const [isTenantAdminsOpen, setIsTenantAdminsOpen] = useState(false);
 
   // Modals for Admins
   const [isCreateAdminOpen, setIsCreateAdminOpen] = useState(false);
@@ -713,6 +716,18 @@ export function SuperAdminDashboard() {
                                   <Eye className="w-4 h-4" />
                                 </button>
 
+                                {/* Change Tenant Admin Password */}
+                                <button
+                                  onClick={() => {
+                                    setSelectedCompany(company);
+                                    setIsTenantAdminsOpen(true);
+                                  }}
+                                  className="p-1.5 text-primary hover:text-primary/90 hover:bg-primary/10 rounded-lg transition cursor-pointer"
+                                  title="Change Tenant Admin Password"
+                                >
+                                  <KeyRound className="w-4 h-4" />
+                                </button>
+
                                 {/* Edit Company */}
                                 <button
                                   onClick={() => {
@@ -1188,6 +1203,13 @@ export function SuperAdminDashboard() {
         company={selectedCompany}
         isOpen={isDetailsOpen}
         onClose={() => setIsDetailsOpen(false)}
+        onOpenTenantAdmins={() => setIsTenantAdminsOpen(true)}
+      />
+
+      <ManageTenantAdminsModal
+        company={selectedCompany}
+        isOpen={isTenantAdminsOpen}
+        onClose={() => setIsTenantAdminsOpen(false)}
       />
 
       <EditCompanyModal

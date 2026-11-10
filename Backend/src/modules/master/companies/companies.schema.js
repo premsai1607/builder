@@ -76,3 +76,21 @@ export const deleteCompanySchema = z.object({
     dropDatabase: z.enum(['true', 'false']).default('false')
   })
 });
+
+export const listTenantAdminsSchema = z.object({
+  params: z.object({
+    idOrSlug: z.string().min(1)
+  })
+});
+
+export const resetTenantAdminPasswordSchema = z.object({
+  params: z.object({
+    idOrSlug: z.string().min(1),
+    userId: z.string().min(1).optional()
+  }),
+  body: z.object({
+    password: z.string().min(8, 'Password must be at least 8 characters'),
+    userId: z.string().optional()
+  })
+});
+

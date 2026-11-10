@@ -113,3 +113,39 @@ export async function deleteCompany(req, res, next) {
     next(err);
   }
 }
+
+export async function listTenantAdmins(req, res, next) {
+  try {
+    const result = await companyService.listTenantAdmins(req.params.idOrSlug);
+    res.status(200).json({
+      success: true,
+      data: result
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function resetTenantAdminPassword(req, res, next) {
+  try {
+    const result = await companyService.resetTenantAdminPassword(
+      req.params.idOrSlug,
+      req.params.userId || req.body?.userId,
+      req.body.password,
+      {
+        adminId: req.superAdmin.id,
+        ipAddress: req.ip,
+        userAgent: req.headers['user-agent']
+      }
+    );
+
+    res.status(200).json({
+      success: true,
+      message: `Password successfully updated for tenant admin (${result.email})`,
+      data: { user: result }
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
