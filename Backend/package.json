@@ -12,6 +12,7 @@
     "prisma:tenant:generate": "prisma generate --schema=./prisma/schema.prisma",
     "prisma:master:push": "prisma db push --schema=./prisma/schema.prisma",
     "seed:master": "node src/scripts/seedMaster.js",
+    "db:clean": "node src/scripts/cleanDatabase.js",
     "migrate:tenants": "node src/scripts/migrateAllTenants.js",
     "test": "node src/scripts/testTenantFlow.js",
     "postinstall": "npm run prisma:generate"
