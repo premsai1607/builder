@@ -29,6 +29,9 @@ export function Login() {
         setCompanies(list);
         if (!companySlug && list.length > 0) {
           setCompanySlug(list[0].slug);
+          if (!email) {
+            setEmail(`admin@${list[0].slug}.com`);
+          }
         }
       } catch (err) {
         console.warn('Could not fetch public companies:', err);
@@ -132,7 +135,12 @@ export function Login() {
             <div className="space-y-1.5">
               <select
                 value={companySlug}
-                onChange={(e) => setCompanySlug(e.target.value)}
+                onChange={(e) => {
+                  setCompanySlug(e.target.value);
+                  if (e.target.value) {
+                    setEmail(`admin@${e.target.value}.com`);
+                  }
+                }}
                 className="w-full h-11 rounded-full border border-input bg-background px-4 py-1 text-xs sm:text-sm shadow-xs focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition cursor-pointer"
               >
                 <option value="">-- Select Company or Type Custom Slug --</option>
