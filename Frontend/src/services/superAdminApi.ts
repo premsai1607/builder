@@ -23,6 +23,42 @@ async function handleResponse<T>(res: Response): Promise<T> {
   return data;
 }
 
+export interface SuperAdminAccount {
+  id: string;
+  email: string;
+  name: string;
+  role: 'SUPER_ADMIN' | 'OPERATOR' | 'AUDITOR';
+  isActive: boolean;
+  lastLoginAt?: string | null;
+  createdAt: string;
+  updatedAt: string;
+  _count?: { auditLogs: number };
+}
+
+export interface CreateAdminPayload {
+  name: string;
+  email: string;
+  password: string;
+  role?: 'SUPER_ADMIN' | 'OPERATOR' | 'AUDITOR';
+  isActive?: boolean;
+}
+
+export interface UpdateAdminPayload {
+  name?: string;
+  email?: string;
+  password?: string;
+  role?: 'SUPER_ADMIN' | 'OPERATOR' | 'AUDITOR';
+  isActive?: boolean;
+}
+
+export interface UpdateCompanyPayload {
+  name?: string;
+  description?: string;
+  adminEmail?: string;
+  plan?: 'STARTER' | 'PROFESSIONAL' | 'ENTERPRISE';
+  maxUsers?: number;
+}
+
 export interface SuperAdminUser {
   id: string;
   email: string;
@@ -141,6 +177,73 @@ export const superAdminApi = {
       message: string;
       data: { company: Company; initialAdmin: any };
     }>(res);
+  },
+
+  async updateCompany(idOrSlug: string, payload: UpdateCompanyPayload) {
+    const res = await fetch(`${API_BASE}/api/v1/master/companies/${encodeURIComponent(idOrSlug)}`, {
+      method: 'PATCH',
+      headers: getMasterHeaders(),
+      body: JSON.stringify(payload)
+    });
+    return handleResponse<{
+      success: boolean;
+      message: string;
+      data: { company: Company };
+    }>(res);
+  },
+
+  // ---------------- Super Admin Users CRUD ----------------
+  async listAdmins(params: { page?: number; limit?: number; search?: string; role?: string; isActive?: boolean } = {}) {
+    const url = new URL(`${API_BASE}/api/v1/master/admins`);
+    if (params.page) url.searchParams.set('page', String(params.page));
+    if (params.limit) url.searchParams.set('limit', String(params.limit));
+    if (params.search) url.searchParams.set('search', params.search);
+    if (params.role) url.searchParams.set('role', params.role);
+    if (params.isActive !== undefined) url.searchParams.set('isActive', String(params.isActive));
+
+    const res = await fetch(url.toString(), {
+      headers: getMasterHeaders()
+    });
+    return handleResponse<{
+      success: boolean;
+      data: {
+        items: SuperAdminAccount[];
+        meta: { total: number; page: number; limit: number; totalPages: number };
+      };
+    }>(res);
+  },
+
+  async getAdmin(id: string) {
+    const res = await fetch(`${API_BASE}/api/v1/master/admins/${encodeURIComponent(id)}`, {
+      headers: getMasterHeaders()
+    });
+    return handleResponse<{ success: boolean; data: { admin: SuperAdminAccount } }>(res);
+  },
+
+  async createAdmin(payload: CreateAdminPayload) {
+    const res = await fetch(`${API_BASE}/api/v1/master/admins`, {
+      method: 'POST',
+      headers: getMasterHeaders(),
+      body: JSON.stringify(payload)
+    });
+    return handleResponse<{ success: boolean; message: string; data: { admin: SuperAdminAccount } }>(res);
+  },
+
+  async updateAdmin(id: string, payload: UpdateAdminPayload) {
+    const res = await fetch(`${API_BASE}/api/v1/master/admins/${encodeURIComponent(id)}`, {
+      method: 'PATCH',
+      headers: getMasterHeaders(),
+      body: JSON.stringify(payload)
+    });
+    return handleResponse<{ success: boolean; message: string; data: { admin: SuperAdminAccount } }>(res);
+  },
+
+  async deleteAdmin(id: string) {
+    const res = await fetch(`${API_BASE}/api/v1/master/admins/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+      headers: getMasterHeaders()
+    });
+    return handleResponse<{ success: boolean; message: string }>(res);
   },
 
   async suspendCompany(idOrSlug: string, reason: string) {

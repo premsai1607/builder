@@ -213,6 +213,7 @@ export async function updateCompany(idOrSlug, data, { adminId, ipAddress, userAg
     data: {
       name: data.name !== undefined ? data.name : undefined,
       description: data.description !== undefined ? data.description : undefined,
+      adminEmail: data.adminEmail !== undefined ? data.adminEmail.toLowerCase().trim() : undefined,
       plan: data.plan !== undefined ? data.plan : undefined,
       maxUsers: data.maxUsers !== undefined ? data.maxUsers : undefined
     }

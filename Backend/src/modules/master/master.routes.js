@@ -6,6 +6,8 @@ import * as masterAuthSchemas from './auth/masterAuth.schema.js';
 import * as companiesController from './companies/companies.controller.js';
 import * as companiesSchemas from './companies/companies.schema.js';
 import * as auditController from './audit/audit.controller.js';
+import * as adminsController from './admins/admins.controller.js';
+import * as adminsSchemas from './admins/admins.schema.js';
 
 import { masterPrisma } from '../../database/masterClient.js';
 
@@ -41,6 +43,40 @@ router.post(
   '/auth/change-password',
   validate(masterAuthSchemas.changePasswordSchema),
   masterAuthController.changePassword
+);
+
+// ---------------- Super Admin Management (CRUD) ----------------
+router.post(
+  '/admins',
+  requireSuperAdminRole('SUPER_ADMIN'),
+  validate(adminsSchemas.createAdminSchema),
+  adminsController.createAdmin
+);
+
+router.get(
+  '/admins',
+  validate(adminsSchemas.listAdminsQuerySchema),
+  adminsController.listAdmins
+);
+
+router.get(
+  '/admins/:id',
+  validate(adminsSchemas.adminIdParamSchema),
+  adminsController.getAdmin
+);
+
+router.patch(
+  '/admins/:id',
+  requireSuperAdminRole('SUPER_ADMIN'),
+  validate(adminsSchemas.updateAdminSchema),
+  adminsController.updateAdmin
+);
+
+router.delete(
+  '/admins/:id',
+  requireSuperAdminRole('SUPER_ADMIN'),
+  validate(adminsSchemas.adminIdParamSchema),
+  adminsController.deleteAdmin
 );
 
 // Company Management

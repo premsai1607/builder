@@ -1,34 +1,49 @@
 import { useState, useEffect } from 'react';
-import { Navigate, Link } from 'react-router-dom';
+import { Link, Navigate } from 'react-router-dom';
 import {
-  Shield,
-  Database,
   Building2,
+  Server,
   Plus,
-  Search,
   RefreshCw,
-  LogOut,
-  ExternalLink,
+  Search,
   CheckCircle2,
   AlertTriangle,
-  Clock,
   Trash2,
   Eye,
-  Server,
+  Shield,
   ChevronLeft,
   ChevronRight,
+  Database,
+  Clock,
   Menu,
-  X
+  X,
+  Edit,
+  UserPlus,
+  User,
+  UserCheck,
+  UserX
 } from 'lucide-react';
 import { useSuperAdmin } from '@/context/SuperAdminContext';
-import { superAdminApi, type Company, type AuditLog } from '@/services/superAdminApi';
+import {
+  superAdminApi,
+  type Company,
+  type AuditLog,
+  type SuperAdminAccount
+} from '@/services/superAdminApi';
 import { ProvisionCompanyModal } from './ProvisionCompanyModal';
 import { CompanyDetailsModal } from './CompanyDetailsModal';
-import { SuspendCompanyModal, DeleteCompanyModal } from './ActionModals';
+import {
+  SuspendCompanyModal,
+  DeleteCompanyModal,
+  EditCompanyModal,
+  CreateAdminModal,
+  EditAdminModal,
+  DeleteAdminModal
+} from './ActionModals';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 
-type ActiveTab = 'companies' | 'health' | 'audit';
+type ActiveTab = 'companies' | 'admins' | 'health' | 'audit';
 
 export function SuperAdminDashboard() {
   const { admin, logout } = useSuperAdmin();
@@ -41,6 +56,13 @@ export function SuperAdminDashboard() {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
+  // Super Admins state
+  const [admins, setAdmins] = useState<SuperAdminAccount[]>([]);
+  const [adminsLoading, setAdminsLoading] = useState(false);
+  const [adminSearch, setAdminSearch] = useState('');
+  const [adminRoleFilter, setAdminRoleFilter] = useState('');
+  const [adminStatusFilter, setAdminStatusFilter] = useState('');
+
   // Health state
   const [masterHealth, setMasterHealth] = useState<{
     status: string;
@@ -52,12 +74,19 @@ export function SuperAdminDashboard() {
   const [auditLogs, setAuditLogs] = useState<AuditLog[]>([]);
   const [auditLoading, setAuditLoading] = useState(false);
 
-  // Modals
+  // Modals for Companies
   const [isProvisionOpen, setIsProvisionOpen] = useState(false);
   const [selectedCompany, setSelectedCompany] = useState<Company | null>(null);
   const [isDetailsOpen, setIsDetailsOpen] = useState(false);
+  const [isEditCompanyOpen, setIsEditCompanyOpen] = useState(false);
   const [isSuspendOpen, setIsSuspendOpen] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
+
+  // Modals for Admins
+  const [isCreateAdminOpen, setIsCreateAdminOpen] = useState(false);
+  const [selectedAdmin, setSelectedAdmin] = useState<SuperAdminAccount | null>(null);
+  const [isEditAdminOpen, setIsEditAdminOpen] = useState(false);
+  const [isDeleteAdminOpen, setIsDeleteAdminOpen] = useState(false);
 
   if (!admin) {
     return <Navigate to="/superadmin/login" replace />;
@@ -69,12 +98,14 @@ export function SuperAdminDashboard() {
     fetchMasterHealth();
   }, [statusFilter]);
 
-  // Load audit logs when switching to audit tab
+  // Load data when tab changes
   useEffect(() => {
-    if (tab === 'audit') {
+    if (tab === 'admins') {
+      fetchAdmins();
+    } else if (tab === 'audit') {
       fetchAuditLogs();
     }
-  }, [tab]);
+  }, [tab, adminRoleFilter, adminStatusFilter]);
 
   async function fetchCompanies() {
     setLoading(true);
@@ -92,12 +123,42 @@ export function SuperAdminDashboard() {
     }
   }
 
+  async function fetchAdmins() {
+    setAdminsLoading(true);
+    try {
+      const res = await superAdminApi.listAdmins({
+        search: adminSearch || undefined,
+        role: adminRoleFilter || undefined,
+        isActive:
+          adminStatusFilter === 'active'
+            ? true
+            : adminStatusFilter === 'inactive'
+            ? false
+            : undefined,
+        limit: 100
+      });
+      setAdmins(res.data.items);
+    } catch (err: any) {
+      toast.error(err.message || 'Failed to load super admins');
+    } finally {
+      setAdminsLoading(false);
+    }
+  }
+
   async function fetchMasterHealth() {
     try {
       const res = await superAdminApi.getMasterHealth();
-      setMasterHealth(res);
+      setMasterHealth({
+        status: res.status,
+        latencyMs: res.latencyMs,
+        activeTenants: res.activeTenants
+      });
     } catch {
-      setMasterHealth({ status: 'DOWN', latencyMs: 0, activeTenants: 0 });
+      setMasterHealth({
+        status: 'DOWN',
+        latencyMs: -1,
+        activeTenants: 0
+      });
     }
   }
 
@@ -113,52 +174,67 @@ export function SuperAdminDashboard() {
     }
   }
 
-  async function handleActivate(comp: Company) {
+  const handleActivate = async (company: Company) => {
     try {
-      await superAdminApi.activateCompany(comp.slug);
-      toast.success(`Company "${comp.name}" activated`);
+      await superAdminApi.activateCompany(company.slug);
+      toast.success(`Company "${company.name}" activated`);
       fetchCompanies();
     } catch (err: any) {
       toast.error(err.message || 'Failed to activate company');
     }
-  }
+  };
 
   const activeCount = companies.filter((c) => c.status === 'ACTIVE').length;
   const suspendedCount = companies.filter((c) => c.status === 'SUSPENDED').length;
+  const activeAdminsCount = admins.filter((a) => a.isActive).length;
 
   return (
     <div className="min-h-screen bg-background text-foreground flex">
       {/* ============================================================== */}
-      {/* DESKTOP SIDEBAR (Admin UI Style)                                */}
+      {/* SIDEBAR                                                        */}
       {/* ============================================================== */}
       <aside
         className={cn(
-          'sticky top-0 hidden h-screen shrink-0 flex-col border-r border-border bg-card transition-[width] duration-200 lg:flex z-30',
-          sidebarCollapsed ? 'w-[76px]' : 'w-64'
+          'hidden lg:flex flex-col border-r border-border bg-card transition-all duration-300 relative shrink-0',
+          sidebarCollapsed ? 'w-20' : 'w-64'
         )}
       >
-        {/* Brand Header */}
-        <div className={cn('flex h-14 items-center gap-3 px-4 border-b border-border', sidebarCollapsed && 'justify-center px-2')}>
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-xs font-bold text-primary-foreground shadow-xs">
-            BP
-          </span>
-          {sidebarCollapsed ? null : (
-            <div>
-              <span className="block text-sm font-semibold tracking-tight">BuildPro</span>
-              <span className="block text-[11px] text-muted-foreground font-mono">Master Console</span>
+        {/* Brand / Logo */}
+        <div className="h-16 border-b border-border flex items-center px-4 justify-between">
+          <div className="flex items-center gap-3 overflow-hidden">
+            <div className="w-10 h-10 rounded-2xl bg-primary flex items-center justify-center text-primary-foreground font-black text-sm tracking-widest shadow-sm shrink-0">
+              BA
             </div>
-          )}
+            {!sidebarCollapsed && (
+              <div className="leading-tight truncate">
+                <span className="font-bold text-sm tracking-tight text-foreground block">
+                  BuildPro
+                </span>
+                <span className="text-[10px] font-semibold text-primary block uppercase tracking-wider">
+                  Super Admin
+                </span>
+              </div>
+            )}
+          </div>
+          <button
+            onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
+            className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition cursor-pointer"
+            title={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+          >
+            {sidebarCollapsed ? <ChevronRight size={16} /> : <ChevronLeft size={16} />}
+          </button>
         </div>
 
-        {/* Sidebar Nav Items */}
-        <nav className="flex-1 space-y-5 overflow-y-auto px-3 py-4" aria-label="Super Admin Navigation">
+        {/* Navigation Links */}
+        <div className="flex-1 px-3 py-4 space-y-6 overflow-y-auto">
           <div>
             {!sidebarCollapsed && (
               <p className="px-3 pb-1.5 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
-                Fleet Management
+                Platform Control
               </p>
             )}
             <ul className="space-y-1">
+              {/* Companies Tab */}
               <li>
                 <button
                   type="button"
@@ -176,10 +252,14 @@ export function SuperAdminDashboard() {
                   {!sidebarCollapsed && (
                     <div className="flex items-center justify-between flex-1">
                       <span>Companies</span>
-                      <span className={cn(
-                        'text-[10px] px-1.5 py-0.5 rounded-full font-mono',
-                        tab === 'companies' ? 'bg-primary-foreground/20 text-primary-foreground' : 'bg-muted text-muted-foreground'
-                      )}>
+                      <span
+                        className={cn(
+                          'text-[10px] px-1.5 py-0.5 rounded-full font-mono',
+                          tab === 'companies'
+                            ? 'bg-primary-foreground/20 text-primary-foreground'
+                            : 'bg-muted text-muted-foreground'
+                        )}
+                      >
                         {companies.length}
                       </span>
                     </div>
@@ -187,6 +267,40 @@ export function SuperAdminDashboard() {
                 </button>
               </li>
 
+              {/* Super Admins Tab */}
+              <li>
+                <button
+                  type="button"
+                  onClick={() => setTab('admins')}
+                  className={cn(
+                    'flex min-h-10 w-full items-center gap-3 rounded-xl px-3 text-xs font-medium transition-colors cursor-pointer',
+                    tab === 'admins'
+                      ? 'bg-primary text-primary-foreground font-semibold shadow-xs'
+                      : 'text-muted-foreground hover:bg-muted hover:text-foreground',
+                    sidebarCollapsed && 'justify-center px-0'
+                  )}
+                  title="Super Admins Management"
+                >
+                  <Shield size={18} />
+                  {!sidebarCollapsed && (
+                    <div className="flex items-center justify-between flex-1">
+                      <span>Super Admins</span>
+                      <span
+                        className={cn(
+                          'text-[10px] px-1.5 py-0.5 rounded-full font-mono',
+                          tab === 'admins'
+                            ? 'bg-primary-foreground/20 text-primary-foreground'
+                            : 'bg-muted text-muted-foreground'
+                        )}
+                      >
+                        {admins.length}
+                      </span>
+                    </div>
+                  )}
+                </button>
+              </li>
+
+              {/* Fleet Health Tab */}
               <li>
                 <button
                   type="button"
@@ -205,6 +319,7 @@ export function SuperAdminDashboard() {
                 </button>
               </li>
 
+              {/* Audit Trail Tab */}
               <li>
                 <button
                   type="button"
@@ -241,86 +356,53 @@ export function SuperAdminDashboard() {
                   )}
                   title="Company Admins"
                 >
-                  <Shield size={18} />
-                  {!sidebarCollapsed && <span>Company Admins</span>}
-                </Link>
-              </li>
-
-              <li>
-                <Link
-                  to="/login"
-                  className={cn(
-                    'flex min-h-10 w-full items-center gap-3 rounded-xl px-3 text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground transition-colors',
-                    sidebarCollapsed && 'justify-center px-0'
-                  )}
-                  title="Tenant Portal Login"
-                >
-                  <ExternalLink size={18} />
-                  {!sidebarCollapsed && <span>Tenant Portal</span>}
+                  <User size={18} />
+                  {!sidebarCollapsed && <span>Tenant Admins</span>}
                 </Link>
               </li>
             </ul>
           </div>
-        </nav>
+        </div>
 
-        {/* Super Admin User Info & Collapse Toggle */}
-        <div className="border-t border-border p-3 space-y-2">
-          {!sidebarCollapsed ? (
-            <div className="flex items-center justify-between p-2 rounded-xl bg-muted/50 border border-border">
-              <div className="flex items-center gap-2 overflow-hidden">
-                <div className="h-8 w-8 rounded-lg bg-primary/10 border border-primary/20 text-primary flex items-center justify-center shrink-0">
-                  <Shield className="w-4 h-4" />
-                </div>
-                <div className="truncate">
-                  <p className="text-xs font-semibold text-foreground truncate">{admin.name}</p>
-                  <p className="text-[10px] text-muted-foreground font-mono truncate">{admin.email}</p>
-                </div>
-              </div>
-              <button
-                onClick={logout}
-                className="p-1.5 text-muted-foreground hover:text-destructive rounded-lg hover:bg-muted transition cursor-pointer"
-                title="Sign Out"
-              >
-                <LogOut className="w-4 h-4" />
-              </button>
-            </div>
-          ) : (
-            <div className="flex flex-col items-center gap-2">
-              <button
-                onClick={logout}
-                className="p-2 text-muted-foreground hover:text-destructive rounded-lg hover:bg-muted transition cursor-pointer"
-                title="Sign Out"
-              >
-                <LogOut className="w-4 h-4" />
-              </button>
-            </div>
-          )}
-
-          <button
-            type="button"
-            onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
+        {/* User Card & Sign Out */}
+        <div className="p-3 border-t border-border">
+          <div
             className={cn(
-              'flex w-full items-center gap-2 rounded-lg py-1.5 text-xs text-muted-foreground hover:bg-muted hover:text-foreground transition-colors cursor-pointer',
-              sidebarCollapsed ? 'justify-center' : 'px-3'
+              'flex items-center gap-3 p-2 rounded-xl bg-muted/50 border border-border/60',
+              sidebarCollapsed ? 'justify-center p-2' : ''
             )}
           >
-            {sidebarCollapsed ? <ChevronRight size={16} /> : <ChevronLeft size={16} />}
-            {!sidebarCollapsed && <span>Collapse sidebar</span>}
-          </button>
+            <div className="w-8 h-8 rounded-full bg-primary/20 text-primary flex items-center justify-center font-bold text-xs shrink-0">
+              {admin.name.charAt(0).toUpperCase()}
+            </div>
+            {!sidebarCollapsed && (
+              <div className="flex-1 min-w-0">
+                <div className="text-xs font-semibold text-foreground truncate">{admin.name}</div>
+                <div className="text-[10px] text-muted-foreground truncate">{admin.email}</div>
+              </div>
+            )}
+            {!sidebarCollapsed && (
+              <button
+                onClick={logout}
+                className="text-[11px] text-destructive hover:underline font-semibold cursor-pointer"
+              >
+                Exit
+              </button>
+            )}
+          </div>
         </div>
       </aside>
 
       {/* ============================================================== */}
-      {/* MAIN CONTAINER                                                 */}
+      {/* MAIN CONTENT AREA                                              */}
       {/* ============================================================== */}
-      <div className="flex-1 flex flex-col min-w-0">
-        {/* TopBar (matching BuildPro TopBar) */}
-        <header className="sticky top-0 z-20 flex h-14 items-center justify-between border-b border-border bg-card/90 px-4 sm:px-6 backdrop-blur-md">
+      <div className="flex-1 flex flex-col min-w-0 overflow-y-auto">
+        {/* Top Navbar */}
+        <header className="h-16 border-b border-border bg-card/80 backdrop-blur-md sticky top-0 z-20 flex items-center justify-between px-4 sm:px-6">
           <div className="flex items-center gap-3">
-            {/* Mobile Menu Toggle */}
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="lg:hidden p-1.5 text-muted-foreground hover:text-foreground rounded-lg hover:bg-muted cursor-pointer"
+              className="lg:hidden p-2 rounded-lg text-muted-foreground hover:bg-muted"
             >
               {mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
             </button>
@@ -328,7 +410,8 @@ export function SuperAdminDashboard() {
             <div>
               <div className="flex items-center gap-2">
                 <h1 className="text-sm font-semibold tracking-tight text-foreground">
-                  {tab === 'companies' && 'Companies & PostgreSQL Databases'}
+                  {tab === 'companies' && 'Companies & Tenant Workspaces'}
+                  {tab === 'admins' && 'Super Admins & Roles Management'}
                   {tab === 'health' && 'Master Database & Fleet Health'}
                   {tab === 'audit' && 'Central Administrative Audit Trail'}
                 </h1>
@@ -349,59 +432,109 @@ export function SuperAdminDashboard() {
                     masterHealth.status === 'UP' ? 'bg-emerald-500 animate-pulse' : 'bg-destructive'
                   )}
                 />
-                <span className="text-muted-foreground">Master DB:</span>
-                <strong className="text-foreground font-semibold">{masterHealth.status}</strong>
-                <span className="text-[10px] text-muted-foreground font-mono">({masterHealth.latencyMs}ms)</span>
+                <span className="font-semibold text-foreground">DB: {masterHealth.status}</span>
+                {masterHealth.latencyMs >= 0 && (
+                  <span className="text-muted-foreground text-[10px]">
+                    ({masterHealth.latencyMs}ms)
+                  </span>
+                )}
               </div>
             )}
 
-            <button
-              onClick={() => setIsProvisionOpen(true)}
-              className="bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-xs px-3.5 py-1.5 rounded-xl shadow-xs transition flex items-center gap-1.5 cursor-pointer"
-            >
-              <Plus className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Provision Company</span>
-              <span className="sm:hidden">New</span>
-            </button>
+            {tab === 'companies' && (
+              <button
+                onClick={() => setIsProvisionOpen(true)}
+                className="px-3.5 py-1.5 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold rounded-xl text-xs flex items-center gap-1.5 shadow-sm transition cursor-pointer"
+              >
+                <Plus size={14} />
+                <span>Register Company</span>
+              </button>
+            )}
+
+            {tab === 'admins' && (
+              <button
+                onClick={() => setIsCreateAdminOpen(true)}
+                className="px-3.5 py-1.5 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold rounded-xl text-xs flex items-center gap-1.5 shadow-sm transition cursor-pointer"
+              >
+                <UserPlus size={14} />
+                <span>Add Super Admin</span>
+              </button>
+            )}
           </div>
         </header>
 
-        {/* Mobile Navigation Drawer */}
+        {/* Mobile Dropdown Menu */}
         {mobileMenuOpen && (
           <div className="lg:hidden bg-card border-b border-border p-4 space-y-2">
             <button
-              onClick={() => { setTab('companies'); setMobileMenuOpen(false); }}
+              onClick={() => {
+                setTab('companies');
+                setMobileMenuOpen(false);
+              }}
               className={cn(
                 'w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium',
-                tab === 'companies' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:bg-muted'
+                tab === 'companies'
+                  ? 'bg-primary text-primary-foreground'
+                  : 'text-muted-foreground hover:bg-muted'
               )}
             >
               <Building2 size={16} />
-              <span>Companies & Databases</span>
+              <span>Companies & Workspaces</span>
             </button>
+
             <button
-              onClick={() => { setTab('health'); setMobileMenuOpen(false); }}
+              onClick={() => {
+                setTab('admins');
+                setMobileMenuOpen(false);
+              }}
               className={cn(
                 'w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium',
-                tab === 'health' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:bg-muted'
+                tab === 'admins'
+                  ? 'bg-primary text-primary-foreground'
+                  : 'text-muted-foreground hover:bg-muted'
+              )}
+            >
+              <Shield size={16} />
+              <span>Super Admins</span>
+            </button>
+
+            <button
+              onClick={() => {
+                setTab('health');
+                setMobileMenuOpen(false);
+              }}
+              className={cn(
+                'w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium',
+                tab === 'health'
+                  ? 'bg-primary text-primary-foreground'
+                  : 'text-muted-foreground hover:bg-muted'
               )}
             >
               <Server size={16} />
               <span>Fleet Health</span>
             </button>
+
             <button
-              onClick={() => { setTab('audit'); setMobileMenuOpen(false); }}
+              onClick={() => {
+                setTab('audit');
+                setMobileMenuOpen(false);
+              }}
               className={cn(
                 'w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium',
-                tab === 'audit' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:bg-muted'
+                tab === 'audit'
+                  ? 'bg-primary text-primary-foreground'
+                  : 'text-muted-foreground hover:bg-muted'
               )}
             >
               <Clock size={16} />
               <span>Central Audit Trail</span>
             </button>
+
             <div className="pt-2 border-t border-border flex justify-between items-center text-xs">
               <span className="text-muted-foreground">{admin.email}</span>
-              <button onClick={logout} className="text-destructive font-semibold">Sign Out</button>
+              <button onClick={logout} className="text-destructive font-semibold">
+                Sign Out
+              </button>
             </div>
           </div>
         )}
@@ -409,83 +542,86 @@ export function SuperAdminDashboard() {
         {/* Content Body */}
         <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto space-y-6">
           {/* ============================================================== */}
-          {/* TAB 1: COMPANIES & DATABASES                                    */}
+          {/* TAB 1: COMPANIES                                               */}
           {/* ============================================================== */}
           {tab === 'companies' && (
             <div className="space-y-6">
-              {/* Stat Cards (Admin UI Card Style) */}
+              {/* Stat Cards */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
                 <div className="rounded-2xl border border-border bg-card p-4 shadow-xs">
                   <div className="text-xs font-medium text-muted-foreground">Total Companies</div>
-                  <div className="text-2xl font-bold tracking-tight text-foreground mt-1">{companies.length}</div>
-                  <div className="text-[11px] text-muted-foreground mt-0.5">Physical PostgreSQL DBs</div>
+                  <div className="text-2xl font-bold tracking-tight text-foreground mt-1">
+                    {companies.length}
+                  </div>
+                  <div className="text-[11px] text-muted-foreground mt-0.5">
+                    Single Shared PostgreSQL DB
+                  </div>
                 </div>
 
                 <div className="rounded-2xl border border-border bg-card p-4 shadow-xs">
                   <div className="text-xs font-medium text-muted-foreground">Active Tenants</div>
-                  <div className="text-2xl font-bold tracking-tight text-emerald-600 dark:text-emerald-400 mt-1">{activeCount}</div>
+                  <div className="text-2xl font-bold tracking-tight text-emerald-600 dark:text-emerald-400 mt-1">
+                    {activeCount}
+                  </div>
                   <div className="text-[11px] text-muted-foreground mt-0.5">Online & isolated</div>
                 </div>
 
                 <div className="rounded-2xl border border-border bg-card p-4 shadow-xs">
                   <div className="text-xs font-medium text-muted-foreground">Suspended</div>
-                  <div className="text-2xl font-bold tracking-tight text-amber-600 dark:text-amber-400 mt-1">{suspendedCount}</div>
+                  <div className="text-2xl font-bold tracking-tight text-amber-600 dark:text-amber-400 mt-1">
+                    {suspendedCount}
+                  </div>
                   <div className="text-[11px] text-muted-foreground mt-0.5">Access blocked</div>
                 </div>
 
                 <div className="rounded-2xl border border-border bg-card p-4 shadow-xs">
                   <div className="text-xs font-medium text-muted-foreground">Data Isolation</div>
                   <div className="text-2xl font-bold tracking-tight text-primary mt-1">100%</div>
-                  <div className="text-[11px] text-muted-foreground mt-0.5">Database-per-tenant</div>
+                  <div className="text-[11px] text-muted-foreground mt-0.5">
+                    Tenant ID Partitioned
+                  </div>
                 </div>
               </div>
 
-              {/* Filter and Action Bar */}
-              <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
-                <div className="flex items-center gap-2 flex-1 max-w-md">
-                  <div className="relative flex-1">
-                    <Search className="w-4 h-4 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2" />
-                    <input
-                      type="text"
-                      value={search}
-                      onChange={(e) => setSearch(e.target.value)}
-                      onKeyDown={(e) => e.key === 'Enter' && fetchCompanies()}
-                      placeholder="Search company name or slug..."
-                      className="w-full h-10 rounded-xl border border-input bg-background pl-9 pr-3 text-xs shadow-xs placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary transition"
-                    />
-                  </div>
+              {/* Filters & Actions Bar */}
+              <div className="rounded-2xl border border-border bg-card p-4 shadow-xs flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
+                <div className="relative flex-1">
+                  <Search className="w-4 h-4 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="text"
+                    placeholder="Search by company name, slug, or admin email..."
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                    onKeyDown={(e) => e.key === 'Enter' && fetchCompanies()}
+                    className="w-full pl-9 pr-4 py-2 bg-background border border-input rounded-xl text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary transition"
+                  />
+                </div>
+
+                <div className="flex items-center gap-2">
                   <select
                     value={statusFilter}
                     onChange={(e) => setStatusFilter(e.target.value)}
-                    className="h-10 rounded-xl border border-input bg-background px-3 text-xs shadow-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary transition cursor-pointer"
+                    className="bg-background border border-input rounded-xl px-3 py-2 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary transition"
                   >
                     <option value="">All Statuses</option>
                     <option value="ACTIVE">Active</option>
                     <option value="SUSPENDED">Suspended</option>
                     <option value="PROVISIONING">Provisioning</option>
                   </select>
+
                   <button
                     onClick={fetchCompanies}
-                    className="h-10 w-10 flex items-center justify-center text-muted-foreground hover:text-foreground bg-background border border-input rounded-xl hover:bg-muted transition cursor-pointer shadow-xs shrink-0"
-                    title="Refresh"
+                    disabled={loading}
+                    className="p-2 border border-input bg-background hover:bg-muted text-muted-foreground hover:text-foreground rounded-xl transition cursor-pointer"
+                    title="Refresh List"
                   >
                     <RefreshCw className={cn('w-4 h-4', loading && 'animate-spin')} />
-                  </button>
-                </div>
-
-                <div className="flex items-center gap-2">
-                  <button
-                    onClick={() => setIsProvisionOpen(true)}
-                    className="bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-semibold px-4 py-2.5 rounded-xl shadow-xs transition flex items-center justify-center gap-2 cursor-pointer w-full sm:w-auto"
-                  >
-                    <Plus className="w-4 h-4" />
-                    <span>Register New Company</span>
                   </button>
                 </div>
               </div>
 
               {/* Companies Data Table */}
-              <div className="rounded-2xl border border-border bg-card overflow-hidden shadow-xs">
+              <div className="rounded-2xl border border-border bg-card shadow-xs overflow-hidden">
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs">
                     <thead className="bg-muted/50 text-muted-foreground border-b border-border">
@@ -503,22 +639,19 @@ export function SuperAdminDashboard() {
                         <tr>
                           <td colSpan={6} className="py-12 text-center text-muted-foreground">
                             <RefreshCw className="w-6 h-6 animate-spin mx-auto mb-2 text-primary" />
-                            Loading multi-tenant company databases...
+                            Loading companies...
                           </td>
                         </tr>
                       ) : companies.length === 0 ? (
                         <tr>
                           <td colSpan={6} className="py-12 text-center text-muted-foreground">
-                            <Building2 className="w-8 h-8 mx-auto mb-2 text-muted-foreground/50" />
-                            <p className="font-medium text-foreground">No companies found</p>
-                            <p className="text-xs text-muted-foreground mt-0.5">
-                              Click "+ Register New Company" to create your first tenant.
-                            </p>
+                            <Building2 className="w-8 h-8 mx-auto mb-2 text-muted-foreground/60" />
+                            No companies found. Click "Register Company" to get started.
                           </td>
                         </tr>
                       ) : (
                         companies.map((company) => (
-                          <tr key={company.id} className="hover:bg-muted/30 transition">
+                          <tr key={company.id} className="hover:bg-muted/40 transition">
                             <td className="py-3.5 px-4">
                               <div className="font-semibold text-foreground">{company.name}</div>
                               <div className="text-[11px] font-mono text-primary mt-0.5">
@@ -526,10 +659,12 @@ export function SuperAdminDashboard() {
                               </div>
                             </td>
 
-                            <td className="py-3.5 px-4 font-mono">
-                              <div className="flex items-center gap-1.5 text-foreground font-semibold" title={company.id}>
+                            <td className="py-3.5 px-4 font-mono text-muted-foreground">
+                              <div className="flex items-center gap-1.5" title={company.id}>
                                 <Database className="w-3.5 h-3.5 text-primary" />
-                                <span className="font-semibold text-primary">{company.id ? `${company.id.slice(0, 13)}...` : 'Shared DB'}</span>
+                                <span className="font-semibold text-emerald-600 dark:text-emerald-400">
+                                  {company.id.slice(0, 13)}...
+                                </span>
                               </div>
                               <div className="text-[10px] text-muted-foreground mt-0.5">
                                 Shared Database
@@ -537,53 +672,57 @@ export function SuperAdminDashboard() {
                             </td>
 
                             <td className="py-3.5 px-4">
-                              <span className="px-2.5 py-0.5 rounded-full bg-muted border border-border text-[10px] font-semibold text-foreground">
+                              <span className="px-2 py-0.5 rounded-full bg-muted border border-border text-[10px] font-semibold text-foreground">
                                 {company.plan}
                               </span>
                             </td>
 
-                            <td className="py-3.5 px-4">
-                              <div className="text-foreground">{company.adminEmail}</div>
-                              <div className="text-[10px] text-muted-foreground">Limit: {company.maxUsers} users</div>
+                            <td className="py-3.5 px-4 text-foreground">
+                              <div>{company.adminEmail}</div>
+                              <div className="text-[10px] text-muted-foreground">
+                                Max capacity: {company.maxUsers} users
+                              </div>
                             </td>
 
                             <td className="py-3.5 px-4">
                               <span
                                 className={cn(
-                                  'px-2.5 py-0.5 rounded-full text-[10px] font-semibold flex items-center gap-1.5 w-fit border',
+                                  'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold tracking-wide',
                                   company.status === 'ACTIVE'
-                                    ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800'
+                                    ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20'
                                     : company.status === 'SUSPENDED'
-                                    ? 'bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-400 border-amber-200 dark:border-amber-800'
-                                    : 'bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-400 border-rose-200 dark:border-rose-800'
+                                    ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20'
+                                    : 'bg-muted text-muted-foreground border border-border'
                                 )}
                               >
-                                <span
-                                  className={cn(
-                                    'w-1.5 h-1.5 rounded-full',
-                                    company.status === 'ACTIVE'
-                                      ? 'bg-emerald-500'
-                                      : company.status === 'SUSPENDED'
-                                      ? 'bg-amber-500'
-                                      : 'bg-rose-500'
-                                  )}
-                                />
                                 {company.status}
                               </span>
                             </td>
 
                             <td className="py-3.5 px-4 text-right">
                               <div className="flex items-center justify-end gap-1.5">
-                                {/* Inspect Details */}
+                                {/* Inspect / View */}
                                 <button
                                   onClick={() => {
                                     setSelectedCompany(company);
                                     setIsDetailsOpen(true);
                                   }}
                                   className="p-1.5 text-muted-foreground hover:text-foreground hover:bg-muted rounded-lg transition cursor-pointer"
-                                  title="Inspect Database & Stats"
+                                  title="Inspect Tenant Details"
                                 >
                                   <Eye className="w-4 h-4" />
+                                </button>
+
+                                {/* Edit Company */}
+                                <button
+                                  onClick={() => {
+                                    setSelectedCompany(company);
+                                    setIsEditCompanyOpen(true);
+                                  }}
+                                  className="p-1.5 text-muted-foreground hover:text-foreground hover:bg-muted rounded-lg transition cursor-pointer"
+                                  title="Edit Company"
+                                >
+                                  <Edit className="w-4 h-4" />
                                 </button>
 
                                 {/* Suspend or Activate */}
@@ -632,86 +771,322 @@ export function SuperAdminDashboard() {
           )}
 
           {/* ============================================================== */}
-          {/* TAB 2: MASTER DATABASE & FLEET HEALTH                           */}
+          {/* TAB 2: SUPER ADMIN USERS CRUD                                  */}
           {/* ============================================================== */}
-          {tab === 'health' && (
+          {tab === 'admins' && (
             <div className="space-y-6">
-              <div className="rounded-2xl border border-border bg-card p-6 shadow-xs space-y-4">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <div className="p-3 bg-primary/10 border border-primary/20 rounded-xl text-primary">
-                      <Server className="w-6 h-6" />
-                    </div>
-                    <div>
-                      <h3 className="text-base font-semibold text-foreground">Master PostgreSQL Database</h3>
-                      <p className="text-xs text-muted-foreground">Central tenant registry & connection orchestrator</p>
-                    </div>
+              {/* Stat Cards */}
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                <div className="rounded-2xl border border-border bg-card p-4 shadow-xs">
+                  <div className="text-xs font-medium text-muted-foreground">Total Admins</div>
+                  <div className="text-2xl font-bold tracking-tight text-foreground mt-1">
+                    {admins.length}
                   </div>
-                  <button
-                    onClick={fetchMasterHealth}
-                    className="px-3.5 py-1.5 bg-muted hover:bg-muted/80 text-xs font-semibold text-foreground rounded-xl transition flex items-center gap-1.5 cursor-pointer shadow-xs"
-                  >
-                    <RefreshCw className="w-3.5 h-3.5" />
-                    Ping Master DB
-                  </button>
+                  <div className="text-[11px] text-muted-foreground mt-0.5">
+                    Platform Super Admins
+                  </div>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-4 border-t border-border">
-                  <div className="bg-muted/30 p-4 rounded-xl border border-border">
-                    <div className="text-xs text-muted-foreground">Cluster Status</div>
-                    <div className="text-xl font-bold text-emerald-600 dark:text-emerald-400 mt-1 flex items-center gap-2">
-                      <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
-                      {masterHealth?.status ?? 'ONLINE'}
-                    </div>
+                <div className="rounded-2xl border border-border bg-card p-4 shadow-xs">
+                  <div className="text-xs font-medium text-muted-foreground">Active Accounts</div>
+                  <div className="text-2xl font-bold tracking-tight text-emerald-600 dark:text-emerald-400 mt-1">
+                    {activeAdminsCount}
                   </div>
+                  <div className="text-[11px] text-muted-foreground mt-0.5">Can sign in</div>
+                </div>
 
-                  <div className="bg-muted/30 p-4 rounded-xl border border-border">
-                    <div className="text-xs text-muted-foreground">Query Latency</div>
-                    <div className="text-xl font-bold text-foreground mt-1">
-                      {masterHealth?.latencyMs ?? 2} ms
-                    </div>
+                <div className="rounded-2xl border border-border bg-card p-4 shadow-xs">
+                  <div className="text-xs font-medium text-muted-foreground">Operators</div>
+                  <div className="text-2xl font-bold tracking-tight text-sky-600 dark:text-sky-400 mt-1">
+                    {admins.filter((a) => a.role === 'OPERATOR').length}
                   </div>
+                  <div className="text-[11px] text-muted-foreground mt-0.5">
+                    Tenant ops privileges
+                  </div>
+                </div>
 
-                  <div className="bg-muted/30 p-4 rounded-xl border border-border">
-                    <div className="text-xs text-muted-foreground">Active Tenant DBs</div>
-                    <div className="text-xl font-bold text-primary mt-1">
-                      {masterHealth?.activeTenants ?? companies.length}
-                    </div>
+                <div className="rounded-2xl border border-border bg-card p-4 shadow-xs">
+                  <div className="text-xs font-medium text-muted-foreground">Auditors</div>
+                  <div className="text-2xl font-bold tracking-tight text-purple-600 dark:text-purple-400 mt-1">
+                    {admins.filter((a) => a.role === 'AUDITOR').length}
+                  </div>
+                  <div className="text-[11px] text-muted-foreground mt-0.5">
+                    Read-only log observers
                   </div>
                 </div>
               </div>
 
-              {/* Architectural Highlights */}
+              {/* Filters & Actions Bar */}
+              <div className="rounded-2xl border border-border bg-card p-4 shadow-xs flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
+                <div className="relative flex-1">
+                  <Search className="w-4 h-4 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="text"
+                    placeholder="Search super admins by name or email..."
+                    value={adminSearch}
+                    onChange={(e) => setAdminSearch(e.target.value)}
+                    onKeyDown={(e) => e.key === 'Enter' && fetchAdmins()}
+                    className="w-full pl-9 pr-4 py-2 bg-background border border-input rounded-xl text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary transition"
+                  />
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <select
+                    value={adminRoleFilter}
+                    onChange={(e) => setAdminRoleFilter(e.target.value)}
+                    className="bg-background border border-input rounded-xl px-3 py-2 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary transition"
+                  >
+                    <option value="">All Roles</option>
+                    <option value="SUPER_ADMIN">Super Admin</option>
+                    <option value="OPERATOR">Operator</option>
+                    <option value="AUDITOR">Auditor</option>
+                  </select>
+
+                  <select
+                    value={adminStatusFilter}
+                    onChange={(e) => setAdminStatusFilter(e.target.value)}
+                    className="bg-background border border-input rounded-xl px-3 py-2 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary transition"
+                  >
+                    <option value="">All Statuses</option>
+                    <option value="active">Active</option>
+                    <option value="inactive">Inactive</option>
+                  </select>
+
+                  <button
+                    onClick={fetchAdmins}
+                    disabled={adminsLoading}
+                    className="p-2 border border-input bg-background hover:bg-muted text-muted-foreground hover:text-foreground rounded-xl transition cursor-pointer"
+                    title="Refresh Admins"
+                  >
+                    <RefreshCw className={cn('w-4 h-4', adminsLoading && 'animate-spin')} />
+                  </button>
+                </div>
+              </div>
+
+              {/* Admins Data Table */}
+              <div className="rounded-2xl border border-border bg-card shadow-xs overflow-hidden">
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-xs">
+                    <thead className="bg-muted/50 text-muted-foreground border-b border-border">
+                      <tr>
+                        <th className="py-3 px-4 font-semibold">Administrator</th>
+                        <th className="py-3 px-4 font-semibold">Role</th>
+                        <th className="py-3 px-4 font-semibold">Status</th>
+                        <th className="py-3 px-4 font-semibold">Last Login</th>
+                        <th className="py-3 px-4 font-semibold">Created At</th>
+                        <th className="py-3 px-4 font-semibold text-right">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-border">
+                      {adminsLoading ? (
+                        <tr>
+                          <td colSpan={6} className="py-12 text-center text-muted-foreground">
+                            <RefreshCw className="w-6 h-6 animate-spin mx-auto mb-2 text-primary" />
+                            Loading Super Admins...
+                          </td>
+                        </tr>
+                      ) : admins.length === 0 ? (
+                        <tr>
+                          <td colSpan={6} className="py-12 text-center text-muted-foreground">
+                            <Shield className="w-8 h-8 mx-auto mb-2 text-muted-foreground/60" />
+                            No administrator accounts found. Click "Add Super Admin" to create one.
+                          </td>
+                        </tr>
+                      ) : (
+                        admins.map((adm) => (
+                          <tr key={adm.id} className="hover:bg-muted/40 transition">
+                            <td className="py-3.5 px-4">
+                              <div className="flex items-center gap-3">
+                                <div className="w-8 h-8 rounded-full bg-primary/10 text-primary flex items-center justify-center font-bold text-xs shrink-0">
+                                  {adm.name.charAt(0).toUpperCase()}
+                                </div>
+                                <div>
+                                  <div className="font-semibold text-foreground flex items-center gap-1.5">
+                                    {adm.name}
+                                    {adm.id === admin.id && (
+                                      <span className="text-[9px] bg-primary/20 text-primary px-1.5 py-0.2 rounded font-mono font-bold">
+                                        YOU
+                                      </span>
+                                    )}
+                                  </div>
+                                  <div className="text-[11px] text-muted-foreground mt-0.5">
+                                    {adm.email}
+                                  </div>
+                                </div>
+                              </div>
+                            </td>
+
+                            <td className="py-3.5 px-4">
+                              <span
+                                className={cn(
+                                  'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold tracking-wide border',
+                                  adm.role === 'SUPER_ADMIN'
+                                    ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20'
+                                    : adm.role === 'OPERATOR'
+                                    ? 'bg-sky-500/10 text-sky-600 dark:text-sky-400 border-sky-500/20'
+                                    : 'bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/20'
+                                )}
+                              >
+                                {adm.role}
+                              </span>
+                            </td>
+
+                            <td className="py-3.5 px-4">
+                              <span
+                                className={cn(
+                                  'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold',
+                                  adm.isActive
+                                    ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
+                                    : 'bg-muted text-muted-foreground'
+                                )}
+                              >
+                                {adm.isActive ? (
+                                  <>
+                                    <UserCheck className="w-3 h-3" /> Active
+                                  </>
+                                ) : (
+                                  <>
+                                    <UserX className="w-3 h-3" /> Inactive
+                                  </>
+                                )}
+                              </span>
+                            </td>
+
+                            <td className="py-3.5 px-4 text-muted-foreground text-xs">
+                              {adm.lastLoginAt ? new Date(adm.lastLoginAt).toLocaleString() : 'Never'}
+                            </td>
+
+                            <td className="py-3.5 px-4 text-muted-foreground text-xs">
+                              {new Date(adm.createdAt).toLocaleDateString()}
+                            </td>
+
+                            <td className="py-3.5 px-4 text-right">
+                              <div className="flex items-center justify-end gap-1.5">
+                                {/* Edit Admin */}
+                                <button
+                                  onClick={() => {
+                                    setSelectedAdmin(adm);
+                                    setIsEditAdminOpen(true);
+                                  }}
+                                  className="p-1.5 text-muted-foreground hover:text-foreground hover:bg-muted rounded-lg transition cursor-pointer"
+                                  title="Edit Admin"
+                                >
+                                  <Edit className="w-4 h-4" />
+                                </button>
+
+                                {/* Delete Admin */}
+                                <button
+                                  onClick={() => {
+                                    setSelectedAdmin(adm);
+                                    setIsDeleteAdminOpen(true);
+                                  }}
+                                  disabled={adm.id === admin.id}
+                                  className={cn(
+                                    'p-1.5 rounded-lg transition',
+                                    adm.id === admin.id
+                                      ? 'text-muted-foreground/30 cursor-not-allowed'
+                                      : 'text-muted-foreground hover:text-destructive hover:bg-destructive/10 cursor-pointer'
+                                  )}
+                                  title={
+                                    adm.id === admin.id
+                                      ? 'Cannot delete your own account'
+                                      : 'Delete Admin'
+                                  }
+                                >
+                                  <Trash2 className="w-4 h-4" />
+                                </button>
+                              </div>
+                            </td>
+                          </tr>
+                        ))
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* ============================================================== */}
+          {/* TAB 3: FLEET HEALTH                                            */}
+          {/* ============================================================== */}
+          {tab === 'health' && (
+            <div className="space-y-6">
               <div className="rounded-2xl border border-border bg-card p-6 shadow-xs">
-                <h4 className="text-sm font-semibold text-foreground mb-3">Multi-Tenancy Architecture Specifications</h4>
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  <div className="p-4 rounded-xl border border-border bg-muted/20 space-y-1">
-                    <div className="flex items-center gap-2 text-primary font-semibold text-xs">
-                      <CheckCircle2 className="w-4 h-4 shrink-0" />
-                      <span>Physical DB Isolation</span>
-                    </div>
-                    <p className="text-xs text-muted-foreground leading-relaxed">
-                      Each company receives its own dedicated PostgreSQL database with isolated schema, tables, and credentials.
+                <div className="flex items-center justify-between pb-4 border-b border-border mb-4">
+                  <div>
+                    <h3 className="text-base font-semibold text-foreground">
+                      PostgreSQL Database Cluster
+                    </h3>
+                    <p className="text-xs text-muted-foreground mt-0.5">
+                      Single Shared Multi-Tenant Database Health & Latency
+                    </p>
+                  </div>
+                  <button
+                    onClick={fetchMasterHealth}
+                    className="p-2 border border-input rounded-xl hover:bg-muted text-muted-foreground transition cursor-pointer"
+                  >
+                    <RefreshCw className="w-4 h-4" />
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <div className="p-4 rounded-xl bg-muted/40 border border-border">
+                    <span className="text-xs font-semibold text-muted-foreground block">
+                      Connection Status
+                    </span>
+                    <span className="text-xl font-bold text-emerald-600 dark:text-emerald-400 mt-1 block">
+                      {masterHealth?.status || 'UNKNOWN'}
+                    </span>
+                  </div>
+
+                  <div className="p-4 rounded-xl bg-muted/40 border border-border">
+                    <span className="text-xs font-semibold text-muted-foreground block">
+                      Query Ping Latency
+                    </span>
+                    <span className="text-xl font-bold text-foreground mt-1 block font-mono">
+                      {masterHealth?.latencyMs !== undefined && masterHealth.latencyMs >= 0
+                        ? `${masterHealth.latencyMs} ms`
+                        : 'N/A'}
+                    </span>
+                  </div>
+
+                  <div className="p-4 rounded-xl bg-muted/40 border border-border">
+                    <span className="text-xs font-semibold text-muted-foreground block">
+                      Active Company Tenants
+                    </span>
+                    <span className="text-xl font-bold text-foreground mt-1 block">
+                      {masterHealth?.activeTenants ?? 0}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Security Architecture Card */}
+              <div className="rounded-2xl border border-border bg-card p-6 shadow-xs space-y-4">
+                <h4 className="text-sm font-semibold text-foreground flex items-center gap-2">
+                  <Shield className="w-4 h-4 text-primary" />
+                  Single Database Multi-Tenant Security & Isolation
+                </h4>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+                  <div className="p-3.5 rounded-xl border border-border bg-muted/30">
+                    <span className="font-semibold text-foreground block mb-1">
+                      Tenant ID Data Partitioning
+                    </span>
+                    <p className="text-muted-foreground leading-relaxed">
+                      All tables contain a foreign key <code>tenant_id</code> referencing companies.
+                      Prisma Client extensions enforce strict tenant query scoping across all
+                      operations.
                     </p>
                   </div>
 
-                  <div className="p-4 rounded-xl border border-border bg-muted/20 space-y-1">
-                    <div className="flex items-center gap-2 text-primary font-semibold text-xs">
-                      <CheckCircle2 className="w-4 h-4 shrink-0" />
-                      <span>LRU Pool Management</span>
-                    </div>
-                    <p className="text-xs text-muted-foreground leading-relaxed">
-                      Dynamically caches Prisma connections per tenant with automated idle eviction to prevent connection exhaustion.
-                    </p>
-                  </div>
-
-                  <div className="p-4 rounded-xl border border-border bg-muted/20 space-y-1">
-                    <div className="flex items-center gap-2 text-primary font-semibold text-xs">
-                      <CheckCircle2 className="w-4 h-4 shrink-0" />
-                      <span>Cross-Tenant Shield</span>
-                    </div>
-                    <p className="text-xs text-muted-foreground leading-relaxed">
-                      Tenant JWTs embed tenant slug and are cryptographically verified to block foreign company database access.
+                  <div className="p-3.5 rounded-xl border border-border bg-muted/30">
+                    <span className="font-semibold text-foreground block mb-1">
+                      Cryptographic Cross-Tenant Guard
+                    </span>
+                    <p className="text-muted-foreground leading-relaxed">
+                      Tenant JWTs embed tenant slug and are cryptographically verified to block
+                      foreign company database access.
                     </p>
                   </div>
                 </div>
@@ -720,19 +1095,23 @@ export function SuperAdminDashboard() {
           )}
 
           {/* ============================================================== */}
-          {/* TAB 3: CENTRALIZED AUDIT TRAIL                                  */}
+          {/* TAB 4: CENTRAL AUDIT TRAIL                                     */}
           {/* ============================================================== */}
           {tab === 'audit' && (
-            <div className="rounded-2xl border border-border bg-card overflow-hidden shadow-xs">
+            <div className="rounded-2xl border border-border bg-card shadow-xs overflow-hidden">
               <div className="p-4 border-b border-border flex items-center justify-between">
                 <div>
-                  <h3 className="text-sm font-semibold text-foreground">Administrative Audit Logs</h3>
-                  <p className="text-xs text-muted-foreground">Immutable trail of all Super Admin cluster events</p>
+                  <h3 className="text-sm font-semibold text-foreground">
+                    Master Administrative Audit Trail
+                  </h3>
+                  <p className="text-xs text-muted-foreground">
+                    Immutable trail of all Super Admin cluster events
+                  </p>
                 </div>
                 <button
                   onClick={fetchAuditLogs}
-                  className="p-2 text-muted-foreground hover:text-foreground bg-background border border-input rounded-xl hover:bg-muted transition cursor-pointer shadow-xs"
-                  title="Refresh logs"
+                  disabled={auditLoading}
+                  className="p-2 border border-input rounded-xl hover:bg-muted text-muted-foreground transition cursor-pointer"
                 >
                   <RefreshCw className={cn('w-4 h-4', auditLoading && 'animate-spin')} />
                 </button>
@@ -743,39 +1122,36 @@ export function SuperAdminDashboard() {
                   <thead className="bg-muted/50 text-muted-foreground border-b border-border">
                     <tr>
                       <th className="py-3 px-4 font-semibold">Action</th>
-                      <th className="py-3 px-4 font-semibold">Admin Actor</th>
-                      <th className="py-3 px-4 font-semibold">Target Company</th>
-                      <th className="py-3 px-4 font-semibold">Metadata</th>
+                      <th className="py-3 px-4 font-semibold">Admin / IP</th>
+                      <th className="py-3 px-4 font-semibold">Details</th>
                       <th className="py-3 px-4 font-semibold">Timestamp</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border">
                     {auditLoading ? (
                       <tr>
-                        <td colSpan={5} className="py-8 text-center text-muted-foreground">
-                          <RefreshCw className="w-5 h-5 animate-spin mx-auto mb-2 text-primary" />
+                        <td colSpan={4} className="py-12 text-center text-muted-foreground">
+                          <RefreshCw className="w-6 h-6 animate-spin mx-auto mb-2 text-primary" />
                           Loading audit trail...
                         </td>
                       </tr>
                     ) : auditLogs.length === 0 ? (
                       <tr>
-                        <td colSpan={5} className="py-8 text-center text-muted-foreground">
-                          No audit events recorded yet.
+                        <td colSpan={4} className="py-12 text-center text-muted-foreground">
+                          No audit entries recorded yet.
                         </td>
                       </tr>
                     ) : (
                       auditLogs.map((log) => (
-                        <tr key={log.id} className="hover:bg-muted/30 transition">
-                          <td className="py-3 px-4">
-                            <span className="px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20 text-[10px] font-mono font-semibold">
-                              {log.action}
-                            </span>
-                          </td>
-                          <td className="py-3 px-4 text-foreground font-medium">
-                            {log.admin ? log.admin.name || log.admin.email : 'System'}
+                        <tr key={log.id} className="hover:bg-muted/40 transition">
+                          <td className="py-3 px-4 font-mono font-semibold text-primary">
+                            {log.action}
                           </td>
                           <td className="py-3 px-4 text-foreground">
-                            {log.company ? `${log.company.name} (${log.company.slug})` : '-'}
+                            <div>{log.admin ? `${log.admin.name} (${log.admin.role})` : 'System'}</div>
+                            <div className="text-[10px] text-muted-foreground font-mono">
+                              {log.ipAddress || 'unknown IP'}
+                            </div>
                           </td>
                           <td className="py-3 px-4 text-[11px] font-mono text-muted-foreground max-w-xs truncate">
                             {log.details ? JSON.stringify(log.details) : '-'}
@@ -794,7 +1170,11 @@ export function SuperAdminDashboard() {
         </main>
       </div>
 
-      {/* Modals */}
+      {/* ============================================================== */}
+      {/* MODALS                                                         */}
+      {/* ============================================================== */}
+
+      {/* Company Modals */}
       <ProvisionCompanyModal
         isOpen={isProvisionOpen}
         onClose={() => setIsProvisionOpen(false)}
@@ -808,6 +1188,13 @@ export function SuperAdminDashboard() {
         company={selectedCompany}
         isOpen={isDetailsOpen}
         onClose={() => setIsDetailsOpen(false)}
+      />
+
+      <EditCompanyModal
+        company={selectedCompany}
+        isOpen={isEditCompanyOpen}
+        onClose={() => setIsEditCompanyOpen(false)}
+        onSuccess={fetchCompanies}
       />
 
       <SuspendCompanyModal
@@ -825,6 +1212,28 @@ export function SuperAdminDashboard() {
           fetchCompanies();
           fetchMasterHealth();
         }}
+      />
+
+      {/* Super Admin User Modals */}
+      <CreateAdminModal
+        isOpen={isCreateAdminOpen}
+        onClose={() => setIsCreateAdminOpen(false)}
+        onSuccess={fetchAdmins}
+      />
+
+      <EditAdminModal
+        admin={selectedAdmin}
+        isOpen={isEditAdminOpen}
+        onClose={() => setIsEditAdminOpen(false)}
+        onSuccess={fetchAdmins}
+      />
+
+      <DeleteAdminModal
+        admin={selectedAdmin}
+        currentAdminId={admin.id}
+        isOpen={isDeleteAdminOpen}
+        onClose={() => setIsDeleteAdminOpen(false)}
+        onSuccess={fetchAdmins}
       />
     </div>
   );
