@@ -40,9 +40,6 @@ export function Profile() {
             <h1 className="text-base sm:text-lg font-semibold tracking-tight text-foreground">
               Profile
             </h1>
-            <p className="text-xs text-muted-foreground">
-              Account identity, tenant workspace, and application settings
-            </p>
           </div>
           <span className="rounded-md bg-primary-soft px-2.5 py-1 font-mono text-xs font-medium text-primary">
             {user?.role || 'User'}
@@ -78,7 +75,6 @@ export function Profile() {
         <div className="rounded-xl border border-border bg-card p-4 sm:p-5 shadow-xs">
           <div className="mb-3 border-b border-border pb-2.5">
             <h3 className="text-xs sm:text-sm font-medium text-foreground">Workspace details</h3>
-            <p className="text-[11px] text-muted-foreground">Organization tenancy and current site deployment.</p>
           </div>
 
           <div className="grid gap-3 sm:grid-cols-2">
@@ -104,7 +100,6 @@ export function Profile() {
         <div className="rounded-xl border border-border bg-card p-4 sm:p-5 shadow-xs">
           <div className="mb-3 border-b border-border pb-2.5">
             <h3 className="text-xs sm:text-sm font-medium text-foreground">Theme preference</h3>
-            <p className="text-[11px] text-muted-foreground">Choose your interface display mode.</p>
           </div>
 
           <div className="grid grid-cols-2 gap-3">
@@ -146,7 +141,6 @@ export function Profile() {
         <div className="rounded-xl border border-border bg-card p-4 sm:p-5 shadow-xs">
           <div className="mb-3 border-b border-border pb-2.5">
             <h3 className="text-xs sm:text-sm font-medium text-foreground">Account session</h3>
-            <p className="text-[11px] text-muted-foreground">Manage your current session on this device.</p>
           </div>
 
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">

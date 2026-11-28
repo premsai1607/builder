@@ -3,7 +3,6 @@ import { Plus } from 'lucide-react'
 
 export function PageHeader({
   title,
-  description,
   children,
 }: {
   title: string
@@ -14,9 +13,6 @@ export function PageHeader({
     <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <div>
         <h1 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">{title}</h1>
-        {description ? (
-          <p className="mt-1 text-xs text-muted-foreground sm:text-sm">{description}</p>
-        ) : null}
       </div>
       {children ? <div className="hidden sm:flex sm:items-center sm:gap-2">{children}</div> : null}
     </div>

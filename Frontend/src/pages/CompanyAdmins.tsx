@@ -1,5 +1,5 @@
 import { useState, useEffect, type FormEvent } from 'react';
-import { Shield, UserPlus, Database, Trash2, Mail, Lock, AlertCircle, Loader2 } from 'lucide-react';
+import { Shield, UserPlus, Trash2, Mail, Lock, AlertCircle, Loader2 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { tenantApi, type TenantUser, type CreateTenantUserPayload } from '@/services/tenantApi';
 import { Fab } from '@/components/ui/page-header';
@@ -102,17 +102,9 @@ export function CompanyAdmins() {
       {/* Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
-              Company Administrators
-            </h1>
-            <span className="text-[10px] sm:text-xs bg-primary/10 border border-primary/20 text-primary font-mono px-2.5 py-0.5 rounded-full font-semibold">
-              TENANT DB
-            </span>
-          </div>
-          <p className="text-xs text-muted-foreground mt-0.5">
-            Manage administrators and team members stored in your company database.
-          </p>
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
+            Company Administrators
+          </h1>
         </div>
 
         <button
@@ -122,22 +114,6 @@ export function CompanyAdmins() {
           <UserPlus className="w-4 h-4" />
           <span>Add Admin / User</span>
         </button>
-      </div>
-
-      {/* Database Isolation Clarification Banner */}
-      <div className="p-4 bg-card border border-border/80 rounded-3xl flex items-start gap-3.5 shadow-xs">
-        <div className="p-2 rounded-2xl bg-primary/10 text-primary shrink-0 mt-0.5">
-          <Database className="w-5 h-5" />
-        </div>
-        <div className="text-xs text-muted-foreground space-y-1">
-          <p className="font-semibold text-foreground">
-            Dedicated Database Isolation: <code className="text-primary font-mono">tenant_{tenantSlug ? tenantSlug.replace(/-/g, '_') : 'custom'}</code>
-          </p>
-          <p>
-            Every administrator and user you create here is stored <strong>strictly inside your own company's database</strong>.
-            Other companies cannot view, access, or query these credentials.
-          </p>
-        </div>
       </div>
 
       {/* Users Material 3 List & Table */}
