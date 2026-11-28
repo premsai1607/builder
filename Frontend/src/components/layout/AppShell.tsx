@@ -78,7 +78,7 @@ export function AppShell() {
   const toggleSidebar = useUi((state) => state.toggleSidebar)
   const screen = screenTitle(pathname)
   const form = Boolean(screen.backTo)
-  const projectSwitcher = pathname === '/employees' || pathname === '/projects' || pathname === '/assign'
+  const projectSwitcher = pathname === '/employees' || pathname === '/assign'
   const touchStartRef = useRef<{ x: number; y: number } | null>(null)
 
   const handleTouchStart = (e: React.TouchEvent) => {
@@ -163,23 +163,33 @@ export function AppShell() {
         {/* Android Material Top App Bar */}
         <TopBar title={screen.title} backTo={screen.backTo} />
 
-        {projectSwitcher ? (
-          <div className="border-b border-border bg-card px-4 py-2 lg:hidden">
-            <label className="block text-xs font-medium text-muted-foreground">
-              Project
-              <select
-                value={projectFilter}
-                onChange={(event) => setProjectFilter(event.target.value)}
-                className="mt-1 min-h-10 w-full rounded-full border border-border bg-card px-3 text-xs"
+        {projectSwitcher && projects.length > 0 ? (
+          <div className="flex items-center gap-1.5 overflow-x-auto border-b border-border/80 bg-background px-3 py-2 no-scrollbar lg:hidden">
+            <button
+              type="button"
+              onClick={() => setProjectFilter('all')}
+              className={`h-7 shrink-0 whitespace-nowrap rounded-full px-3 text-xs font-medium transition-all active:scale-95 cursor-pointer ${
+                projectFilter === 'all'
+                  ? 'bg-primary text-primary-foreground shadow-xs'
+                  : 'border border-border bg-card text-foreground/80'
+              }`}
+            >
+              All projects
+            </button>
+            {projects.map((project) => (
+              <button
+                key={project.id}
+                type="button"
+                onClick={() => setProjectFilter(project.id)}
+                className={`h-7 shrink-0 whitespace-nowrap rounded-full px-3 text-xs font-medium transition-all active:scale-95 cursor-pointer ${
+                  projectFilter === project.id
+                    ? 'bg-primary text-primary-foreground shadow-xs'
+                    : 'border border-border bg-card text-foreground/80'
+                }`}
               >
-                <option value="all">All projects</option>
-                {projects.map((project) => (
-                  <option key={project.id} value={project.id}>
-                    {project.name}
-                  </option>
-                ))}
-              </select>
-            </label>
+                {project.name}
+              </button>
+            ))}
           </div>
         ) : null}
 
