@@ -34,6 +34,12 @@ const StockIssueForm = lazy(() => import('@/pages/StockIssueForm').then((module)
 const Payments = lazy(() => import('@/pages/Payments').then((module) => ({ default: module.Payments })))
 const Income = lazy(() => import('@/pages/Income').then((module) => ({ default: module.IncomePage })))
 const Expenditure = lazy(() => import('@/pages/Expenditure').then((module) => ({ default: module.ExpenditurePage })))
+const Reports = lazy(() => import('@/pages/Reports').then((module) => ({ default: module.Reports })))
+const SiteLogs = lazy(() => import('@/pages/SiteLogs').then((module) => ({ default: module.SiteLogs })))
+const SiteLogForm = lazy(() => import('@/pages/SiteLogForm').then((module) => ({ default: module.SiteLogForm })))
+const Machinery = lazy(() => import('@/pages/Machinery').then((module) => ({ default: module.Machinery })))
+const MachineryForm = lazy(() => import('@/pages/MachineryForm').then((module) => ({ default: module.MachineryForm })))
+const WorkerAttendance = lazy(() => import('@/pages/WorkerAttendance').then((module) => ({ default: module.WorkerAttendance })))
 const DesignSystem = lazy(() => import('@/pages/DesignSystem').then((module) => ({ default: module.DesignSystem })))
 const SuperAdminLogin = lazy(() => import('@/pages/superadmin/SuperAdminLogin').then((module) => ({ default: module.SuperAdminLogin })))
 const SuperAdminDashboard = lazy(() => import('@/pages/superadmin/SuperAdminDashboard').then((module) => ({ default: module.SuperAdminDashboard })))
@@ -114,6 +120,14 @@ export default function App() {
             <Route path="/payments" element={<Payments />} />
             <Route path="/income" element={<Income />} />
             <Route path="/expenditure" element={<Expenditure />} />
+            <Route path="/reports" element={<Reports />} />
+            <Route path="/site-logs" element={<SiteLogs />} />
+            <Route path="/site-logs/new" element={<SiteLogForm />} />
+            <Route path="/site-logs/:id" element={<SiteLogForm />} />
+            <Route path="/machinery" element={<Machinery />} />
+            <Route path="/machinery/new" element={<MachineryForm />} />
+            <Route path="/machinery/:id" element={<MachineryForm />} />
+            <Route path="/attendance" element={<WorkerAttendance />} />
             <Route path="/assign" element={<AssignProject />} />
             <Route path="/profile" element={<Profile />} />
           </Route>

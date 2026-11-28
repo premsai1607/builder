@@ -1,18 +1,24 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import {
+  BarChart3,
   Building2,
+  CalendarCheck2,
+  ClipboardCheck,
   ClipboardList,
   Contact,
+  CreditCard,
   HardHat,
   LayoutDashboard,
   Moon,
   Package,
   Palette,
+  Receipt,
   Shield,
   Sun,
   Truck,
   UserPlus,
   Users,
+  Wrench,
   X,
 } from 'lucide-react'
 import { NavLink, useLocation } from 'react-router-dom'
@@ -65,6 +71,28 @@ const sections: DrawerSection[] = [
       { label: 'Purchase Requests', to: '/purchase-requests', icon: ClipboardList },
       { label: 'Stock Entries', to: '/stock-entries', icon: Package },
       { label: 'Stock Issues', to: '/stock-issues', icon: Truck },
+    ],
+  },
+  {
+    title: 'Site Operations',
+    items: [
+      { label: 'Daily Site Logs', to: '/site-logs', icon: ClipboardCheck },
+      { label: 'Worker Attendance', to: '/attendance', icon: CalendarCheck2 },
+      { label: 'Machinery & Fleet', to: '/machinery', icon: Wrench },
+    ],
+  },
+  {
+    title: 'Finance & Accounts',
+    items: [
+      { label: 'Payments', to: '/payments', icon: CreditCard },
+      { label: 'Income', to: '/income', icon: Receipt },
+      { label: 'Expenditure', to: '/expenditure', icon: Receipt },
+    ],
+  },
+  {
+    title: 'Analytics',
+    items: [
+      { label: 'Reports', to: '/reports', icon: BarChart3 },
     ],
   },
   {
