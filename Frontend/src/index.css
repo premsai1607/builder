@@ -181,6 +181,15 @@ input[type="checkbox"] {
   }
 }
 
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
 iframe[src*="netlify.com"],
 #netlify-drawer,
 #netlify-drawer-app,

@@ -3,8 +3,6 @@ import {
   CreditCard,
   FileText,
   IndianRupee,
-  LayoutGrid,
-  List,
   Mail,
   Package,
   Phone,
@@ -16,14 +14,13 @@ import {
 import { useMemo, useState, useEffect } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
+import { AndroidFilterBar } from '@/components/ui/android-filter-bar'
 import { Button } from '@/components/ui/button'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { DetailDrawer, DetailRow } from '@/components/ui/detail-drawer'
 import { EmptyState, PageFrame } from '@/components/ui/empty-state'
-import { Input } from '@/components/ui/input'
 import { Fab, PageHeader } from '@/components/ui/page-header'
 import { RowMenu } from '@/components/ui/row-menu'
-import { Select } from '@/components/ui/select'
 import { StatusChip } from '@/components/ui/status-chip'
 import { useData } from '@/context/DataContext'
 import { formatDate, formatInr, formatPhone, maskAccount } from '@/lib/format'
@@ -254,112 +251,67 @@ export function Suppliers() {
         </div>
       </div>
 
-      {/* Filter and Search Bar */}
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-        <Input
-          label="Search"
-          placeholder="Vendor, person, GSTIN..."
-          value={search}
-          onChange={(e) => {
-            setSearch(e.target.value)
-            setPage(1)
-          }}
-        />
-
-        <Select
-          label="Material Category"
-          value={categoryFilter}
-          onChange={(v) => {
-            setCategoryFilter(v)
-            setPage(1)
-          }}
-          options={[
-            { value: 'all', label: 'All Material Categories' },
-            { value: 'Cement & RMC', label: 'Cement & RMC' },
-            { value: 'TMT Steel & Rebars', label: 'TMT Steel & Rebars' },
-            { value: 'Sand & Aggregates', label: 'Sand & Aggregates' },
-            { value: 'Bricks & AAC Blocks', label: 'Bricks & AAC Blocks' },
-            { value: 'Plumbing & Sanitary', label: 'Plumbing & Sanitary' },
-            { value: 'Electrical & Lighting', label: 'Electrical & Lighting' },
-            { value: 'Paints & Chemicals', label: 'Paints & Chemicals' },
-            { value: 'Tiles & Marble', label: 'Tiles & Marble' },
-            { value: 'Wood & Hardware', label: 'Wood & Hardware' },
-            { value: 'Glass & Aluminium', label: 'Glass & Aluminium' },
-          ]}
-        />
-
-        <Select
-          label="Project Site"
-          value={projectFilter}
-          onChange={(v) => {
-            setProjectFilter(v)
-            setPage(1)
-          }}
-          options={[
-            { value: 'all', label: 'All Construction Sites' },
-            ...projects.map((p) => ({ value: p.id, label: p.name })),
-          ]}
-        />
-
-        <Select
-          label="Status"
-          value={statusFilter}
-          onChange={(v) => {
-            setStatusFilter(v)
-            setPage(1)
-          }}
-          options={[
-            { value: 'all', label: 'All Statuses' },
-            { value: 'Preferred', label: 'Preferred Vendor' },
-            { value: 'Active', label: 'Active Vendor' },
-            { value: 'Under Review', label: 'Under Review' },
-            { value: 'Blocked', label: 'Blocked' },
-          ]}
-        />
-
-        <div className="flex items-end gap-2">
-          {activeFilters && (
-            <Button
-              variant="secondary"
-              className="h-12"
-              onClick={() => {
-                setSearch('')
-                setProjectFilter('all')
-                setCategoryFilter('all')
-                setStatusFilter('all')
-                setPage(1)
-              }}
-            >
-              Reset
-            </Button>
-          )}
-
-          <div className="flex items-center gap-1 rounded-lg border border-border bg-card p-1">
-            <button
-              type="button"
-              className={cn(
-                'flex h-10 w-10 items-center justify-center rounded-md transition-colors',
-                mode === 'grid' ? 'bg-primary-soft text-primary-dark font-medium' : 'text-muted-foreground hover:bg-muted',
-              )}
-              onClick={() => setMode('grid')}
-              aria-label="Grid view"
-            >
-              <LayoutGrid size={18} />
-            </button>
-            <button
-              type="button"
-              className={cn(
-                'flex h-10 w-10 items-center justify-center rounded-md transition-colors',
-                mode === 'list' ? 'bg-primary-soft text-primary-dark font-medium' : 'text-muted-foreground hover:bg-muted',
-              )}
-              onClick={() => setMode('list')}
-              aria-label="Table view"
-            >
-              <List size={18} />
-            </button>
-          </div>
-        </div>
-      </div>
+      {/* Android Search & Filter Chips */}
+      <AndroidFilterBar
+        search={search}
+        onSearchChange={(v) => {
+          setSearch(v)
+          setPage(1)
+        }}
+        searchPlaceholder="Search vendor, person, or GSTIN"
+        viewMode={mode}
+        onViewModeChange={setMode}
+        filters={[
+          {
+            key: 'status',
+            value: statusFilter,
+            onChange: (v) => {
+              setStatusFilter(v)
+              setPage(1)
+            },
+            options: [
+              { value: 'all', label: 'All Statuses' },
+              { value: 'Preferred', label: 'Preferred' },
+              { value: 'Active', label: 'Active' },
+              { value: 'Under Review', label: 'Under Review' },
+              { value: 'Blocked', label: 'Blocked' },
+            ],
+          },
+          {
+            key: 'category',
+            value: categoryFilter,
+            onChange: (v) => {
+              setCategoryFilter(v)
+              setPage(1)
+            },
+            options: [
+              { value: 'all', label: 'All Categories' },
+              { value: 'Cement & RMC', label: 'Cement & RMC' },
+              { value: 'TMT Steel & Rebars', label: 'Steel & Rebars' },
+              { value: 'Sand & Aggregates', label: 'Sand & Aggregates' },
+              { value: 'Bricks & AAC Blocks', label: 'Bricks & Blocks' },
+              { value: 'Plumbing & Sanitary', label: 'Plumbing' },
+              { value: 'Electrical & Lighting', label: 'Electrical' },
+              { value: 'Paints & Chemicals', label: 'Paints' },
+              { value: 'Tiles & Marble', label: 'Tiles & Marble' },
+              { value: 'Wood & Hardware', label: 'Wood & Hardware' },
+              { value: 'Glass & Aluminium', label: 'Glass & Aluminium' },
+            ],
+          },
+          {
+            key: 'project',
+            value: projectFilter,
+            onChange: (v) => {
+              setProjectFilter(v)
+              setPage(1)
+            },
+            options: [
+              { value: 'all', label: 'All Sites' },
+              ...projects.map((p) => ({ value: p.id, label: p.name })),
+            ],
+          },
+        ]}
+      />
 
       {/* Content Area */}
       {filtered.length === 0 ? (

@@ -3,26 +3,22 @@ import {
   CreditCard,
   Home,
   IndianRupee,
-  LayoutGrid,
-  List,
   Plus,
   ShieldCheck,
 } from 'lucide-react'
 import { useMemo, useState, useEffect } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
+import { AndroidFilterBar } from '@/components/ui/android-filter-bar'
 import { Button } from '@/components/ui/button'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { DetailDrawer, DetailRow } from '@/components/ui/detail-drawer'
 import { EmptyState, PageFrame } from '@/components/ui/empty-state'
-import { Input } from '@/components/ui/input'
 import { Fab, PageHeader } from '@/components/ui/page-header'
 import { RowMenu } from '@/components/ui/row-menu'
-import { Select } from '@/components/ui/select'
 import { StatusChip } from '@/components/ui/status-chip'
 import { useData } from '@/context/DataContext'
 import { formatDate, formatInr, formatPhone } from '@/lib/format'
-import { cn } from '@/lib/utils'
 
 const pageSize = 6
 
@@ -158,76 +154,43 @@ export function Bookings() {
         </div>
       </div>
 
-      {/* Filters and Search Bar */}
-      <div className="grid gap-3 md:grid-cols-[minmax(0,1fr)_200px_180px_auto]">
-        <Input
-          label="Search"
-          name="search"
-          placeholder="Customer, unit, project, or booking ID..."
-          value={search}
-          onChange={(e) => {
-            setSearch(e.target.value)
-            setPage(1)
-          }}
-        />
-
-        <Select
-          label="Project"
-          value={projectFilter}
-          options={projectOptions}
-          onChange={(v) => {
-            setProjectFilter(v)
-            setPage(1)
-          }}
-        />
-
-        <Select
-          label="Status"
-          value={statusFilter}
-          options={[
-            { value: 'all', label: 'All statuses' },
-            { value: 'Token Paid', label: 'Token Paid' },
-            { value: 'Confirmed', label: 'Confirmed' },
-            { value: 'Agreement Done', label: 'Agreement Done' },
-            { value: 'Cancelled', label: 'Cancelled' },
-          ]}
-          onChange={(v) => {
-            setStatusFilter(v)
-            setPage(1)
-          }}
-        />
-
-        <div className="flex items-end gap-2">
-          <button
-            type="button"
-            aria-pressed={mode === 'grid'}
-            aria-label="Grid view"
-            className={cn(
-              'flex h-12 w-12 items-center justify-center rounded-lg border transition-colors',
-              mode === 'grid'
-                ? 'border-primary bg-primary-soft text-primary-dark font-medium'
-                : 'border-border bg-card text-muted-foreground hover:bg-muted',
-            )}
-            onClick={() => setMode('grid')}
-          >
-            <LayoutGrid size={18} />
-          </button>
-          <button
-            type="button"
-            aria-pressed={mode === 'list'}
-            aria-label="List view"
-            className={cn(
-              'flex h-12 w-12 items-center justify-center rounded-lg border transition-colors',
-              mode === 'list'
-                ? 'border-primary bg-primary-soft text-primary-dark font-medium'
-                : 'border-border bg-card text-muted-foreground hover:bg-muted',
-            )}
-            onClick={() => setMode('list')}
-          >
-            <List size={18} />
-          </button>
-        </div>
-      </div>
+      {/* Android Search & Filter Chips */}
+      <AndroidFilterBar
+        search={search}
+        onSearchChange={(v) => {
+          setSearch(v)
+          setPage(1)
+        }}
+        searchPlaceholder="Search customer, unit, project, or ID"
+        viewMode={mode}
+        onViewModeChange={setMode}
+        filters={[
+          {
+            key: 'status',
+            value: statusFilter,
+            onChange: (v) => {
+              setStatusFilter(v)
+              setPage(1)
+            },
+            options: [
+              { value: 'all', label: 'All statuses' },
+              { value: 'Token Paid', label: 'Token Paid' },
+              { value: 'Confirmed', label: 'Confirmed' },
+              { value: 'Agreement Done', label: 'Agreement Done' },
+              { value: 'Cancelled', label: 'Cancelled' },
+            ],
+          },
+          {
+            key: 'project',
+            value: projectFilter,
+            onChange: (v) => {
+              setProjectFilter(v)
+              setPage(1)
+            },
+            options: projectOptions,
+          },
+        ]}
+      />
 
       {/* Bookings Content */}
       {filtered.length === 0 ? (

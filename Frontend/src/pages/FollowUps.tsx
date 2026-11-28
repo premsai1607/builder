@@ -13,6 +13,7 @@ import {
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
+import { AndroidFilterBar } from '@/components/ui/android-filter-bar'
 import { Button } from '@/components/ui/button'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { EmptyState, PageFrame } from '@/components/ui/empty-state'
@@ -230,43 +231,38 @@ export function FollowUps() {
         </div>
       </div>
 
-      {/* Filter and Search Controls */}
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <Input
-          label="Search"
-          name="search"
-          placeholder="Customer, phone, notes, action..."
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-        />
-
-        <Select
-          label="Status"
-          value={statusFilter}
-          options={[
-            { value: 'all', label: 'All statuses' },
-            { value: 'Scheduled', label: 'Scheduled' },
-            { value: 'Completed', label: 'Completed' },
-            { value: 'Overdue', label: 'Overdue' },
-            { value: 'Cancelled', label: 'Cancelled' },
-          ]}
-          onChange={setStatusFilter}
-        />
-
-        <Select
-          label="Interaction Type"
-          value={typeFilter}
-          options={[{ value: 'all', label: 'All types' }, ...followUpTypes]}
-          onChange={setTypeFilter}
-        />
-
-        <Select
-          label="Customer"
-          value={customerFilter}
-          options={customerOptions}
-          onChange={setCustomerFilter}
-        />
-      </div>
+      {/* Android Search & Filter Chips */}
+      <AndroidFilterBar
+        search={search}
+        onSearchChange={setSearch}
+        searchPlaceholder="Search customer, phone, notes, or action"
+        filters={[
+          {
+            key: 'status',
+            value: statusFilter,
+            onChange: setStatusFilter,
+            options: [
+              { value: 'all', label: 'All statuses' },
+              { value: 'Scheduled', label: 'Scheduled' },
+              { value: 'Completed', label: 'Completed' },
+              { value: 'Overdue', label: 'Overdue' },
+              { value: 'Cancelled', label: 'Cancelled' },
+            ],
+          },
+          {
+            key: 'type',
+            value: typeFilter,
+            onChange: setTypeFilter,
+            options: [{ value: 'all', label: 'All types' }, ...followUpTypes],
+          },
+          {
+            key: 'customer',
+            value: customerFilter,
+            onChange: setCustomerFilter,
+            options: customerOptions,
+          },
+        ]}
+      />
 
       {/* List / Feed of Follow-ups */}
       {filtered.length === 0 ? (

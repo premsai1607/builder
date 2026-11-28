@@ -2,8 +2,6 @@ import {
   Building2,
   HardHat,
   IndianRupee,
-  LayoutGrid,
-  List,
   Phone,
   Plus,
   ShieldCheck,
@@ -14,14 +12,13 @@ import {
 import { useMemo, useState, useEffect } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
+import { AndroidFilterBar } from '@/components/ui/android-filter-bar'
 import { Button } from '@/components/ui/button'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { DetailDrawer, DetailRow } from '@/components/ui/detail-drawer'
 import { EmptyState, PageFrame } from '@/components/ui/empty-state'
-import { Input } from '@/components/ui/input'
 import { Fab, PageHeader } from '@/components/ui/page-header'
 import { RowMenu } from '@/components/ui/row-menu'
-import { Select } from '@/components/ui/select'
 import { StatusChip } from '@/components/ui/status-chip'
 import { useData } from '@/context/DataContext'
 import { formatDate, formatInr, formatPhone, maskAadhaar } from '@/lib/format'
@@ -169,85 +166,51 @@ export function Workers() {
         </div>
       </div>
 
-      {/* Filter and Search Bar */}
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_180px_180px_180px_auto]">
-        <Input
-          label="Search"
-          name="search"
-          placeholder="Name, trade, code, or phone..."
-          value={search}
-          onChange={(e) => {
-            setSearch(e.target.value)
-            setPage(1)
-          }}
-        />
-
-        <Select
-          label="Project"
-          value={projectFilter}
-          options={projectOptions}
-          onChange={(v) => {
-            setProjectFilter(v)
-            setPage(1)
-          }}
-        />
-
-        <Select
-          label="Trade / Skill"
-          value={tradeFilter}
-          options={tradeOptions}
-          onChange={(v) => {
-            setTradeFilter(v)
-            setPage(1)
-          }}
-        />
-
-        <Select
-          label="Status"
-          value={statusFilter}
-          options={[
-            { value: 'all', label: 'All statuses' },
-            { value: 'Active', label: 'Active' },
-            { value: 'On Leave', label: 'On Leave' },
-            { value: 'Inactive', label: 'Inactive' },
-          ]}
-          onChange={(v) => {
-            setStatusFilter(v)
-            setPage(1)
-          }}
-        />
-
-        <div className="flex items-end gap-2">
-          <button
-            type="button"
-            aria-pressed={mode === 'grid'}
-            aria-label="Grid view"
-            className={cn(
-              'flex h-12 w-12 items-center justify-center rounded-lg border transition-colors',
-              mode === 'grid'
-                ? 'border-primary bg-primary-soft text-primary-dark font-medium'
-                : 'border-border bg-card text-muted-foreground hover:bg-muted',
-            )}
-            onClick={() => setMode('grid')}
-          >
-            <LayoutGrid size={18} />
-          </button>
-          <button
-            type="button"
-            aria-pressed={mode === 'list'}
-            aria-label="List view"
-            className={cn(
-              'flex h-12 w-12 items-center justify-center rounded-lg border transition-colors',
-              mode === 'list'
-                ? 'border-primary bg-primary-soft text-primary-dark font-medium'
-                : 'border-border bg-card text-muted-foreground hover:bg-muted',
-            )}
-            onClick={() => setMode('list')}
-          >
-            <List size={18} />
-          </button>
-        </div>
-      </div>
+      {/* Android Search & Filter Chips */}
+      <AndroidFilterBar
+        search={search}
+        onSearchChange={(v) => {
+          setSearch(v)
+          setPage(1)
+        }}
+        searchPlaceholder="Search worker name, trade, or phone"
+        viewMode={mode}
+        onViewModeChange={setMode}
+        filters={[
+          {
+            key: 'status',
+            value: statusFilter,
+            onChange: (v) => {
+              setStatusFilter(v)
+              setPage(1)
+            },
+            options: [
+              { value: 'all', label: 'All statuses' },
+              { value: 'Active', label: 'Active' },
+              { value: 'On Leave', label: 'On Leave' },
+              { value: 'Inactive', label: 'Inactive' },
+            ],
+          },
+          {
+            key: 'trade',
+            value: tradeFilter,
+            onChange: (v) => {
+              setTradeFilter(v)
+              setPage(1)
+            },
+            options: tradeOptions,
+          },
+          {
+            key: 'project',
+            value: projectFilter,
+            onChange: (v) => {
+              setProjectFilter(v)
+              setPage(1)
+            },
+            options: projectOptions,
+          },
+        ]}
+      />
 
       {/* Workers Content */}
       {filtered.length === 0 ? (

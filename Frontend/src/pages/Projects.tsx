@@ -1,22 +1,19 @@
-import { LayoutGrid, List } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
+import { AndroidFilterBar } from '@/components/ui/android-filter-bar'
 import { Button } from '@/components/ui/button'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { DataTable, toggleSort, type SortState } from '@/components/ui/data-table'
 import { DetailDrawer, DetailRow } from '@/components/ui/detail-drawer'
 import { EmptyState, PageFrame } from '@/components/ui/empty-state'
-import { Input } from '@/components/ui/input'
 import { Fab, PageHeader } from '@/components/ui/page-header'
 import { RowMenu } from '@/components/ui/row-menu'
-import { Select } from '@/components/ui/select'
 import { ListSkeleton } from '@/components/ui/skeleton'
 import { StatusChip } from '@/components/ui/status-chip'
 import { useData } from '@/context/DataContext'
 import { usePageReady } from '@/hooks/usePageReady'
 import { formatDate, formatInr } from '@/lib/format'
-import { cn } from '@/lib/utils'
 import type { Project } from '@/types'
 import { useAuth } from '@/context/AuthContext'
 import { tenantApi } from '@/services/tenantApi'
@@ -123,19 +120,34 @@ export function Projects() {
       >
         <Button onClick={() => setIsAddModalOpen(true)}>+ Add project</Button>
       </PageHeader>
-      <div className="grid gap-3 md:grid-cols-[minmax(0,1fr)_180px_200px_auto]">
-        <Input label="Search" name="search" placeholder="Name or address" value={search} onChange={(event) => { setSearch(event.target.value); setPage(1) }} />
-        <Select label="Type" value={type} onChange={(value) => { setType(value); setPage(1) }} options={[{ value: 'all', label: 'All types' }, { value: 'internal', label: 'Internal' }, { value: 'client', label: 'Client' }]} />
-        <Select label="Status" value={status} onChange={(value) => { setStatus(value); setPage(1) }} options={['all', 'Pending', 'Active', 'In Progress', 'Completed', 'Cancelled'].map((item) => ({ value: item, label: item === 'all' ? 'All statuses' : item }))} />
-        <div className="flex items-end gap-2">
-          <button type="button" aria-pressed={mode === 'grid'} aria-label="Card grid" className={cn('flex h-12 w-12 items-center justify-center rounded-lg border', mode === 'grid' ? 'border-primary bg-primary-soft text-primary-dark' : 'border-border bg-card')} onClick={() => setMode('grid')}>
-            <LayoutGrid size={18} />
-          </button>
-          <button type="button" aria-pressed={mode === 'list'} aria-label="List" className={cn('flex h-12 w-12 items-center justify-center rounded-lg border', mode === 'list' ? 'border-primary bg-primary-soft text-primary-dark' : 'border-border bg-card')} onClick={() => setMode('list')}>
-            <List size={18} />
-          </button>
-        </div>
-      </div>
+      <AndroidFilterBar
+        search={search}
+        onSearchChange={(value) => { setSearch(value); setPage(1) }}
+        searchPlaceholder="Search projects by name or address"
+        viewMode={mode}
+        onViewModeChange={setMode}
+        filters={[
+          {
+            key: 'type',
+            value: type,
+            onChange: (value) => { setType(value); setPage(1) },
+            options: [
+              { value: 'all', label: 'All types' },
+              { value: 'internal', label: 'Internal' },
+              { value: 'client', label: 'Client' },
+            ],
+          },
+          {
+            key: 'status',
+            value: status,
+            onChange: (value) => { setStatus(value); setPage(1) },
+            options: ['all', 'Pending', 'Active', 'In Progress', 'Completed', 'Cancelled'].map((item) => ({
+              value: item,
+              label: item === 'all' ? 'All statuses' : item,
+            })),
+          },
+        ]}
+      />
       {filtered.length === 0 ? (
         <EmptyState
           title="No projects to show"

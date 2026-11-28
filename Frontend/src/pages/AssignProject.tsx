@@ -1,13 +1,14 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
+import { AndroidFilterBar } from '@/components/ui/android-filter-bar'
 import { Button } from '@/components/ui/button'
 import { BottomSheet } from '@/components/ui/bottom-sheet'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { DataTable, toggleSort, type SortState } from '@/components/ui/data-table'
 import { DetailDrawer, DetailRow } from '@/components/ui/detail-drawer'
 import { EmptyState, ErrorState, PageFrame } from '@/components/ui/empty-state'
-import { DateField, Input } from '@/components/ui/input'
+import { DateField } from '@/components/ui/input'
 import { Modal } from '@/components/ui/modal'
 import { Fab, PageHeader } from '@/components/ui/page-header'
 import { RowMenu } from '@/components/ui/row-menu'
@@ -225,10 +226,24 @@ export function AssignProject() {
       >
         <Button onClick={() => setIsAddModalOpen(true)}>+ Add assignment</Button>
       </PageHeader>
-      <div className="grid gap-3 md:grid-cols-[minmax(0,1fr)_200px]">
-        <Input label="Search" name="search" placeholder="Employee or project" value={search} onChange={(event) => { setSearch(event.target.value); setPage(1) }} />
-        <Select label="Status" value={status} onChange={(value) => { setStatus(value); setPage(1) }} options={[{ value: 'all', label: 'All statuses' }, { value: 'Active', label: 'Active' }, { value: 'Pending', label: 'Pending' }, { value: 'Completed', label: 'Completed' }]} />
-      </div>
+      <AndroidFilterBar
+        search={search}
+        onSearchChange={(value) => { setSearch(value); setPage(1) }}
+        searchPlaceholder="Search employee or project"
+        filters={[
+          {
+            key: 'status',
+            value: status,
+            onChange: (value) => { setStatus(value); setPage(1) },
+            options: [
+              { value: 'all', label: 'All statuses' },
+              { value: 'Active', label: 'Active' },
+              { value: 'Pending', label: 'Pending' },
+              { value: 'Completed', label: 'Completed' },
+            ],
+          },
+        ]}
+      />
       {filtered.length === 0 ? (
         <EmptyState
           title="No assignments yet"

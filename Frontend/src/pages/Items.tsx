@@ -2,8 +2,6 @@ import {
   AlertTriangle,
   IndianRupee,
   Layers,
-  LayoutGrid,
-  List,
   Package,
   Plus,
   ShieldCheck,
@@ -13,14 +11,13 @@ import {
 import { useMemo, useState, useEffect } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
+import { AndroidFilterBar } from '@/components/ui/android-filter-bar'
 import { Button } from '@/components/ui/button'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { DetailDrawer, DetailRow } from '@/components/ui/detail-drawer'
 import { EmptyState, PageFrame } from '@/components/ui/empty-state'
-import { Input } from '@/components/ui/input'
 import { Fab, PageHeader } from '@/components/ui/page-header'
 import { RowMenu } from '@/components/ui/row-menu'
-import { Select } from '@/components/ui/select'
 import { StatusChip } from '@/components/ui/status-chip'
 import { useData } from '@/context/DataContext'
 import { formatDate, formatInr } from '@/lib/format'
@@ -235,120 +232,75 @@ export function Items() {
         </div>
       </div>
 
-      {/* Filter and Search Bar */}
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-        <Input
-          label="Search"
-          placeholder="Material, HSN, location..."
-          value={search}
-          onChange={(e) => {
-            setSearch(e.target.value)
-            setPage(1)
-          }}
-        />
-
-        <Select
-          label="Material Category"
-          value={categoryFilter}
-          onChange={(v) => {
-            setCategoryFilter(v)
-            setPage(1)
-          }}
-          options={[
-            { value: 'all', label: 'All Categories' },
-            { value: 'Cement & Concrete', label: 'Cement & Concrete' },
-            { value: 'Structural Steel & Rebars', label: 'Structural Steel & Rebars' },
-            { value: 'Aggregates & Sand', label: 'Aggregates & Sand' },
-            { value: 'Masonry & Blocks', label: 'Masonry & Blocks' },
-            { value: 'Plumbing & Piping', label: 'Plumbing & Piping' },
-            { value: 'Electrical & Wiring', label: 'Electrical & Wiring' },
-            { value: 'Paints & Surface Finish', label: 'Paints & Surface Finish' },
-            { value: 'Flooring & Tiles', label: 'Flooring & Tiles' },
-            { value: 'Hardware & Fasteners', label: 'Hardware & Fasteners' },
-            { value: 'Timber & Shuttering', label: 'Timber & Shuttering' },
-          ]}
-        />
-
-        <Select
-          label="Unit of Measure"
-          value={uomFilter}
-          onChange={(v) => {
-            setUomFilter(v)
-            setPage(1)
-          }}
-          options={[
-            { value: 'all', label: 'All Units (UOM)' },
-            { value: 'Bags', label: 'Bags' },
-            { value: 'MT', label: 'MT (Tonnes)' },
-            { value: 'CFT', label: 'CFT' },
-            { value: 'Cum', label: 'Cum' },
-            { value: 'Nos', label: 'Nos / Pieces' },
-            { value: 'Bundles', label: 'Bundles' },
-            { value: 'Litres', label: 'Litres' },
-            { value: 'Sqft', label: 'Sqft' },
-            { value: 'Kg', label: 'Kg' },
-          ]}
-        />
-
-        <Select
-          label="Inventory Status"
-          value={statusFilter}
-          onChange={(v) => {
-            setStatusFilter(v)
-            setPage(1)
-          }}
-          options={[
-            { value: 'all', label: 'All Stock Statuses' },
-            { value: 'In Stock', label: 'In Stock' },
-            { value: 'Low Stock', label: 'Low Stock Alerts' },
-            { value: 'Out of Stock', label: 'Out of Stock' },
-            { value: 'Discontinued', label: 'Discontinued' },
-          ]}
-        />
-
-        <div className="flex items-end gap-2">
-          {activeFilters && (
-            <Button
-              variant="secondary"
-              className="h-12"
-              onClick={() => {
-                setSearch('')
-                setCategoryFilter('all')
-                setUomFilter('all')
-                setStatusFilter('all')
-                setPage(1)
-              }}
-            >
-              Reset
-            </Button>
-          )}
-
-          <div className="flex items-center gap-1 rounded-lg border border-border bg-card p-1">
-            <button
-              type="button"
-              className={cn(
-                'flex h-10 w-10 items-center justify-center rounded-md transition-colors',
-                mode === 'grid' ? 'bg-primary-soft text-primary-dark font-medium' : 'text-muted-foreground hover:bg-muted',
-              )}
-              onClick={() => setMode('grid')}
-              aria-label="Grid view"
-            >
-              <LayoutGrid size={18} />
-            </button>
-            <button
-              type="button"
-              className={cn(
-                'flex h-10 w-10 items-center justify-center rounded-md transition-colors',
-                mode === 'list' ? 'bg-primary-soft text-primary-dark font-medium' : 'text-muted-foreground hover:bg-muted',
-              )}
-              onClick={() => setMode('list')}
-              aria-label="Table view"
-            >
-              <List size={18} />
-            </button>
-          </div>
-        </div>
-      </div>
+      {/* Android Search & Filter Chips */}
+      <AndroidFilterBar
+        search={search}
+        onSearchChange={(v) => {
+          setSearch(v)
+          setPage(1)
+        }}
+        searchPlaceholder="Search material, HSN, or location"
+        viewMode={mode}
+        onViewModeChange={setMode}
+        filters={[
+          {
+            key: 'status',
+            value: statusFilter,
+            onChange: (v) => {
+              setStatusFilter(v)
+              setPage(1)
+            },
+            options: [
+              { value: 'all', label: 'All Statuses' },
+              { value: 'In Stock', label: 'In Stock' },
+              { value: 'Low Stock', label: 'Low Stock' },
+              { value: 'Out of Stock', label: 'Out of Stock' },
+              { value: 'Discontinued', label: 'Discontinued' },
+            ],
+          },
+          {
+            key: 'category',
+            value: categoryFilter,
+            onChange: (v) => {
+              setCategoryFilter(v)
+              setPage(1)
+            },
+            options: [
+              { value: 'all', label: 'All Categories' },
+              { value: 'Cement & Concrete', label: 'Cement' },
+              { value: 'Structural Steel & Rebars', label: 'Steel' },
+              { value: 'Aggregates & Sand', label: 'Aggregates' },
+              { value: 'Masonry & Blocks', label: 'Masonry' },
+              { value: 'Plumbing & Piping', label: 'Plumbing' },
+              { value: 'Electrical & Wiring', label: 'Electrical' },
+              { value: 'Paints & Surface Finish', label: 'Paints' },
+              { value: 'Flooring & Tiles', label: 'Flooring' },
+              { value: 'Hardware & Fasteners', label: 'Hardware' },
+              { value: 'Timber & Shuttering', label: 'Timber' },
+            ],
+          },
+          {
+            key: 'uom',
+            value: uomFilter,
+            onChange: (v) => {
+              setUomFilter(v)
+              setPage(1)
+            },
+            options: [
+              { value: 'all', label: 'All Units' },
+              { value: 'Bags', label: 'Bags' },
+              { value: 'MT', label: 'MT' },
+              { value: 'CFT', label: 'CFT' },
+              { value: 'Cum', label: 'Cum' },
+              { value: 'Nos', label: 'Nos' },
+              { value: 'Bundles', label: 'Bundles' },
+              { value: 'Litres', label: 'Litres' },
+              { value: 'Sqft', label: 'Sqft' },
+              { value: 'Kg', label: 'Kg' },
+            ],
+          },
+        ]}
+      />
 
       {/* Content Area */}
       {filtered.length === 0 ? (

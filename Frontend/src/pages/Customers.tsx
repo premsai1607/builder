@@ -2,8 +2,6 @@ import {
   Building2,
   CheckCircle2,
   Clock,
-  LayoutGrid,
-  List,
   Mail,
   MapPin,
   Phone,
@@ -16,6 +14,7 @@ import {
 import { useMemo, useState, useEffect } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
+import { AndroidFilterBar } from '@/components/ui/android-filter-bar'
 import { Button } from '@/components/ui/button'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { DetailDrawer, DetailRow } from '@/components/ui/detail-drawer'
@@ -226,76 +225,43 @@ export function Customers() {
         </div>
       </div>
 
-      {/* Filter and Search Controls */}
-      <div className="grid gap-3 md:grid-cols-[minmax(0,1fr)_180px_180px_auto]">
-        <Input
-          label="Search"
-          name="search"
-          placeholder="Name, phone, email, city, or referral"
-          value={search}
-          onChange={(e) => {
-            setSearch(e.target.value)
-            setPage(1)
-          }}
-        />
-
-        <Select
-          label="Status"
-          value={status}
-          options={[
-            { value: 'all', label: 'All statuses' },
-            { value: 'Lead', label: 'Lead' },
-            { value: 'Prospect', label: 'Prospect' },
-            { value: 'Active', label: 'Active' },
-            { value: 'Inactive', label: 'Inactive' },
-          ]}
-          onChange={(v) => {
-            setStatus(v)
-            setPage(1)
-          }}
-        />
-
-        <Select
-          label="City"
-          value={city}
-          options={cities}
-          onChange={(v) => {
-            setCity(v)
-            setPage(1)
-          }}
-        />
-
-        <div className="flex items-end gap-2">
-          <button
-            type="button"
-            aria-pressed={mode === 'grid'}
-            aria-label="Grid view"
-            className={cn(
-              'flex h-12 w-12 items-center justify-center rounded-lg border transition-colors',
-              mode === 'grid'
-                ? 'border-primary bg-primary-soft text-primary-dark font-medium'
-                : 'border-border bg-card text-muted-foreground hover:bg-muted',
-            )}
-            onClick={() => setMode('grid')}
-          >
-            <LayoutGrid size={18} />
-          </button>
-          <button
-            type="button"
-            aria-pressed={mode === 'list'}
-            aria-label="List view"
-            className={cn(
-              'flex h-12 w-12 items-center justify-center rounded-lg border transition-colors',
-              mode === 'list'
-                ? 'border-primary bg-primary-soft text-primary-dark font-medium'
-                : 'border-border bg-card text-muted-foreground hover:bg-muted',
-            )}
-            onClick={() => setMode('list')}
-          >
-            <List size={18} />
-          </button>
-        </div>
-      </div>
+      {/* Android Search & Filter Chips */}
+      <AndroidFilterBar
+        search={search}
+        onSearchChange={(v) => {
+          setSearch(v)
+          setPage(1)
+        }}
+        searchPlaceholder="Search name, phone, email, or city"
+        viewMode={mode}
+        onViewModeChange={setMode}
+        filters={[
+          {
+            key: 'status',
+            value: status,
+            onChange: (v) => {
+              setStatus(v)
+              setPage(1)
+            },
+            options: [
+              { value: 'all', label: 'All statuses' },
+              { value: 'Lead', label: 'Lead' },
+              { value: 'Prospect', label: 'Prospect' },
+              { value: 'Active', label: 'Active' },
+              { value: 'Inactive', label: 'Inactive' },
+            ],
+          },
+          {
+            key: 'city',
+            value: city,
+            onChange: (v) => {
+              setCity(v)
+              setPage(1)
+            },
+            options: cities,
+          },
+        ]}
+      />
 
       {/* Content Rendering */}
       {filtered.length === 0 ? (
