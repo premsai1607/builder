@@ -1,8 +1,9 @@
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { CommandPalette } from '@/components/command-palette'
 import { AndroidDrawer } from '@/components/layout/AndroidDrawer'
+import { AndroidQuickHub } from '@/components/layout/AndroidQuickHub'
 import { BottomNav } from '@/components/layout/BottomNav'
 import { Sidebar } from '@/components/layout/Sidebar'
 import { TopBar } from '@/components/layout/TopBar'
@@ -47,6 +48,18 @@ function screenTitle(pathname: string) {
   if (pathname === '/stock-issues/new') return { title: 'New stock issue', backTo: '/stock-issues' }
   if (pathname.startsWith('/stock-issues/')) return { title: 'Stock issue', backTo: '/stock-issues' }
   if (pathname === '/stock-issues') return { title: 'Stock Issues' }
+  if (pathname === '/payments') return { title: 'Payments' }
+  if (pathname === '/income') return { title: 'Income' }
+  if (pathname === '/expenditure') return { title: 'Expenditure' }
+  if (pathname === '/reports') return { title: 'Reports' }
+  if (pathname === '/site-logs/new') return { title: 'New site log', backTo: '/site-logs' }
+  if (pathname.startsWith('/site-logs/')) return { title: 'Site log details', backTo: '/site-logs' }
+  if (pathname === '/site-logs') return { title: 'Daily Site Logs' }
+  if (pathname === '/machinery/new') return { title: 'Add machinery', backTo: '/machinery' }
+  if (pathname.startsWith('/machinery/')) return { title: 'Machinery details', backTo: '/machinery' }
+  if (pathname === '/machinery') return { title: 'Machinery & Fleet' }
+  if (pathname === '/attendance') return { title: 'Worker Attendance' }
+  if (pathname === '/profile') return { title: 'Profile' }
   if (pathname === '/company-admins') return { title: 'Company Admins & Team' }
   if (pathname === '/assign') return { title: 'Assign project', backTo: '/projects' }
   if (pathname === '/design') return { title: 'Design system' }
@@ -61,10 +74,38 @@ export function AppShell() {
   const setCommandOpen = useUi((state) => state.setCommandOpen)
   const shortcutsOpen = useUi((state) => state.shortcutsOpen)
   const setShortcutsOpen = useUi((state) => state.setShortcutsOpen)
+  const setDrawerOpen = useUi((state) => state.setDrawerOpen)
   const toggleSidebar = useUi((state) => state.toggleSidebar)
   const screen = screenTitle(pathname)
   const form = Boolean(screen.backTo)
   const projectSwitcher = pathname === '/employees' || pathname === '/projects' || pathname === '/assign'
+  const touchStartRef = useRef<{ x: number; y: number } | null>(null)
+
+  const handleTouchStart = (e: React.TouchEvent) => {
+    const touch = e.touches[0]
+    if (touch && touch.clientX < 36) {
+      touchStartRef.current = { x: touch.clientX, y: touch.clientY }
+    } else {
+      touchStartRef.current = null
+    }
+  }
+
+  const handleTouchEnd = (e: React.TouchEvent) => {
+    if (!touchStartRef.current) return
+    const touch = e.changedTouches[0]
+    if (!touch) return
+    const dx = touch.clientX - touchStartRef.current.x
+    const dy = Math.abs(touch.clientY - touchStartRef.current.y)
+    touchStartRef.current = null
+
+    if (dx > 64 && dy < 48) {
+      if (screen.backTo) {
+        navigate(screen.backTo)
+      } else {
+        setDrawerOpen(true)
+      }
+    }
+  }
 
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
@@ -96,7 +137,11 @@ export function AppShell() {
   }, [navigate, pathname, setCommandOpen, setShortcutsOpen, toggleSidebar])
 
   return (
-    <div className="min-h-screen bg-background lg:flex">
+    <div
+      className="min-h-screen bg-background lg:flex"
+      onTouchStart={handleTouchStart}
+      onTouchEnd={handleTouchEnd}
+    >
       <a
         href="#content"
         className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded-lg focus:bg-card focus:px-3 focus:py-2"
@@ -109,6 +154,9 @@ export function AppShell() {
 
       {/* Android Slide-over Navigation Drawer */}
       <AndroidDrawer />
+
+      {/* Android Material 3 Quick Actions & Modules Bottom Sheet */}
+      <AndroidQuickHub />
 
       {/* Main Body */}
       <div className="flex min-w-0 flex-1 flex-col pb-[env(safe-area-inset-bottom)]">
@@ -144,8 +192,8 @@ export function AppShell() {
                 ? 'flex-1 px-3 py-4 sm:px-6 sm:py-6 lg:px-8 lg:py-8'
                 : 'flex-1 px-3 py-4 pb-26 sm:px-6 sm:py-6 sm:pb-26 lg:px-8 lg:py-8 lg:pb-8'
             }
-            initial={reduce ? false : { opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
+            initial={reduce ? false : form ? { opacity: 0, x: 16 } : { opacity: 0, y: 6 }}
+            animate={{ opacity: 1, x: 0, y: 0 }}
             exit={reduce ? undefined : { opacity: 0 }}
             transition={{ duration: 0.18, ease: 'easeOut' }}
           >
