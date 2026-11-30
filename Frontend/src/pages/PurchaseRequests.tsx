@@ -1,10 +1,6 @@
 import {
   Building2,
   Calendar,
-  CheckCircle2,
-  Clock,
-  FileText,
-  IndianRupee,
   Plus,
   Truck,
   User,
@@ -105,21 +101,6 @@ export function PurchaseRequests() {
     if (page > totalPages) setPage(1)
   }, [totalPages, page])
 
-  // KPIs
-  const stats = useMemo(() => {
-    const totalCount = purchaseRequests.length
-    const pendingCount = purchaseRequests.filter((pr) => pr.status === 'Pending Approval').length
-    const approvedCount = purchaseRequests.filter((pr) => pr.status === 'Approved' || pr.status === 'PO Issued').length
-    const totalEstimatedValue = purchaseRequests.reduce((acc, pr) => acc + (pr.estimatedCost || 0), 0)
-
-    return {
-      totalCount,
-      pendingCount,
-      approvedCount,
-      totalEstimatedValue,
-    }
-  }, [purchaseRequests])
-
   const selectedRequest = purchaseRequests.find((pr) => pr.id === selectedId)
   const activeFilters = search !== '' || projectFilter !== 'all' || priorityFilter !== 'all' || statusFilter !== 'all'
 
@@ -136,53 +117,6 @@ export function PurchaseRequests() {
       </PageHeader>
 
       <Fab label="Raise request" onClick={() => setIsAddModalOpen(true)} />
-
-      {/* KPI Highlights */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="rounded-2xl border border-border/80 bg-card p-4 shadow-xs">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-muted-foreground">Total Site Indents</span>
-            <div className="rounded-lg bg-primary/10 p-2 text-primary">
-              <FileText size={18} />
-            </div>
-          </div>
-          <div className="mt-2 text-2xl font-bold text-foreground">{stats.totalCount}</div>
-          <p className="mt-1 text-xs text-muted-foreground">Requisitions across construction sites</p>
-        </div>
-
-        <div className="rounded-2xl border border-border/80 bg-card p-4 shadow-xs">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-muted-foreground">Awaiting PM Approval</span>
-            <div className="rounded-lg bg-amber-500/10 p-2 text-amber-600">
-              <Clock size={18} />
-            </div>
-          </div>
-          <div className="mt-2 text-2xl font-bold text-foreground">{stats.pendingCount}</div>
-          <p className="mt-1 text-xs text-muted-foreground">Pending verification by management</p>
-        </div>
-
-        <div className="rounded-2xl border border-border/80 bg-card p-4 shadow-xs">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-muted-foreground">Approved & In PO Pipeline</span>
-            <div className="rounded-lg bg-emerald-500/10 p-2 text-emerald-600">
-              <CheckCircle2 size={18} />
-            </div>
-          </div>
-          <div className="mt-2 text-2xl font-bold text-foreground">{stats.approvedCount}</div>
-          <p className="mt-1 text-xs text-muted-foreground">Approved for vendor dispatch</p>
-        </div>
-
-        <div className="rounded-2xl border border-border/80 bg-card p-4 shadow-xs">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-muted-foreground">Total Indent Budget</span>
-            <div className="rounded-lg bg-blue-500/10 p-2 text-blue-600">
-              <IndianRupee size={18} />
-            </div>
-          </div>
-          <div className="mt-2 text-2xl font-bold text-foreground">{formatInr(stats.totalEstimatedValue)}</div>
-          <p className="mt-1 text-xs text-muted-foreground">Estimated requisition value</p>
-        </div>
-      </div>
 
       {/* Android Search & Filter Chips */}
       <AndroidFilterBar

@@ -70,15 +70,6 @@ export function FollowUps() {
 
   const todayStr = new Date().toISOString().slice(0, 10)
 
-  // Stats calculation
-  const stats = useMemo(() => {
-    const today = followUps.filter((f) => f.date === todayStr && f.status !== 'Cancelled').length
-    const scheduled = followUps.filter((f) => f.status === 'Scheduled').length
-    const overdue = followUps.filter((f) => f.status === 'Overdue' || (f.status === 'Scheduled' && f.date < todayStr)).length
-    const completed = followUps.filter((f) => f.status === 'Completed').length
-    return { today, scheduled, overdue, completed }
-  }, [followUps, todayStr])
-
   // Filtered follow-ups
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase()
@@ -195,41 +186,6 @@ export function FollowUps() {
           Schedule follow-up
         </Button>
       </PageHeader>
-
-      {/* Metric Cards Banner */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <div className="rounded-2xl border border-border/80 bg-card p-4 shadow-xs">
-          <p className="text-xs font-medium tracking-wide text-primary-dark uppercase">Today's Due</p>
-          <div className="mt-2 flex items-baseline justify-between">
-            <span className="text-2xl font-bold text-primary-dark">{stats.today}</span>
-            <Calendar className="size-5 text-primary" />
-          </div>
-        </div>
-
-        <div className="rounded-2xl border border-border/80 bg-card p-4 shadow-xs">
-          <p className="text-xs font-medium tracking-wide text-info uppercase">Scheduled</p>
-          <div className="mt-2 flex items-baseline justify-between">
-            <span className="text-2xl font-bold text-info">{stats.scheduled}</span>
-            <Clock className="size-5 text-info" />
-          </div>
-        </div>
-
-        <div className="rounded-2xl border border-border/80 bg-card p-4 shadow-xs">
-          <p className="text-xs font-medium tracking-wide text-danger uppercase">Overdue</p>
-          <div className="mt-2 flex items-baseline justify-between">
-            <span className="text-2xl font-bold text-danger">{stats.overdue}</span>
-            <Clock className="size-5 text-danger" />
-          </div>
-        </div>
-
-        <div className="rounded-2xl border border-border/80 bg-card p-4 shadow-xs">
-          <p className="text-xs font-medium tracking-wide text-success uppercase">Completed</p>
-          <div className="mt-2 flex items-baseline justify-between">
-            <span className="text-2xl font-bold text-success">{stats.completed}</span>
-            <CheckCircle2 className="size-5 text-success" />
-          </div>
-        </div>
-      </div>
 
       {/* Android Search & Filter Chips */}
       <AndroidFilterBar

@@ -1,10 +1,8 @@
 import { useState, useMemo } from 'react'
 import {
-  ArrowUpRight,
   Building2,
   Calendar,
   Plus,
-  Receipt,
   User,
 } from 'lucide-react'
 import { toast } from 'sonner'
@@ -43,11 +41,6 @@ export function ExpenditurePage() {
     })
   }, [expenditures, query])
 
-  const stats = useMemo(() => {
-    const totalAmount = expenditures.reduce((sum, e) => sum + (e.amount || 0), 0)
-    return { totalAmount, count: expenditures.length }
-  }, [expenditures])
-
   const handleDeleteConfirm = () => {
     if (!deleteTarget) return
     deleteExpenditure(deleteTarget.id)
@@ -69,29 +62,6 @@ export function ExpenditurePage() {
           Add Expenditure
         </Button>
       </PageHeader>
-
-      {/* KPI Cards */}
-      <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div className="rounded-2xl border border-border/80 bg-card p-4 shadow-xs">
-          <div className="flex items-center justify-between text-muted-foreground">
-            <span className="text-xs font-medium uppercase tracking-wider">Total Expenses</span>
-            <ArrowUpRight size={18} className="text-red-500" />
-          </div>
-          <p className="mt-2 text-2xl font-bold text-red-600 dark:text-red-400">
-            {formatInr(stats.totalAmount)}
-          </p>
-          <span className="text-xs text-muted-foreground">{stats.count} claims recorded</span>
-        </div>
-
-        <div className="rounded-2xl border border-border/80 bg-card p-4 shadow-xs">
-          <div className="flex items-center justify-between text-muted-foreground">
-            <span className="text-xs font-medium uppercase tracking-wider">Active Expense Vouchers</span>
-            <Receipt size={18} className="text-primary-dark" />
-          </div>
-          <p className="mt-2 text-2xl font-bold text-foreground">{stats.count}</p>
-          <span className="text-xs text-muted-foreground">Across all site operations</span>
-        </div>
-      </div>
 
       {/* Android Search Bar */}
       <div className="mt-6">

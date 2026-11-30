@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button'
 import { useData } from '@/context/DataContext'
 import type { Project, Worker } from '@/types'
 import { toast } from 'sonner'
-import { Check, CheckCircle2, Clock, Filter, Save, Users } from 'lucide-react'
+import { CheckCircle2, Filter, Save } from 'lucide-react'
 
 interface AttendanceRecord {
   workerId: string
@@ -54,11 +54,6 @@ export function WorkerAttendance() {
     const presentCount = records.filter((r) => r.status === 'Present').length
     toast.success(`Attendance saved for ${date}: ${presentCount} workers present.`)
   }
-
-  const presentCount = records.filter((r) => r.status === 'Present').length
-  const absentCount = records.filter((r) => r.status === 'Absent').length
-  const halfDayCount = records.filter((r) => r.status === 'Half-Day').length
-  const totalOvertime = records.reduce((sum, r) => sum + r.overtimeHours, 0)
 
   return (
     <div className="space-y-6">
@@ -141,34 +136,6 @@ export function WorkerAttendance() {
             <Save size={15} />
             <span>Save Attendance</span>
           </Button>
-        </div>
-      </div>
-
-      {/* Summary KPI Badges */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div className="rounded-xl border border-border bg-card p-3 shadow-xs">
-          <span className="text-xs text-muted-foreground flex items-center gap-1.5">
-            <Users size={13} className="text-primary" /> Total Workforce
-          </span>
-          <p className="text-lg font-bold text-foreground mt-1">{records.length}</p>
-        </div>
-        <div className="rounded-xl border border-border bg-card p-3 shadow-xs">
-          <span className="text-xs text-emerald-600 flex items-center gap-1.5">
-            <Check size={13} /> Present / Half-Day
-          </span>
-          <p className="text-lg font-bold text-emerald-600 mt-1">
-            {presentCount} <span className="text-xs text-amber-500 font-normal">({halfDayCount} half)</span>
-          </p>
-        </div>
-        <div className="rounded-xl border border-border bg-card p-3 shadow-xs">
-          <span className="text-xs text-destructive">Absent</span>
-          <p className="text-lg font-bold text-destructive mt-1">{absentCount}</p>
-        </div>
-        <div className="rounded-xl border border-border bg-card p-3 shadow-xs">
-          <span className="text-xs text-amber-600 flex items-center gap-1.5">
-            <Clock size={13} /> Total Overtime
-          </span>
-          <p className="text-lg font-bold text-foreground mt-1">{totalOvertime} hrs</p>
         </div>
       </div>
 

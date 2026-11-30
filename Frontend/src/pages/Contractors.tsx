@@ -2,13 +2,10 @@ import {
   Building2,
   Calendar,
   CreditCard,
-  FileText,
-  IndianRupee,
   Mail,
   Phone,
   Plus,
   ShieldCheck,
-  Truck,
   Users,
   Wrench,
 } from 'lucide-react'
@@ -163,23 +160,6 @@ export function Contractors() {
     if (page > totalPages) setPage(1)
   }, [totalPages, page])
 
-  // KPIs
-  const stats = useMemo(() => {
-    const activeCount = activeContractors.filter((c) => c.status === 'Active').length
-    const totalContractValue = activeContractors.reduce((acc, c) => acc + (c.contractValue || 0), 0)
-    const totalPaid = activeContractors.reduce((acc, c) => acc + (c.amountPaid || 0), 0)
-    const totalOutstanding = Math.max(0, totalContractValue - totalPaid)
-    const totalDeployedWorkers = activeContractors.reduce((acc, c) => acc + (c.laborStrength || 0), 0)
-
-    return {
-      activeCount,
-      totalContractValue,
-      totalPaid,
-      totalOutstanding,
-      totalDeployedWorkers,
-    }
-  }, [activeContractors])
-
   const selectedContractor = activeContractors.find((c) => c.id === selectedId)
   const activeFilters = search !== '' || projectFilter !== 'all' || categoryFilter !== 'all' || statusFilter !== 'all'
 
@@ -196,59 +176,6 @@ export function Contractors() {
       </PageHeader>
 
       <Fab label="Add contractor" onClick={() => setIsAddModalOpen(true)} />
-
-      {/* KPI Highlights */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="rounded-2xl border border-border/80 bg-card p-4 shadow-xs">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-muted-foreground">Active Contractors</span>
-            <div className="rounded-lg bg-primary/10 p-2 text-primary">
-              <Truck size={18} />
-            </div>
-          </div>
-          <div className="mt-2 text-2xl font-bold text-foreground">{stats.activeCount}</div>
-          <p className="mt-1 text-xs text-muted-foreground">
-            {stats.totalDeployedWorkers} workers deployed on sites
-          </p>
-        </div>
-
-        <div className="rounded-2xl border border-border/80 bg-card p-4 shadow-xs">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-muted-foreground">Total Contract Value</span>
-            <div className="rounded-lg bg-blue-500/10 p-2 text-blue-600">
-              <IndianRupee size={18} />
-            </div>
-          </div>
-          <div className="mt-2 text-2xl font-bold text-foreground">{formatInr(stats.totalContractValue)}</div>
-          <p className="mt-1 text-xs text-muted-foreground">Agreed work orders</p>
-        </div>
-
-        <div className="rounded-2xl border border-border/80 bg-card p-4 shadow-xs">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-muted-foreground">Total Paid (RA Bills)</span>
-            <div className="rounded-lg bg-emerald-500/10 p-2 text-emerald-600">
-              <CreditCard size={18} />
-            </div>
-          </div>
-          <div className="mt-2 text-2xl font-bold text-foreground">{formatInr(stats.totalPaid)}</div>
-          <p className="mt-1 text-xs text-muted-foreground">
-            {stats.totalContractValue > 0
-              ? `${Math.round((stats.totalPaid / stats.totalContractValue) * 100)}% settled`
-              : '0% settled'}
-          </p>
-        </div>
-
-        <div className="rounded-2xl border border-border/80 bg-card p-4 shadow-xs">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-muted-foreground">Total Balance Due</span>
-            <div className="rounded-lg bg-amber-500/10 p-2 text-amber-600">
-              <FileText size={18} />
-            </div>
-          </div>
-          <div className="mt-2 text-2xl font-bold text-foreground">{formatInr(stats.totalOutstanding)}</div>
-          <p className="mt-1 text-xs text-muted-foreground">Pending milestone releases</p>
-        </div>
-      </div>
 
       {/* Android Search & Filter Chips */}
       <AndroidFilterBar

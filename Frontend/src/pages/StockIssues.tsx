@@ -2,9 +2,6 @@ import {
   Building2,
   Calendar,
   HardHat,
-  IndianRupee,
-  Layers,
-  Package,
   Plus,
   Truck,
   UserCheck,
@@ -82,18 +79,6 @@ export function StockIssues() {
     })
   }, [stockIssues, projectFilter, typeFilter, chargeFilter, query])
 
-  // KPI Calculations
-  const stats = useMemo(() => {
-    const totalCount = stockIssues.length
-    const totalValue = stockIssues.reduce((sum, si) => sum + (si.totalCost || 0), 0)
-    const chargeableList = stockIssues.filter((si) => si.chargeableStatus === 'Chargeable to Contractor' || si.chargeableStatus === 'Recovery on Excess Consumption')
-    const chargeableValue = chargeableList.reduce((sum, si) => sum + (si.totalCost || 0), 0)
-    const freeScopeList = stockIssues.filter((si) => si.chargeableStatus === 'Free Issue (Builder Scope)')
-    const freeScopeValue = freeScopeList.reduce((sum, si) => sum + (si.totalCost || 0), 0)
-
-    return { totalCount, totalValue, chargeableValue, chargeableCount: chargeableList.length, freeScopeValue, freeScopeCount: freeScopeList.length }
-  }, [stockIssues])
-
   function handleDeleteConfirm() {
     if (!deleteTarget) return
     deleteStockIssue(deleteTarget.id)
@@ -124,49 +109,8 @@ export function StockIssues() {
         </div>
       </PageHeader>
 
-      {/* KPI Cards */}
-      <div className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <div className="rounded-2xl border border-border/80 bg-card p-4 shadow-xs">
-          <div className="flex items-center justify-between text-muted-foreground">
-            <span className="text-xs font-medium uppercase tracking-wider">Total Issue Vouchers</span>
-            <Package size={18} className="text-primary" />
-          </div>
-          <p className="mt-2 text-2xl font-bold text-foreground">{stats.totalCount}</p>
-          <span className="text-xs text-muted-foreground">Store issue vouchers (SIV)</span>
-        </div>
-
-        <div className="rounded-2xl border border-border/80 bg-card p-4 shadow-xs">
-          <div className="flex items-center justify-between text-muted-foreground">
-            <span className="text-xs font-medium uppercase tracking-wider">Total Consumed Value</span>
-            <IndianRupee size={18} className="text-primary-dark" />
-          </div>
-          <p className="mt-2 text-2xl font-bold text-foreground">{formatInr(stats.totalValue)}</p>
-          <span className="text-xs text-muted-foreground">Cumulative material cost issued</span>
-        </div>
-
-        <div className="rounded-2xl border border-border/80 bg-card p-4 shadow-xs">
-          <div className="flex items-center justify-between text-muted-foreground">
-            <span className="text-xs font-medium uppercase tracking-wider">Contractor Debits</span>
-            <HardHat size={18} className="text-amber-500" />
-          </div>
-          <p className="mt-2 text-2xl font-bold text-amber-600 dark:text-amber-400">
-            {formatInr(stats.chargeableValue)}
-          </p>
-          <span className="text-xs text-muted-foreground">{stats.chargeableCount} chargeable vouchers</span>
-        </div>
-
-        <div className="rounded-2xl border border-border/80 bg-card p-4 shadow-xs">
-          <div className="flex items-center justify-between text-muted-foreground">
-            <span className="text-xs font-medium uppercase tracking-wider">Builder Scope (Free)</span>
-            <Layers size={18} className="text-success" />
-          </div>
-          <p className="mt-2 text-2xl font-bold text-success">{formatInr(stats.freeScopeValue)}</p>
-          <span className="text-xs text-muted-foreground">{stats.freeScopeCount} standard contract issues</span>
-        </div>
-      </div>
-
       {/* Android Search & Filter Chips */}
-      <div className="mt-6">
+      <div>
         <AndroidFilterBar
           search={query}
           onSearchChange={setQuery}

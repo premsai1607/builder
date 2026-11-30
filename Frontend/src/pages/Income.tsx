@@ -1,12 +1,10 @@
 import { useState, useMemo } from 'react'
 import {
-  ArrowDownLeft,
   Building2,
   Calendar,
   CreditCard,
   Plus,
   User,
-  Wallet,
 } from 'lucide-react'
 import { toast } from 'sonner'
 import { AddIncomeModal } from '@/components/modals/AddIncomeModal'
@@ -48,18 +46,6 @@ export function IncomePage() {
     })
   }, [incomes, typeFilter, query])
 
-  const stats = useMemo(() => {
-    const totalAmount = incomes.reduce((sum, i) => sum + (i.amount || 0), 0)
-    const projectIncomeTotal = incomes
-      .filter((i) => i.incomeType === 'Project Income')
-      .reduce((sum, i) => sum + (i.amount || 0), 0)
-    const bookingIncomeTotal = incomes
-      .filter((i) => i.incomeType === 'Booking Income')
-      .reduce((sum, i) => sum + (i.amount || 0), 0)
-
-    return { totalAmount, projectIncomeTotal, bookingIncomeTotal }
-  }, [incomes])
-
   const handleDeleteConfirm = () => {
     if (!deleteTarget) return
     deleteIncome(deleteTarget.id)
@@ -82,44 +68,8 @@ export function IncomePage() {
         </Button>
       </PageHeader>
 
-      {/* KPI Cards */}
-      <div className="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="rounded-2xl border border-border/80 bg-card p-4 shadow-xs">
-          <div className="flex items-center justify-between text-muted-foreground">
-            <span className="text-xs font-medium uppercase tracking-wider">Total Inflow</span>
-            <ArrowDownLeft size={18} className="text-emerald-500" />
-          </div>
-          <p className="mt-2 text-2xl font-bold text-emerald-600 dark:text-emerald-400">
-            {formatInr(stats.totalAmount)}
-          </p>
-          <span className="text-xs text-muted-foreground">{incomes.length} receipts recorded</span>
-        </div>
-
-        <div className="rounded-2xl border border-border/80 bg-card p-4 shadow-xs">
-          <div className="flex items-center justify-between text-muted-foreground">
-            <span className="text-xs font-medium uppercase tracking-wider">Project Incomes</span>
-            <Building2 size={18} className="text-primary-dark" />
-          </div>
-          <p className="mt-2 text-2xl font-bold text-foreground">
-            {formatInr(stats.projectIncomeTotal)}
-          </p>
-          <span className="text-xs text-muted-foreground">Milestones & progress billings</span>
-        </div>
-
-        <div className="rounded-2xl border border-border/80 bg-card p-4 shadow-xs">
-          <div className="flex items-center justify-between text-muted-foreground">
-            <span className="text-xs font-medium uppercase tracking-wider">Booking Advances</span>
-            <Wallet size={18} className="text-blue-500" />
-          </div>
-          <p className="mt-2 text-2xl font-bold text-blue-600 dark:text-blue-400">
-            {formatInr(stats.bookingIncomeTotal)}
-          </p>
-          <span className="text-xs text-muted-foreground">Unit booking tokens & deposits</span>
-        </div>
-      </div>
-
       {/* Android Search & Filter Chips */}
-      <div className="mt-6">
+      <div>
         <AndroidFilterBar
           search={query}
           onSearchChange={setQuery}

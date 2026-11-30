@@ -1,10 +1,7 @@
 import {
   Building2,
   CreditCard,
-  FileText,
-  IndianRupee,
   Mail,
-  Package,
   Phone,
   Plus,
   ShieldCheck,
@@ -164,21 +161,6 @@ export function Suppliers() {
     if (page > totalPages) setPage(1)
   }, [totalPages, page])
 
-  // KPIs
-  const stats = useMemo(() => {
-    const activeCount = activeSuppliers.filter((s) => s.status === 'Active' || s.status === 'Preferred').length
-    const totalBilled = activeSuppliers.reduce((acc, s) => acc + (s.totalBilled || 0), 0)
-    const totalPaid = activeSuppliers.reduce((acc, s) => acc + (s.amountPaid || 0), 0)
-    const totalOutstanding = Math.max(0, totalBilled - totalPaid)
-
-    return {
-      activeCount,
-      totalBilled,
-      totalPaid,
-      totalOutstanding,
-    }
-  }, [activeSuppliers])
-
   const selectedSupplier = activeSuppliers.find((s) => s.id === selectedId)
   const activeFilters = search !== '' || projectFilter !== 'all' || categoryFilter !== 'all' || statusFilter !== 'all'
 
@@ -199,57 +181,6 @@ export function Suppliers() {
       </PageHeader>
 
       <Fab label="Add supplier" onClick={() => setIsAddModalOpen(true)} />
-
-      {/* KPI Highlights */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="rounded-2xl border border-border/80 bg-card p-4 shadow-xs">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-muted-foreground">Active Material Vendors</span>
-            <div className="rounded-lg bg-primary/10 p-2 text-primary">
-              <Package size={18} />
-            </div>
-          </div>
-          <div className="mt-2 text-2xl font-bold text-foreground">{stats.activeCount}</div>
-          <p className="mt-1 text-xs text-muted-foreground">Depots & stockists onboarded</p>
-        </div>
-
-        <div className="rounded-2xl border border-border/80 bg-card p-4 shadow-xs">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-muted-foreground">Total Material Invoiced</span>
-            <div className="rounded-lg bg-blue-500/10 p-2 text-blue-600">
-              <IndianRupee size={18} />
-            </div>
-          </div>
-          <div className="mt-2 text-2xl font-bold text-foreground">{formatInr(stats.totalBilled)}</div>
-          <p className="mt-1 text-xs text-muted-foreground">Cumulative purchase invoices</p>
-        </div>
-
-        <div className="rounded-2xl border border-border/80 bg-card p-4 shadow-xs">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-muted-foreground">Payments Released</span>
-            <div className="rounded-lg bg-emerald-500/10 p-2 text-emerald-600">
-              <CreditCard size={18} />
-            </div>
-          </div>
-          <div className="mt-2 text-2xl font-bold text-foreground">{formatInr(stats.totalPaid)}</div>
-          <p className="mt-1 text-xs text-muted-foreground">
-            {stats.totalBilled > 0
-              ? `${Math.round((stats.totalPaid / stats.totalBilled) * 100)}% settled`
-              : '0% settled'}
-          </p>
-        </div>
-
-        <div className="rounded-2xl border border-border/80 bg-card p-4 shadow-xs">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-muted-foreground">Outstanding Payables</span>
-            <div className="rounded-lg bg-amber-500/10 p-2 text-amber-600">
-              <FileText size={18} />
-            </div>
-          </div>
-          <div className="mt-2 text-2xl font-bold text-foreground">{formatInr(stats.totalOutstanding)}</div>
-          <p className="mt-1 text-xs text-muted-foreground">Due against credit terms</p>
-        </div>
-      </div>
 
       {/* Android Search & Filter Chips */}
       <AndroidFilterBar

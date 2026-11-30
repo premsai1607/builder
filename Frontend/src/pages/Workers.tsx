@@ -1,12 +1,8 @@
 import {
   Building2,
-  HardHat,
-  IndianRupee,
   Phone,
   Plus,
   ShieldCheck,
-  UserCheck,
-  Users,
   Wrench,
 } from 'lucide-react'
 import { useMemo, useState, useEffect } from 'react'
@@ -62,16 +58,6 @@ export function Workers() {
       setParams(next, { replace: true })
     }
   }, [params, setParams])
-
-  // Overview metrics
-  const stats = useMemo(() => {
-    const total = workers.length
-    const active = workers.filter((w) => w.status === 'Active').length
-    const onLeave = workers.filter((w) => w.status === 'On Leave').length
-    const totalWages = workers.reduce((sum, w) => sum + (w.dailyWage || 0), 0)
-    const avgWage = total > 0 ? Math.round(totalWages / total) : 0
-    return { total, active, onLeave, avgWage }
-  }, [workers])
 
   // Unique trades
   const tradeOptions = useMemo(() => {
@@ -130,41 +116,6 @@ export function Workers() {
           Add worker
         </Button>
       </PageHeader>
-
-      {/* Metrics Banner */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <div className="rounded-2xl border border-border/80 bg-card p-4 shadow-xs">
-          <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">Total Workers</p>
-          <div className="mt-2 flex items-baseline justify-between">
-            <span className="text-2xl font-bold text-foreground">{stats.total}</span>
-            <Users className="size-5 text-muted-foreground" />
-          </div>
-        </div>
-
-        <div className="rounded-2xl border border-border/80 bg-card p-4 shadow-xs">
-          <p className="text-xs font-medium tracking-wide text-success uppercase">Active On Site</p>
-          <div className="mt-2 flex items-baseline justify-between">
-            <span className="text-2xl font-bold text-success">{stats.active}</span>
-            <UserCheck className="size-5 text-success" />
-          </div>
-        </div>
-
-        <div className="rounded-2xl border border-border/80 bg-card p-4 shadow-xs">
-          <p className="text-xs font-medium tracking-wide text-warning uppercase">On Leave</p>
-          <div className="mt-2 flex items-baseline justify-between">
-            <span className="text-2xl font-bold text-warning">{stats.onLeave}</span>
-            <HardHat className="size-5 text-warning" />
-          </div>
-        </div>
-
-        <div className="rounded-2xl border border-border/80 bg-card p-4 shadow-xs">
-          <p className="text-xs font-medium tracking-wide text-primary-dark uppercase">Avg Daily Wage</p>
-          <div className="mt-2 flex items-baseline justify-between">
-            <span className="text-xl font-bold text-primary-dark">₹{stats.avgWage} <span className="text-xs font-normal text-muted-foreground">/day</span></span>
-            <IndianRupee className="size-5 text-primary" />
-          </div>
-        </div>
-      </div>
 
       {/* Android Search & Filter Chips */}
       <AndroidFilterBar

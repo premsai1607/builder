@@ -1,5 +1,4 @@
 import {
-  Building2,
   CheckCircle2,
   Clock,
   Mail,
@@ -7,9 +6,6 @@ import {
   Phone,
   Plus,
   Share2,
-  UserCheck,
-  UserPlus,
-  Users,
 } from 'lucide-react'
 import { useMemo, useState, useEffect } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
@@ -121,15 +117,6 @@ export function Customers() {
     return [{ value: 'all', label: 'All cities' }, ...list.map((c) => ({ value: c, label: c }))]
   }, [activeCustomers])
 
-  // Overview stats
-  const stats = useMemo(() => {
-    const total = activeCustomers.length
-    const leads = activeCustomers.filter((c) => c.status === 'Lead').length
-    const prospects = activeCustomers.filter((c) => c.status === 'Prospect').length
-    const active = activeCustomers.filter((c) => c.status === 'Active').length
-    return { total, leads, prospects, active }
-  }, [activeCustomers])
-
   // Filtered customer list
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase()
@@ -189,41 +176,6 @@ export function Customers() {
       >
         <Button onClick={() => setIsAddModalOpen(true)}>+ Add customer</Button>
       </PageHeader>
-
-      {/* Metric Cards Banner */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <div className="rounded-2xl border border-border/80 bg-card p-4 shadow-xs">
-          <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">Total Customers</p>
-          <div className="mt-2 flex items-baseline justify-between">
-            <span className="text-2xl font-bold text-foreground">{stats.total}</span>
-            <Users className="size-5 text-muted-foreground" />
-          </div>
-        </div>
-
-        <div className="rounded-2xl border border-border/80 bg-card p-4 shadow-xs">
-          <p className="text-xs font-medium tracking-wide text-primary-dark uppercase">Leads</p>
-          <div className="mt-2 flex items-baseline justify-between">
-            <span className="text-2xl font-bold text-primary-dark">{stats.leads}</span>
-            <UserPlus className="size-5 text-primary" />
-          </div>
-        </div>
-
-        <div className="rounded-2xl border border-border/80 bg-card p-4 shadow-xs">
-          <p className="text-xs font-medium tracking-wide text-info uppercase">Prospects</p>
-          <div className="mt-2 flex items-baseline justify-between">
-            <span className="text-2xl font-bold text-info">{stats.prospects}</span>
-            <Building2 className="size-5 text-info" />
-          </div>
-        </div>
-
-        <div className="rounded-2xl border border-border/80 bg-card p-4 shadow-xs">
-          <p className="text-xs font-medium tracking-wide text-success uppercase">Active Clients</p>
-          <div className="mt-2 flex items-baseline justify-between">
-            <span className="text-2xl font-bold text-success">{stats.active}</span>
-            <UserCheck className="size-5 text-success" />
-          </div>
-        </div>
-      </div>
 
       {/* Android Search & Filter Chips */}
       <AndroidFilterBar

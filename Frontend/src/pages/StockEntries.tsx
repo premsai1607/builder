@@ -2,11 +2,7 @@ import {
   Building2,
   Calendar,
   CheckCircle2,
-  IndianRupee,
-  Package,
   Plus,
-  ShieldAlert,
-  ShieldCheck,
   Truck,
 } from 'lucide-react'
 import { useMemo, useState, useEffect } from 'react'
@@ -81,18 +77,6 @@ export function StockEntries() {
     })
   }, [stockEntries, projectFilter, typeFilter, qcFilter, query])
 
-  // KPI Calculations
-  const stats = useMemo(() => {
-    const totalCount = stockEntries.length
-    const totalValue = stockEntries.reduce((sum, se) => sum + (se.totalAmount || 0), 0)
-    const passedCount = stockEntries.filter((se) => se.qualityCheckStatus === 'Passed / Accepted').length
-    const deviationOrRejected = stockEntries.filter(
-      (se) => se.qualityCheckStatus === 'Accepted with Deviation' || se.qualityCheckStatus === 'Rejected',
-    ).length
-    const passedPct = totalCount > 0 ? Math.round((passedCount / totalCount) * 100) : 0
-    return { totalCount, totalValue, passedCount, passedPct, deviationOrRejected }
-  }, [stockEntries])
-
   function handleDeleteConfirm() {
     if (!deleteTarget) return
     deleteStockEntry(deleteTarget.id)
@@ -117,49 +101,8 @@ export function StockEntries() {
         </div>
       </PageHeader>
 
-      {/* KPI Cards */}
-      <div className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <div className="rounded-2xl border border-border/80 bg-card p-4 shadow-xs">
-          <div className="flex items-center justify-between text-muted-foreground">
-            <span className="text-xs font-medium uppercase tracking-wider">Total Inward GRNs</span>
-            <Package size={18} className="text-primary" />
-          </div>
-          <p className="mt-2 text-2xl font-bold text-foreground">{stats.totalCount}</p>
-          <span className="text-xs text-muted-foreground">Goods Receipt Notes on file</span>
-        </div>
-
-        <div className="rounded-2xl border border-border/80 bg-card p-4 shadow-xs">
-          <div className="flex items-center justify-between text-muted-foreground">
-            <span className="text-xs font-medium uppercase tracking-wider">Total Inward Value</span>
-            <IndianRupee size={18} className="text-emerald-500" />
-          </div>
-          <p className="mt-2 text-2xl font-bold text-foreground">{formatInr(stats.totalValue)}</p>
-          <span className="text-xs text-muted-foreground">Cumulative landed material cost</span>
-        </div>
-
-        <div className="rounded-2xl border border-border/80 bg-card p-4 shadow-xs">
-          <div className="flex items-center justify-between text-muted-foreground">
-            <span className="text-xs font-medium uppercase tracking-wider">Quality Passed</span>
-            <ShieldCheck size={18} className="text-success" />
-          </div>
-          <p className="mt-2 text-2xl font-bold text-success">
-            {stats.passedCount} <span className="text-sm font-normal text-muted-foreground">({stats.passedPct}%)</span>
-          </p>
-          <span className="text-xs text-muted-foreground">100% verified material lots</span>
-        </div>
-
-        <div className="rounded-2xl border border-border/80 bg-card p-4 shadow-xs">
-          <div className="flex items-center justify-between text-muted-foreground">
-            <span className="text-xs font-medium uppercase tracking-wider">QC Deviations / Alerts</span>
-            <ShieldAlert size={18} className="text-warning" />
-          </div>
-          <p className="mt-2 text-2xl font-bold text-warning">{stats.deviationOrRejected}</p>
-          <span className="text-xs text-muted-foreground">Transit damaged or rejected lots</span>
-        </div>
-      </div>
-
       {/* Android Search & Filter Chips */}
-      <div className="mt-6">
+      <div>
         <AndroidFilterBar
           search={query}
           onSearchChange={setQuery}

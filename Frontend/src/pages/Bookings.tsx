@@ -1,10 +1,6 @@
 import {
   Building2,
-  CreditCard,
-  Home,
-  IndianRupee,
   Plus,
-  ShieldCheck,
 } from 'lucide-react'
 import { useMemo, useState, useEffect } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
@@ -44,21 +40,6 @@ export function Bookings() {
       setParams(next, { replace: true })
     }
   }, [params, setParams])
-
-  // Overview metrics
-  const stats = useMemo(() => {
-    const totalCount = bookings.length
-    const confirmed = bookings.filter((b) => b.status === 'Confirmed' || b.status === 'Agreement Done').length
-    const tokenPaid = bookings.filter((b) => b.status === 'Token Paid').length
-    const totalBookedValue = bookings
-      .filter((b) => b.status !== 'Cancelled')
-      .reduce((sum, b) => sum + (b.totalAmount || 0), 0)
-    const totalCollected = bookings
-      .filter((b) => b.status !== 'Cancelled')
-      .reduce((sum, b) => sum + (b.bookingAmount || 0), 0)
-
-    return { totalCount, confirmed, tokenPaid, totalBookedValue, totalCollected }
-  }, [bookings])
 
   // Filtered rows
   const filtered = useMemo(() => {
@@ -110,49 +91,6 @@ export function Bookings() {
           New booking
         </Button>
       </PageHeader>
-
-      {/* Metrics Banner */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <div className="rounded-2xl border border-border/80 bg-card p-4 shadow-xs">
-          <p className="text-[11px] font-bold tracking-wider text-muted-foreground uppercase">Total Bookings</p>
-          <div className="mt-2 flex items-baseline justify-between">
-            <span className="text-xl sm:text-2xl font-extrabold text-foreground">{stats.totalCount}</span>
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 text-primary">
-              <Home className="size-5" />
-            </div>
-          </div>
-        </div>
-
-        <div className="rounded-2xl border border-border/80 bg-card p-4 shadow-xs">
-          <p className="text-[11px] font-bold tracking-wider text-success uppercase">Confirmed Units</p>
-          <div className="mt-2 flex items-baseline justify-between">
-            <span className="text-xl sm:text-2xl font-extrabold text-success">{stats.confirmed}</span>
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-success/10 text-success">
-              <ShieldCheck className="size-5" />
-            </div>
-          </div>
-        </div>
-
-        <div className="rounded-2xl border border-border/80 bg-card p-4 shadow-xs">
-          <p className="text-[11px] font-bold tracking-wider text-primary uppercase">Total Booked Value</p>
-          <div className="mt-2 flex items-baseline justify-between">
-            <span className="text-lg sm:text-xl font-extrabold text-primary">{formatInr(stats.totalBookedValue)}</span>
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 text-primary">
-              <IndianRupee className="size-5" />
-            </div>
-          </div>
-        </div>
-
-        <div className="rounded-2xl border border-border/80 bg-card p-4 shadow-xs">
-          <p className="text-[11px] font-bold tracking-wider text-emerald-600 dark:text-emerald-400 uppercase">Advance Collected</p>
-          <div className="mt-2 flex items-baseline justify-between">
-            <span className="text-lg sm:text-xl font-extrabold text-emerald-600 dark:text-emerald-400">{formatInr(stats.totalCollected)}</span>
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
-              <CreditCard className="size-5" />
-            </div>
-          </div>
-        </div>
-      </div>
 
       {/* Android Search & Filter Chips */}
       <AndroidFilterBar

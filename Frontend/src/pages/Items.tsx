@@ -1,6 +1,4 @@
 import {
-  AlertTriangle,
-  IndianRupee,
   Layers,
   Package,
   Plus,
@@ -153,21 +151,6 @@ export function Items() {
     if (page > totalPages) setPage(1)
   }, [totalPages, page])
 
-  // KPIs
-  const stats = useMemo(() => {
-    const totalCount = activeItems.length
-    const totalInventoryValue = activeItems.reduce((acc, i) => acc + (i.currentStock || 0) * (i.standardRate || 0), 0)
-    const lowStockCount = activeItems.filter((i) => (i.currentStock || 0) <= (i.reorderLevel || 0) && (i.currentStock || 0) > 0).length
-    const outOfStockCount = activeItems.filter((i) => (i.currentStock || 0) === 0).length
-
-    return {
-      totalCount,
-      totalInventoryValue,
-      lowStockCount,
-      outOfStockCount,
-    }
-  }, [activeItems])
-
   const selectedItem = activeItems.find((i) => i.id === selectedId)
   const activeFilters = search !== '' || categoryFilter !== 'all' || uomFilter !== 'all' || statusFilter !== 'all'
 
@@ -184,53 +167,6 @@ export function Items() {
       </PageHeader>
 
       <Fab label="Add item" onClick={() => setIsAddModalOpen(true)} />
-
-      {/* KPI Highlights */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="rounded-2xl border border-border/80 bg-card p-4 shadow-xs">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-muted-foreground">Catalog SKUs</span>
-            <div className="rounded-lg bg-primary/10 p-2 text-primary">
-              <Layers size={18} />
-            </div>
-          </div>
-          <div className="mt-2 text-2xl font-bold text-foreground">{stats.totalCount}</div>
-          <p className="mt-1 text-xs text-muted-foreground">Active construction material types</p>
-        </div>
-
-        <div className="rounded-2xl border border-border/80 bg-card p-4 shadow-xs">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-muted-foreground">Inventory Holding Value</span>
-            <div className="rounded-lg bg-emerald-500/10 p-2 text-emerald-600">
-              <IndianRupee size={18} />
-            </div>
-          </div>
-          <div className="mt-2 text-2xl font-bold text-foreground">{formatInr(stats.totalInventoryValue)}</div>
-          <p className="mt-1 text-xs text-muted-foreground">Total value at current standard rates</p>
-        </div>
-
-        <div className="rounded-2xl border border-border/80 bg-card p-4 shadow-xs">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-muted-foreground">Low Stock Warnings</span>
-            <div className="rounded-lg bg-amber-500/10 p-2 text-amber-600">
-              <AlertTriangle size={18} />
-            </div>
-          </div>
-          <div className="mt-2 text-2xl font-bold text-foreground">{stats.lowStockCount}</div>
-          <p className="mt-1 text-xs text-muted-foreground">Items below safety reorder threshold</p>
-        </div>
-
-        <div className="rounded-2xl border border-border/80 bg-card p-4 shadow-xs">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-muted-foreground">Out of Stock</span>
-            <div className="rounded-lg bg-red-500/10 p-2 text-red-600">
-              <Package size={18} />
-            </div>
-          </div>
-          <div className="mt-2 text-2xl font-bold text-foreground">{stats.outOfStockCount}</div>
-          <p className="mt-1 text-xs text-muted-foreground">Zero balance / Purchase request needed</p>
-        </div>
-      </div>
 
       {/* Android Search & Filter Chips */}
       <AndroidFilterBar

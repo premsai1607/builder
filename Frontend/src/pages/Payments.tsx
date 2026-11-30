@@ -1,13 +1,9 @@
 import { useState, useMemo } from 'react'
 import {
-  Banknote,
   Building2,
   Calendar,
   CreditCard,
-  HardHat,
-  Package,
   Plus,
-  Users,
 } from 'lucide-react'
 import { toast } from 'sonner'
 import { AddPaymentModal } from '@/components/modals/AddPaymentModal'
@@ -49,22 +45,6 @@ export function Payments() {
     })
   }, [payments, typeFilter, query])
 
-  // KPIs
-  const stats = useMemo(() => {
-    const totalAmount = payments.reduce((sum, p) => sum + (p.amount || 0), 0)
-    const supplierTotal = payments
-      .filter((p) => p.paymentType === 'Supplier')
-      .reduce((sum, p) => sum + (p.amount || 0), 0)
-    const contractorTotal = payments
-      .filter((p) => p.paymentType === 'Contractor')
-      .reduce((sum, p) => sum + (p.amount || 0), 0)
-    const employeeTotal = payments
-      .filter((p) => p.paymentType === 'Employee')
-      .reduce((sum, p) => sum + (p.amount || 0), 0)
-
-    return { totalAmount, supplierTotal, contractorTotal, employeeTotal }
-  }, [payments])
-
   const handleDeleteConfirm = () => {
     if (!deleteTarget) return
     deletePayment(deleteTarget.id)
@@ -87,53 +67,8 @@ export function Payments() {
         </Button>
       </PageHeader>
 
-      {/* KPI Cards */}
-      <div className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <div className="rounded-2xl border border-border/80 bg-card p-4 shadow-xs">
-          <div className="flex items-center justify-between text-muted-foreground">
-            <span className="text-xs font-medium uppercase tracking-wider">Total Disbursed</span>
-            <Banknote size={18} className="text-primary-dark" />
-          </div>
-          <p className="mt-2 text-2xl font-bold text-foreground">{formatInr(stats.totalAmount)}</p>
-          <span className="text-xs text-muted-foreground">{payments.length} transactions total</span>
-        </div>
-
-        <div className="rounded-2xl border border-border/80 bg-card p-4 shadow-xs">
-          <div className="flex items-center justify-between text-muted-foreground">
-            <span className="text-xs font-medium uppercase tracking-wider">Supplier Payouts</span>
-            <Package size={18} className="text-blue-500" />
-          </div>
-          <p className="mt-2 text-2xl font-bold text-blue-600 dark:text-blue-400">
-            {formatInr(stats.supplierTotal)}
-          </p>
-          <span className="text-xs text-muted-foreground">Material procurement bills</span>
-        </div>
-
-        <div className="rounded-2xl border border-border/80 bg-card p-4 shadow-xs">
-          <div className="flex items-center justify-between text-muted-foreground">
-            <span className="text-xs font-medium uppercase tracking-wider">Contractor Debits</span>
-            <HardHat size={18} className="text-amber-500" />
-          </div>
-          <p className="mt-2 text-2xl font-bold text-amber-600 dark:text-amber-400">
-            {formatInr(stats.contractorTotal)}
-          </p>
-          <span className="text-xs text-muted-foreground">Labor & execution contracts</span>
-        </div>
-
-        <div className="rounded-2xl border border-border/80 bg-card p-4 shadow-xs">
-          <div className="flex items-center justify-between text-muted-foreground">
-            <span className="text-xs font-medium uppercase tracking-wider">Payroll / Employees</span>
-            <Users size={18} className="text-emerald-500" />
-          </div>
-          <p className="mt-2 text-2xl font-bold text-emerald-600 dark:text-emerald-400">
-            {formatInr(stats.employeeTotal)}
-          </p>
-          <span className="text-xs text-muted-foreground">Salaries & staff claims</span>
-        </div>
-      </div>
-
       {/* Android Search & Filter Chips */}
-      <div className="mt-6">
+      <div>
         <AndroidFilterBar
           search={query}
           onSearchChange={setQuery}
