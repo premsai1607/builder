@@ -3,6 +3,7 @@ import { DataTable } from '@/components/data-table/data-table'
 import { PullToRefresh } from '@/components/pull-to-refresh'
 import { Reveal } from '@/components/reveal'
 import { SwipeRow } from '@/components/swipe-row'
+import { AndroidFilterBar } from '@/components/ui/android-filter-bar'
 import { Button } from '@/components/ui/button'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { DetailRow, EntityDrawer } from '@/components/ui/detail-drawer'
@@ -287,11 +288,26 @@ export function Employees() {
             </button>
           )}
         </div>
-        <div className="mb-3 hidden gap-3 md:grid md:grid-cols-2">{filterControls}</div>
-        <div className="mb-3 md:hidden">
-          <Button variant="secondary" onClick={() => setFiltersOpen(true)}>
-            Filters
-          </Button>
+      <div className="mb-4">
+          <AndroidFilterBar
+            search={search}
+            onSearchChange={setSearch}
+            searchPlaceholder="Search employee name, code, or email"
+            filters={[
+              {
+                key: 'status',
+                value: status,
+                onChange: setStatus,
+                options: statuses,
+              },
+              {
+                key: 'department',
+                value: department,
+                onChange: setDepartment,
+                options: [{ value: 'all', label: 'All departments' }, ...departments.map((item) => ({ value: item, label: item }))],
+              },
+            ]}
+          />
         </div>
         <p className="sr-only" aria-live="polite">
           {rows.length} employees

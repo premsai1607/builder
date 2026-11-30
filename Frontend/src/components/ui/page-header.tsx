@@ -10,11 +10,11 @@ export function PageHeader({
   children?: ReactNode
 }) {
   return (
-    <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <div className="hidden lg:mb-4 lg:flex lg:items-center lg:justify-between lg:gap-3">
       <div>
-        <h1 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">{title}</h1>
+        <h1 className="text-2xl font-bold tracking-tight text-foreground">{title}</h1>
       </div>
-      {children ? <div className="hidden sm:flex sm:items-center sm:gap-2">{children}</div> : null}
+      {children ? <div className="flex items-center gap-2">{children}</div> : null}
     </div>
   )
 }

@@ -3,8 +3,6 @@ import {
   Calendar,
   CheckCircle2,
   IndianRupee,
-  LayoutGrid,
-  List,
   Package,
   Plus,
   ShieldAlert,
@@ -14,14 +12,13 @@ import {
 import { useMemo, useState, useEffect } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
+import { AndroidFilterBar } from '@/components/ui/android-filter-bar'
 import { Button } from '@/components/ui/button'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { DetailDrawer, DetailRow } from '@/components/ui/detail-drawer'
 import { EmptyState, PageFrame } from '@/components/ui/empty-state'
-import { Input } from '@/components/ui/input'
 import { Fab, PageHeader } from '@/components/ui/page-header'
 import { RowMenu } from '@/components/ui/row-menu'
-import { Select } from '@/components/ui/select'
 import { StatusChip } from '@/components/ui/status-chip'
 import { useData } from '@/context/DataContext'
 import { formatInr } from '@/lib/format'
@@ -161,76 +158,47 @@ export function StockEntries() {
         </div>
       </div>
 
-      {/* Filter and View toolbar */}
-      <div className="mt-6 flex flex-col gap-3 rounded-2xl border border-border/80 bg-card p-4 shadow-xs sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex flex-1 flex-wrap items-center gap-3">
-          <div className="w-full sm:w-64">
-            <Input
-              label=""
-              placeholder="Search GRN, item, vendor, vehicle..."
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-            />
-          </div>
-
-          <div className="w-full sm:w-48">
-            <Select
-              label=""
-              value={projectFilter}
-              options={[{ value: 'all', label: 'All Project Sites' }, ...projects.map((p) => ({ value: p.id, label: p.name }))]}
-              onChange={setProjectFilter}
-            />
-          </div>
-
-          <div className="w-full sm:w-44">
-            <Select
-              label=""
-              value={typeFilter}
-              options={[
-                { value: 'all', label: 'All Entry Types' },
-                { value: 'Purchase Receipt', label: 'Purchase Receipt' },
-                { value: 'Site Transfer Inward', label: 'Site Transfer' },
-                { value: 'Opening Stock', label: 'Opening Stock' },
-                { value: 'Contractor Return', label: 'Contractor Return' },
-              ]}
-              onChange={setTypeFilter}
-            />
-          </div>
-
-          <div className="w-full sm:w-48">
-            <Select
-              label=""
-              value={qcFilter}
-              options={[
-                { value: 'all', label: 'All QC Statuses' },
-                { value: 'Passed / Accepted', label: 'Passed / Accepted' },
-                { value: 'Accepted with Deviation', label: 'Accepted with Deviation' },
-                { value: 'Under Inspection', label: 'Under Inspection' },
+      {/* Android Search & Filter Chips */}
+      <div className="mt-6">
+        <AndroidFilterBar
+          search={query}
+          onSearchChange={setQuery}
+          searchPlaceholder="Search GRN, item, vendor, vehicle"
+          viewMode={viewMode === 'table' ? 'list' : 'grid'}
+          onViewModeChange={(m) => setViewMode(m === 'list' ? 'table' : 'grid')}
+          filters={[
+            {
+              key: 'qc',
+              value: qcFilter,
+              onChange: setQcFilter,
+              options: [
+                { value: 'all', label: 'All QC' },
+                { value: 'Passed / Accepted', label: 'Passed' },
+                { value: 'Accepted with Deviation', label: 'Deviation' },
+                { value: 'Under Inspection', label: 'Inspecting' },
                 { value: 'Rejected', label: 'Rejected' },
-              ]}
-              onChange={setQcFilter}
-            />
-          </div>
-        </div>
-
-        <div className="flex items-center gap-1 border-t border-border pt-2 sm:border-t-0 sm:pt-0">
-          <button
-            type="button"
-            onClick={() => setViewMode('table')}
-            className={`rounded-lg p-2 transition-colors ${viewMode === 'table' ? 'bg-muted text-foreground' : 'text-muted-foreground hover:bg-muted/50'}`}
-            title="Table View"
-          >
-            <List size={18} />
-          </button>
-          <button
-            type="button"
-            onClick={() => setViewMode('grid')}
-            className={`rounded-lg p-2 transition-colors ${viewMode === 'grid' ? 'bg-muted text-foreground' : 'text-muted-foreground hover:bg-muted/50'}`}
-            title="Grid View"
-          >
-            <LayoutGrid size={18} />
-          </button>
-        </div>
+              ],
+            },
+            {
+              key: 'type',
+              value: typeFilter,
+              onChange: setTypeFilter,
+              options: [
+                { value: 'all', label: 'All Types' },
+                { value: 'Purchase Receipt', label: 'Purchase' },
+                { value: 'Site Transfer Inward', label: 'Transfer' },
+                { value: 'Opening Stock', label: 'Opening' },
+                { value: 'Contractor Return', label: 'Return' },
+              ],
+            },
+            {
+              key: 'project',
+              value: projectFilter,
+              onChange: setProjectFilter,
+              options: [{ value: 'all', label: 'All Sites' }, ...projects.map((p) => ({ value: p.id, label: p.name }))],
+            },
+          ]}
+        />
       </div>
 
       {/* Main Content: Table or Grid */}

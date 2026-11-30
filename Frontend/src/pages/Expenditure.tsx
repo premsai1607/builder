@@ -5,11 +5,11 @@ import {
   Calendar,
   Plus,
   Receipt,
-  Search,
   User,
 } from 'lucide-react'
 import { toast } from 'sonner'
 import { AddExpenditureModal } from '@/components/modals/AddExpenditureModal'
+import { AndroidFilterBar } from '@/components/ui/android-filter-bar'
 import { Button } from '@/components/ui/button'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { DetailDrawer, DetailRow } from '@/components/ui/detail-drawer'
@@ -93,18 +93,13 @@ export function ExpenditurePage() {
         </div>
       </div>
 
-      {/* Search Bar */}
-      <div className="mt-6 flex items-center justify-between">
-        <div className="relative min-w-[280px]">
-          <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
-          <input
-            type="text"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search expenditure, employee, project..."
-            className="w-full rounded-xl border border-border bg-card pl-9 pr-4 py-2 text-xs text-foreground placeholder-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary"
-          />
-        </div>
+      {/* Android Search Bar */}
+      <div className="mt-6">
+        <AndroidFilterBar
+          search={query}
+          onSearchChange={setQuery}
+          searchPlaceholder="Search expenditure, employee, project"
+        />
       </div>
 
       {/* List / Table */}

@@ -7,11 +7,11 @@ import {
   HardHat,
   Package,
   Plus,
-  Search,
   Users,
 } from 'lucide-react'
 import { toast } from 'sonner'
 import { AddPaymentModal } from '@/components/modals/AddPaymentModal'
+import { AndroidFilterBar } from '@/components/ui/android-filter-bar'
 import { Button } from '@/components/ui/button'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { DetailDrawer, DetailRow } from '@/components/ui/detail-drawer'
@@ -132,34 +132,24 @@ export function Payments() {
         </div>
       </div>
 
-      {/* Filter and Search Bar */}
-      <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex flex-wrap items-center gap-1.5 p-1 bg-muted/50 rounded-xl border border-border">
-          {(['All', 'Supplier', 'Employee', 'Contractor'] as const).map((t) => (
-            <button
-              key={t}
-              onClick={() => setTypeFilter(t)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
-                typeFilter === t
-                  ? 'bg-primary text-white shadow-xs'
-                  : 'text-muted-foreground hover:text-foreground'
-              }`}
-            >
-              {t} {t !== 'All' ? `(${payments.filter((p) => p.paymentType === t).length})` : ''}
-            </button>
-          ))}
-        </div>
-
-        <div className="relative min-w-[260px]">
-          <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
-          <input
-            type="text"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search payments, payee, project..."
-            className="w-full rounded-xl border border-border bg-card pl-9 pr-4 py-2 text-xs text-foreground placeholder-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary"
-          />
-        </div>
+      {/* Android Search & Filter Chips */}
+      <div className="mt-6">
+        <AndroidFilterBar
+          search={query}
+          onSearchChange={setQuery}
+          searchPlaceholder="Search payments, payee, project"
+          filters={[
+            {
+              key: 'type',
+              value: typeFilter,
+              onChange: (v) => setTypeFilter(v as 'All' | PaymentType),
+              options: (['All', 'Supplier', 'Employee', 'Contractor'] as const).map((t) => ({
+                value: t,
+                label: t !== 'All' ? `${t} (${payments.filter((p) => p.paymentType === t).length})` : 'All',
+              })),
+            },
+          ]}
+        />
       </div>
 
       {/* Table / List View */}

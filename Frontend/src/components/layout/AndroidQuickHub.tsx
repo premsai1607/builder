@@ -1,19 +1,11 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import {
-  BarChart3,
-  Building2,
   CalendarCheck,
   CalendarCheck2,
   ClipboardCheck,
-  ClipboardList,
-  Contact,
   CreditCard,
-  HardHat,
-  Package,
-  Receipt,
   Truck,
   UserPlus,
-  Users,
   X,
 } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
@@ -26,21 +18,6 @@ const quickActions = [
   { label: 'Issue Stock', to: '/stock-issues/new', icon: Truck },
   { label: 'Add Customer', to: '/customers/new', icon: UserPlus },
   { label: 'Record Payment', to: '/payments', icon: CreditCard },
-]
-
-const moduleLinks = [
-  { label: 'Reports', to: '/reports', icon: BarChart3 },
-  { label: 'Items & Stock', to: '/items', icon: Package },
-  { label: 'Purchase Req', to: '/purchase-requests', icon: ClipboardList },
-  { label: 'Stock In', to: '/stock-entries', icon: Package },
-  { label: 'Income', to: '/income', icon: Receipt },
-  { label: 'Expenditure', to: '/expenditure', icon: Receipt },
-  { label: 'Customers', to: '/customers', icon: Contact },
-  { label: 'Follow-ups', to: '/follow-ups', icon: ClipboardList },
-  { label: 'Workers', to: '/workers', icon: HardHat },
-  { label: 'Contractors', to: '/contractors', icon: Truck },
-  { label: 'Suppliers', to: '/suppliers', icon: Building2 },
-  { label: 'Employees', to: '/employees', icon: Users },
 ]
 
 export function AndroidQuickHub() {
@@ -68,8 +45,8 @@ export function AndroidQuickHub() {
 
           {/* Material 3 Bottom Sheet */}
           <motion.section
-            aria-label="Quick Actions & Modules"
-            className="fixed inset-x-0 bottom-0 z-[86] max-h-[82vh] overflow-y-auto rounded-t-3xl border-t border-border bg-card px-4 pt-3 pb-[calc(env(safe-area-inset-bottom)+1.25rem)] shadow-2xl lg:hidden"
+            aria-label="Quick Actions"
+            className="fixed inset-x-0 bottom-0 z-[86] rounded-t-3xl border-t border-border bg-card px-4 pt-3 pb-[calc(env(safe-area-inset-bottom)+1.25rem)] shadow-2xl lg:hidden"
             initial={{ y: '100%' }}
             animate={{ y: 0 }}
             exit={{ y: '100%' }}
@@ -93,7 +70,7 @@ export function AndroidQuickHub() {
                 type="button"
                 onClick={() => setOpen(false)}
                 className="flex h-8 w-8 items-center justify-center rounded-full border border-border bg-muted/40 text-muted-foreground transition active:scale-95 cursor-pointer"
-                aria-label="Close quick hub"
+                aria-label="Close quick actions"
               >
                 <X size={16} />
               </button>
@@ -117,31 +94,6 @@ export function AndroidQuickHub() {
                   </button>
                 )
               })}
-            </div>
-
-            {/* Modules Grid */}
-            <div className="mt-5">
-              <p className="mb-2.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                Modules
-              </p>
-              <div className="grid grid-cols-3 gap-2">
-                {moduleLinks.map((mod) => {
-                  const Icon = mod.icon
-                  return (
-                    <button
-                      key={mod.to}
-                      type="button"
-                      onClick={() => go(mod.to)}
-                      className="flex flex-col items-center justify-center gap-1.5 rounded-2xl border border-border/80 bg-muted/25 px-2 py-3 text-center transition active:scale-[0.96] hover:bg-muted/50 cursor-pointer"
-                    >
-                      <Icon size={18} className="text-primary" />
-                      <span className="text-[11px] font-medium text-foreground truncate max-w-full">
-                        {mod.label}
-                      </span>
-                    </button>
-                  )
-                })}
-              </div>
             </div>
           </motion.section>
         </>

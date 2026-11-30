@@ -5,12 +5,12 @@ import {
   Calendar,
   CreditCard,
   Plus,
-  Search,
   User,
   Wallet,
 } from 'lucide-react'
 import { toast } from 'sonner'
 import { AddIncomeModal } from '@/components/modals/AddIncomeModal'
+import { AndroidFilterBar } from '@/components/ui/android-filter-bar'
 import { Button } from '@/components/ui/button'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { DetailDrawer, DetailRow } from '@/components/ui/detail-drawer'
@@ -118,34 +118,24 @@ export function IncomePage() {
         </div>
       </div>
 
-      {/* Filter and Search */}
-      <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex flex-wrap items-center gap-1.5 p-1 bg-muted/50 rounded-xl border border-border">
-          {(['All', 'Project Income', 'Booking Income'] as const).map((t) => (
-            <button
-              key={t}
-              onClick={() => setTypeFilter(t)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
-                typeFilter === t
-                  ? 'bg-primary text-white shadow-xs'
-                  : 'text-muted-foreground hover:text-foreground'
-              }`}
-            >
-              {t} {t !== 'All' ? `(${incomes.filter((i) => i.incomeType === t).length})` : ''}
-            </button>
-          ))}
-        </div>
-
-        <div className="relative min-w-[260px]">
-          <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
-          <input
-            type="text"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search income, customer, project..."
-            className="w-full rounded-xl border border-border bg-card pl-9 pr-4 py-2 text-xs text-foreground placeholder-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary"
-          />
-        </div>
+      {/* Android Search & Filter Chips */}
+      <div className="mt-6">
+        <AndroidFilterBar
+          search={query}
+          onSearchChange={setQuery}
+          searchPlaceholder="Search income, customer, project"
+          filters={[
+            {
+              key: 'type',
+              value: typeFilter,
+              onChange: (v) => setTypeFilter(v as 'All' | IncomeType),
+              options: (['All', 'Project Income', 'Booking Income'] as const).map((t) => ({
+                value: t,
+                label: t !== 'All' ? `${t} (${incomes.filter((i) => i.incomeType === t).length})` : 'All',
+              })),
+            },
+          ]}
+        />
       </div>
 
       {/* List / Table */}
