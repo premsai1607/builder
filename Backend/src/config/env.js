@@ -11,7 +11,13 @@ dotenv.config({ path: path.resolve(__dirname, '../../.env') });
 dotenv.config();
 
 const envSchema = z.object({
-  PORT: z.coerce.number().default(5000),
+  PORT: z
+    .union([z.string(), z.number()])
+    .default(5000)
+    .transform((val) => {
+      if (typeof val === 'number') return val;
+      return /^\d+$/.test(val) ? Number(val) : val;
+    }),
   NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
 
   // PostgreSQL Cluster defaults

@@ -1,6 +1,9 @@
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
+import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
 import { env } from './config/env.js';
 import { requestLogger } from './middleware/requestLogger.js';
 import { errorHandler } from './middleware/errorHandler.js';
@@ -15,7 +18,7 @@ export function createApp() {
   const app = express();
 
   // Security headers
-  app.use(helmet());
+  app.use(helmet({ contentSecurityPolicy: false }));
 
   // CORS configuration
   app.use(
@@ -82,6 +85,21 @@ export function createApp() {
   // API Routes
   app.use('/api/v1/master', masterRoutes);
   app.use('/api/v1/tenant', tenantRoutes);
+
+  // Serve Frontend SPA in production if Frontend/dist exists
+  const __filename = fileURLToPath(import.meta.url);
+  const __dirname = path.dirname(__filename);
+  const frontendDist = path.resolve(__dirname, '../../Frontend/dist');
+
+  if (fs.existsSync(frontendDist)) {
+    app.use(express.static(frontendDist));
+    app.get('*', (req, res, next) => {
+      if (req.path.startsWith('/api/') || req.path.startsWith('/health')) {
+        return next();
+      }
+      return res.sendFile(path.join(frontendDist, 'index.html'));
+    });
+  }
 
   // 404 Route Handler
   app.use((req, res, next) => {
