@@ -1,10 +1,9 @@
+import { ArrowLeft, ArrowRight, Check } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { toast } from 'sonner'
-import { Button } from '@/components/ui/button'
 import { ErrorState, PageFrame } from '@/components/ui/empty-state'
-import { Input, TextArea } from '@/components/ui/input'
-import { PageHeader } from '@/components/ui/page-header'
+import { Input, StepProgress, TextArea } from '@/components/ui/input'
 import { Select } from '@/components/ui/select'
 import { useData } from '@/context/DataContext'
 import { peekSupplierCode } from '@/lib/db'
@@ -113,6 +112,7 @@ export function SupplierForm() {
     return emptyDraft
   })
   const [touched, setTouched] = useState(false)
+  const [step, setStep] = useState<1 | 2 | 3>(1)
 
   if (isEdit && !existing) {
     return (
@@ -199,120 +199,127 @@ export function SupplierForm() {
     ...projects.map((p) => ({ value: p.id, label: `${p.name} (${p.status})` })),
   ]
 
+  function nextStep() {
+    setTouched(true)
+    if (step === 1 && (errors.vendorName || errors.contactPerson || errors.phone || errors.email)) return
+    if (step === 2 && (errors.totalBilled || errors.amountPaid)) return
+    setTouched(false)
+    setStep((s) => (s === 1 ? 2 : 3))
+  }
+
   const codePreview = existing ? existing.supplierCode : peekSupplierCode()
 
   return (
     <PageFrame>
-      <PageHeader
-        title={isEdit ? `Edit Supplier • ${draft.vendorName || 'Vendor'}` : 'Register New Material Supplier'}
-        description={`System Code: ${codePreview} • Manage builder materials vendor, procurement terms, and payables`}
-      >
-        <div className="flex items-center gap-2">
-          <Button variant="secondary" onClick={() => navigate('/suppliers')}>
-            Cancel
-          </Button>
-          <Button onClick={save}>
-            {isEdit ? 'Update Supplier' : 'Register Supplier'}
-          </Button>
+      <div className="mx-auto max-w-xl space-y-5">
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => (step > 1 ? setStep((s) => (s === 3 ? 2 : 1)) : navigate('/suppliers'))}
+              className="flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-card text-foreground transition hover:bg-muted active:scale-95 cursor-pointer"
+              aria-label="Back"
+            >
+              <ArrowLeft size={16} />
+            </button>
+            <h1 className="text-base sm:text-lg font-semibold tracking-tight text-foreground">
+              {isEdit ? `Edit Supplier (${codePreview})` : 'Register Supplier'}
+            </h1>
+          </div>
+          <span className="rounded-md bg-primary-soft px-2.5 py-1 font-mono text-xs font-medium text-primary">
+            {codePreview}
+          </span>
         </div>
-      </PageHeader>
 
-      <div className="mx-auto mt-6 max-w-4xl space-y-6">
-        {/* Section 1: Vendor Profile & Contact */}
-        <section className="rounded-xl border border-border bg-card p-6 shadow-xs">
-          <h2 className="text-base font-semibold text-foreground">Vendor & Contact Information</h2>
-          <p className="mt-1 text-xs text-muted-foreground">
-            Identity of the material supplier, authorized representative, and communication channels.
-          </p>
+        <StepProgress
+          currentStep={step}
+          totalSteps={3}
+          stepTitle={step === 1 ? 'Vendor & contact' : step === 2 ? 'Credit & billing' : 'Tax, bank & delivery'}
+        />
 
-          <div className="mt-5 grid gap-4 sm:grid-cols-2">
-            <div className="sm:col-span-2">
+        {step === 1 && (
+          <div className="rounded-xl border border-border bg-card p-5 shadow-xs space-y-4">
+            <Input
+              label="Supplier / Vendor Name"
+              placeholder="e.g. UltraTech Building Solutions Depot"
+              value={draft.vendorName}
+              onChange={(e) => setDraft((prev) => ({ ...prev, vendorName: e.target.value }))}
+              error={show('vendorName')}
+              required
+            />
+
+            <div className="grid gap-4 sm:grid-cols-2">
               <Input
-                label="Supplier / Vendor Name"
-                placeholder="e.g. UltraTech Building Solutions Depot"
-                value={draft.vendorName}
-                onChange={(e) => setDraft((prev) => ({ ...prev, vendorName: e.target.value }))}
-                error={show('vendorName')}
+                label="Contact Person"
+                placeholder="e.g. Kishore Agarwal"
+                value={draft.contactPerson}
+                onChange={(e) => setDraft((prev) => ({ ...prev, contactPerson: e.target.value }))}
+                error={show('contactPerson')}
                 required
               />
-            </div>
 
-            <Input
-              label="Contact Person / Representative"
-              placeholder="e.g. Kishore Agarwal"
-              value={draft.contactPerson}
-              onChange={(e) => setDraft((prev) => ({ ...prev, contactPerson: e.target.value }))}
-              error={show('contactPerson')}
-              required
-            />
+              <Select
+                label="Material Category"
+                value={draft.category}
+                onChange={(val) => setDraft((prev) => ({ ...prev, category: val as SupplierCategory }))}
+                options={categoryOptions}
+              />
 
-            <Select
-              label="Material Category"
-              value={draft.category}
-              onChange={(val) => setDraft((prev) => ({ ...prev, category: val as SupplierCategory }))}
-              options={categoryOptions}
-            />
-
-            <Input
-              label="Mobile Number"
-              placeholder="e.g. 9848011223"
-              value={draft.phone}
-              onChange={(e) =>
-                setDraft((prev) => ({ ...prev, phone: e.target.value.replace(/\D/g, '').slice(0, 10) }))
-              }
-              error={show('phone')}
-              type="tel"
-              maxLength={10}
-              required
-            />
-
-            <Input
-              label="Email Address"
-              placeholder="e.g. billing@supplier.com (Optional)"
-              value={draft.email}
-              onChange={(e) => setDraft((prev) => ({ ...prev, email: e.target.value }))}
-              error={show('email')}
-              type="email"
-            />
-          </div>
-        </section>
-
-        {/* Section 2: Procurement & Credit Terms */}
-        <section className="rounded-xl border border-border bg-card p-6 shadow-xs">
-          <h2 className="text-base font-semibold text-foreground">Commercial & Credit Terms</h2>
-          <p className="mt-1 text-xs text-muted-foreground">
-            Credit duration, credit limit exposure, billing to date, and outstanding payables.
-          </p>
-
-          <div className="mt-5 grid gap-4 sm:grid-cols-2">
-            <Select
-              label="Primary Site Deployment"
-              value={draft.projectId}
-              onChange={(val) => setDraft((prev) => ({ ...prev, projectId: val }))}
-              options={projectOptions}
-            />
-
-            <Input
-              label="Credit Period (Days)"
-              placeholder="e.g. 30"
-              value={draft.creditPeriodDays}
-              onChange={(e) => setDraft((prev) => ({ ...prev, creditPeriodDays: e.target.value }))}
-              type="number"
-              min={0}
-            />
-
-            <Input
-              label="Credit Limit Exposure (₹)"
-              placeholder="e.g. 5000000"
-              value={draft.creditLimit}
-              onChange={(e) => setDraft((prev) => ({ ...prev, creditLimit: e.target.value }))}
-              type="number"
-              min={0}
-            />
-
-            <div>
               <Input
-                label="Total Cumulative Invoiced (₹)"
+                label="Mobile Number"
+                placeholder="e.g. 9848011223"
+                value={draft.phone}
+                onChange={(e) =>
+                  setDraft((prev) => ({ ...prev, phone: e.target.value.replace(/\D/g, '').slice(0, 10) }))
+                }
+                error={show('phone')}
+                type="tel"
+                maxLength={10}
+                required
+              />
+
+              <Input
+                label="Email Address"
+                placeholder="e.g. billing@supplier.com"
+                value={draft.email}
+                onChange={(e) => setDraft((prev) => ({ ...prev, email: e.target.value }))}
+                error={show('email')}
+                type="email"
+              />
+            </div>
+          </div>
+        )}
+
+        {step === 2 && (
+          <div className="rounded-xl border border-border bg-card p-5 shadow-xs space-y-4">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Select
+                label="Primary Site Deployment"
+                value={draft.projectId}
+                onChange={(val) => setDraft((prev) => ({ ...prev, projectId: val }))}
+                options={projectOptions}
+              />
+
+              <Input
+                label="Credit Period (Days)"
+                placeholder="e.g. 30"
+                value={draft.creditPeriodDays}
+                onChange={(e) => setDraft((prev) => ({ ...prev, creditPeriodDays: e.target.value }))}
+                type="number"
+                min={0}
+              />
+
+              <Input
+                label="Credit Limit (₹)"
+                placeholder="e.g. 5000000"
+                value={draft.creditLimit}
+                onChange={(e) => setDraft((prev) => ({ ...prev, creditLimit: e.target.value }))}
+                type="number"
+                min={0}
+              />
+
+              <Input
+                label="Total Invoiced (₹)"
                 placeholder="e.g. 3850000"
                 value={draft.totalBilled}
                 onChange={(e) => setDraft((prev) => ({ ...prev, totalBilled: e.target.value }))}
@@ -320,16 +327,9 @@ export function SupplierForm() {
                 type="number"
                 min={0}
               />
-              {numericTotalBilled > 0 && (
-                <p className="mt-1 text-xs font-medium text-primary">
-                  {formatInr(numericTotalBilled)}
-                </p>
-              )}
-            </div>
 
-            <div>
               <Input
-                label="Total Payments Released (₹)"
+                label="Payments Released (₹)"
                 placeholder="e.g. 3100000"
                 value={draft.amountPaid}
                 onChange={(e) => setDraft((prev) => ({ ...prev, amountPaid: e.target.value }))}
@@ -337,153 +337,141 @@ export function SupplierForm() {
                 type="number"
                 min={0}
               />
-              {numericAmountPaid > 0 && (
-                <p className="mt-1 text-xs font-medium text-emerald-600 dark:text-emerald-400">
-                  Paid: {formatInr(numericAmountPaid)}
-                </p>
-              )}
             </div>
 
-            {/* Calculated Payable Banner */}
-            <div className="sm:col-span-2 rounded-lg border border-border bg-muted/40 p-4">
-              <div className="flex flex-wrap items-center justify-between gap-4">
-                <div>
-                  <span className="text-xs uppercase tracking-wider text-muted-foreground font-semibold">
-                    Outstanding Payable to Supplier
-                  </span>
-                  <div className="text-xl font-bold text-foreground">
-                    {formatInr(outstandingPayable)}
-                  </div>
-                </div>
-                <div className="text-xs text-muted-foreground">
-                  {numericTotalBilled > 0 ? (
-                    <span>
-                      {Math.round((numericAmountPaid / numericTotalBilled) * 100)}% Cleared •{' '}
-                      {Math.round((outstandingPayable / numericTotalBilled) * 100)}% Due
-                    </span>
-                  ) : (
-                    'Enter billing figures to monitor credit exposure'
-                  )}
-                </div>
-              </div>
+            <div className="rounded-lg border border-border bg-muted/40 p-3 flex items-center justify-between text-xs">
+              <span className="text-muted-foreground font-medium">Outstanding Payable</span>
+              <span className="font-bold text-foreground">{formatInr(outstandingPayable)}</span>
             </div>
           </div>
-        </section>
+        )}
 
-        {/* Section 3: Tax Compliance & Bank Account */}
-        <section className="rounded-xl border border-border bg-card p-6 shadow-xs">
-          <h2 className="text-base font-semibold text-foreground">Tax Compliance & Settlement Bank</h2>
-          <p className="mt-1 text-xs text-muted-foreground">
-            GSTIN for Input Tax Credit (ITC) reconciliation and RTGS/NEFT settlement bank details.
-          </p>
+        {step === 3 && (
+          <div className="rounded-xl border border-border bg-card p-5 shadow-xs space-y-4">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Input
+                label="GSTIN Number"
+                placeholder="e.g. 36AAACU1234F1Z1"
+                value={draft.gstin}
+                onChange={(e) => setDraft((prev) => ({ ...prev, gstin: e.target.value.toUpperCase() }))}
+                maxLength={15}
+              />
 
-          <div className="mt-5 grid gap-4 sm:grid-cols-2">
-            <Input
-              label="GSTIN Number (15 Characters)"
-              placeholder="e.g. 36AAACU1234F1Z1"
-              value={draft.gstin}
-              onChange={(e) => setDraft((prev) => ({ ...prev, gstin: e.target.value.toUpperCase() }))}
-              maxLength={15}
-            />
+              <Input
+                label="PAN Number"
+                placeholder="e.g. AAACU1234F"
+                value={draft.pan}
+                onChange={(e) => setDraft((prev) => ({ ...prev, pan: e.target.value.toUpperCase() }))}
+                error={show('pan')}
+                maxLength={10}
+              />
 
-            <Input
-              label="PAN Number (10 Characters)"
-              placeholder="e.g. AAACU1234F"
-              value={draft.pan}
-              onChange={(e) => setDraft((prev) => ({ ...prev, pan: e.target.value.toUpperCase() }))}
-              error={show('pan')}
-              maxLength={10}
-            />
+              <Input
+                label="Settlement Bank Name"
+                placeholder="e.g. HDFC Bank"
+                value={draft.bankName}
+                onChange={(e) => setDraft((prev) => ({ ...prev, bankName: e.target.value }))}
+              />
 
-            <Input
-              label="Settlement Bank Name"
-              placeholder="e.g. HDFC Bank"
-              value={draft.bankName}
-              onChange={(e) => setDraft((prev) => ({ ...prev, bankName: e.target.value }))}
-            />
+              <Input
+                label="Account Number"
+                placeholder="e.g. 50200012345678"
+                value={draft.accountNumber}
+                onChange={(e) => setDraft((prev) => ({ ...prev, accountNumber: e.target.value }))}
+              />
 
-            <Input
-              label="Account Number"
-              placeholder="e.g. 50200012345678"
-              value={draft.accountNumber}
-              onChange={(e) => setDraft((prev) => ({ ...prev, accountNumber: e.target.value }))}
-            />
+              <Input
+                label="IFSC Code"
+                placeholder="e.g. HDFC0001234"
+                value={draft.ifsc}
+                onChange={(e) => setDraft((prev) => ({ ...prev, ifsc: e.target.value.toUpperCase() }))}
+                maxLength={11}
+              />
 
-            <Input
-              label="IFSC Code (11 Characters)"
-              placeholder="e.g. HDFC0001234"
-              value={draft.ifsc}
-              onChange={(e) => setDraft((prev) => ({ ...prev, ifsc: e.target.value.toUpperCase() }))}
-              maxLength={11}
-            />
+              <Select
+                label="Vendor Status"
+                value={draft.status}
+                onChange={(val) => setDraft((prev) => ({ ...prev, status: val as SupplierStatus }))}
+                options={statusOptions}
+              />
 
-            <Select
-              label="Vendor Relationship Status"
-              value={draft.status}
-              onChange={(val) => setDraft((prev) => ({ ...prev, status: val as SupplierStatus }))}
-              options={statusOptions}
-            />
-          </div>
-        </section>
+              <Input
+                label="City / Supply Hub"
+                placeholder="e.g. Hyderabad"
+                value={draft.city}
+                onChange={(e) => setDraft((prev) => ({ ...prev, city: e.target.value }))}
+              />
 
-        {/* Section 4: Location & Delivery Logistics */}
-        <section className="rounded-xl border border-border bg-card p-6 shadow-xs">
-          <h2 className="text-base font-semibold text-foreground">Yard Location & Delivery Terms</h2>
-          <p className="mt-1 text-xs text-muted-foreground">
-            Dispatch yard/warehouse location, delivery lead time, and supply terms.
-          </p>
-
-          <div className="mt-5 grid gap-4 sm:grid-cols-2">
-            <Input
-              label="City / Supply Hub"
-              placeholder="e.g. Hyderabad"
-              value={draft.city}
-              onChange={(e) => setDraft((prev) => ({ ...prev, city: e.target.value }))}
-            />
-
-            <Select
-              label="Quality & Delivery Rating"
-              value={draft.rating}
-              onChange={(val) => setDraft((prev) => ({ ...prev, rating: val }))}
-              options={[
-                { value: '5', label: '5 Stars - Top Tier Preferred Supplier' },
-                { value: '4', label: '4 Stars - Reliable On-time Supplier' },
-                { value: '3', label: '3 Stars - Standard Market Vendor' },
-                { value: '2', label: '2 Stars - Occasional Delivery Delays' },
-                { value: '1', label: '1 Star - Quality Issues / Caution' },
-              ]}
-            />
-
-            <div className="sm:col-span-2">
-              <TextArea
-                label="Yard / Dispatch Warehouse Address"
-                placeholder="Warehouse yard, plot number, industrial area..."
-                value={draft.address}
-                onChange={(e) => setDraft((prev) => ({ ...prev, address: e.target.value }))}
-                rows={2}
+              <Select
+                label="Rating"
+                value={draft.rating}
+                onChange={(val) => setDraft((prev) => ({ ...prev, rating: val }))}
+                options={[
+                  { value: '5', label: '5 Stars - Top Tier' },
+                  { value: '4', label: '4 Stars - Reliable' },
+                  { value: '3', label: '3 Stars - Standard' },
+                  { value: '2', label: '2 Stars - Delays' },
+                  { value: '1', label: '1 Star - Caution' },
+                ]}
               />
             </div>
 
-            <div className="sm:col-span-2">
-              <TextArea
-                label="Delivery Logistics & Supply Notes"
-                placeholder="e.g. Unloading included at site, minimum order 200 bags, test certificates compulsory with every batch..."
-                value={draft.notes}
-                onChange={(e) => setDraft((prev) => ({ ...prev, notes: e.target.value }))}
-                rows={3}
-              />
-            </div>
-          </div>
-        </section>
+            <TextArea
+              label="Yard / Warehouse Address"
+              placeholder="Warehouse yard, plot number..."
+              value={draft.address}
+              onChange={(e) => setDraft((prev) => ({ ...prev, address: e.target.value }))}
+              rows={2}
+            />
 
-        {/* Action Buttons */}
-        <div className="flex items-center justify-end gap-3 pt-4 border-t border-border">
-          <Button type="button" variant="secondary" onClick={() => navigate('/suppliers')}>
-            Cancel
-          </Button>
-          <Button type="button" onClick={save}>
-            {isEdit ? 'Update Supplier' : 'Register Supplier'}
-          </Button>
+            <TextArea
+              label="Delivery Logistics & Notes"
+              placeholder="e.g. Unloading included at site..."
+              value={draft.notes}
+              onChange={(e) => setDraft((prev) => ({ ...prev, notes: e.target.value }))}
+              rows={2}
+            />
+          </div>
+        )}
+
+        <div className="sticky bottom-0 z-20 -mx-4 -mb-4 mt-6 flex items-center gap-3 border-t border-border bg-card/95 px-4 py-3 backdrop-blur-md">
+          {step === 1 ? (
+            <button
+              type="button"
+              onClick={() => navigate('/suppliers')}
+              className="flex-1 h-11 rounded-xl border border-border bg-card font-medium text-xs sm:text-sm text-foreground transition hover:bg-muted active:scale-95 cursor-pointer"
+            >
+              Cancel
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setStep((s) => (s === 3 ? 2 : 1))}
+              className="flex-1 h-11 rounded-xl border border-border bg-card font-medium text-xs sm:text-sm text-foreground transition hover:bg-muted active:scale-95 cursor-pointer"
+            >
+              Back
+            </button>
+          )}
+
+          {step < 3 ? (
+            <button
+              type="button"
+              onClick={nextStep}
+              className="flex-2 h-11 flex items-center justify-center gap-2 rounded-xl bg-primary px-5 font-medium text-xs sm:text-sm text-primary-foreground shadow-xs transition hover:opacity-90 active:scale-95 cursor-pointer"
+            >
+              <span>Continue</span>
+              <ArrowRight size={16} />
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={save}
+              className="flex-2 h-11 flex items-center justify-center gap-2 rounded-xl bg-primary px-5 font-medium text-xs sm:text-sm text-primary-foreground shadow-xs transition hover:opacity-90 active:scale-95 cursor-pointer"
+            >
+              <span>{isEdit ? 'Update Supplier' : 'Register Supplier'}</span>
+              <Check size={16} />
+            </button>
+          )}
         </div>
       </div>
     </PageFrame>

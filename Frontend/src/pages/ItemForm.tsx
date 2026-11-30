@@ -1,10 +1,9 @@
+import { ArrowLeft, ArrowRight, Check } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { toast } from 'sonner'
-import { Button } from '@/components/ui/button'
 import { ErrorState, PageFrame } from '@/components/ui/empty-state'
-import { Input, TextArea } from '@/components/ui/input'
-import { PageHeader } from '@/components/ui/page-header'
+import { Input, StepProgress, TextArea } from '@/components/ui/input'
 import { Select } from '@/components/ui/select'
 import { useData } from '@/context/DataContext'
 import { peekItemCode } from '@/lib/db'
@@ -111,6 +110,7 @@ export function ItemForm() {
     return emptyDraft
   })
   const [touched, setTouched] = useState(false)
+  const [step, setStep] = useState<1 | 2>(1)
 
   if (isEdit && !existing) {
     return (
@@ -189,69 +189,69 @@ export function ItemForm() {
     ...suppliers.map((s) => ({ value: s.id, label: `${s.vendorName} (${s.category})` })),
   ]
 
+  function nextStep() {
+    setTouched(true)
+    if (errors.name || errors.standardRate || errors.currentStock) return
+    setTouched(false)
+    setStep(2)
+  }
+
   const codePreview = existing ? existing.itemCode : peekItemCode()
 
   return (
     <PageFrame>
-      <PageHeader
-        title={isEdit ? `Edit Material • ${draft.name || 'Item'}` : 'Add New Inventory Material'}
-        description={`Item Code: ${codePreview} • Catalog construction materials, unit prices, safety stock, and suppliers`}
-      >
-        <div className="flex items-center gap-2">
-          <Button variant="secondary" onClick={() => navigate('/items')}>
-            Cancel
-          </Button>
-          <Button onClick={save}>
-            {isEdit ? 'Update Item' : 'Add to Catalog'}
-          </Button>
-        </div>
-      </PageHeader>
-
-      <div className="mx-auto mt-6 max-w-4xl space-y-6">
-        {/* Section 1: Item Identification & Unit */}
-        <section className="rounded-xl border border-border bg-card p-6 shadow-xs">
-          <h2 className="text-base font-semibold text-foreground">Material Identification & Unit of Measure</h2>
-          <p className="mt-1 text-xs text-muted-foreground">
-            Standard commercial name, material category, and base purchasing unit.
-          </p>
-
-          <div className="mt-5 grid gap-4 sm:grid-cols-2">
-            <div className="sm:col-span-2">
-              <Input
-                label="Item / Material Name"
-                placeholder="e.g. UltraTech OPC 53 Grade Cement (50kg Bag)"
-                value={draft.name}
-                onChange={(e) => setDraft((prev) => ({ ...prev, name: e.target.value }))}
-                error={show('name')}
-                required
-              />
-            </div>
-
-            <Select
-              label="Material Category"
-              value={draft.category}
-              onChange={(val) => setDraft((prev) => ({ ...prev, category: val as ItemCategory }))}
-              options={categoryOptions}
-            />
-
-            <Select
-              label="Unit of Measurement (UOM)"
-              value={draft.uom}
-              onChange={(val) => setDraft((prev) => ({ ...prev, uom: val as ItemUom }))}
-              options={uomOptions}
-            />
+      <div className="mx-auto max-w-xl space-y-5">
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => (step === 2 ? setStep(1) : navigate('/items'))}
+              className="flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-card text-foreground transition hover:bg-muted active:scale-95 cursor-pointer"
+              aria-label="Back"
+            >
+              <ArrowLeft size={16} />
+            </button>
+            <h1 className="text-base sm:text-lg font-semibold tracking-tight text-foreground">
+              {isEdit ? `Edit Material (${codePreview})` : 'Add Inventory Material'}
+            </h1>
           </div>
-        </section>
+          <span className="rounded-md bg-primary-soft px-2.5 py-1 font-mono text-xs font-medium text-primary">
+            {codePreview}
+          </span>
+        </div>
 
-        {/* Section 2: Valuation & Stock Levels */}
-        <section className="rounded-xl border border-border bg-card p-6 shadow-xs">
-          <h2 className="text-base font-semibold text-foreground">Pricing & Inventory Levels</h2>
-          <p className="mt-1 text-xs text-muted-foreground">
-            Standard purchase rate, current quantities on hand, safety reorder thresholds, and live valuation.
-          </p>
+        <StepProgress
+          currentStep={step}
+          totalSteps={2}
+          stepTitle={step === 1 ? 'Material & pricing' : 'Tax, supplier & specs'}
+        />
 
-          <div className="mt-5 grid gap-4 sm:grid-cols-2">
-            <div>
+        {step === 1 && (
+          <div className="rounded-xl border border-border bg-card p-5 shadow-xs space-y-4">
+            <Input
+              label="Item / Material Name"
+              placeholder="e.g. UltraTech OPC 53 Grade Cement (50kg Bag)"
+              value={draft.name}
+              onChange={(e) => setDraft((prev) => ({ ...prev, name: e.target.value }))}
+              error={show('name')}
+              required
+            />
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Select
+                label="Material Category"
+                value={draft.category}
+                onChange={(val) => setDraft((prev) => ({ ...prev, category: val as ItemCategory }))}
+                options={categoryOptions}
+              />
+
+              <Select
+                label="Unit of Measurement (UOM)"
+                value={draft.uom}
+                onChange={(val) => setDraft((prev) => ({ ...prev, uom: val as ItemUom }))}
+                options={uomOptions}
+              />
+
               <Input
                 label={`Estimated Rate per ${draft.uom} (₹)`}
                 placeholder="e.g. 385"
@@ -262,16 +262,9 @@ export function ItemForm() {
                 min={0}
                 required
               />
-              {numericRate > 0 && (
-                <p className="mt-1 text-xs font-medium text-primary">
-                  {formatInr(numericRate)} / {draft.uom}
-                </p>
-              )}
-            </div>
 
-            <div>
               <Input
-                label={`Current Stock on Hand (${draft.uom})`}
+                label={`Current Stock (${draft.uom})`}
                 placeholder="e.g. 850"
                 value={draft.currentStock}
                 onChange={(e) => setDraft((prev) => ({ ...prev, currentStock: e.target.value }))}
@@ -279,11 +272,9 @@ export function ItemForm() {
                 type="number"
                 min={0}
               />
-            </div>
 
-            <div>
               <Input
-                label={`Minimum Reorder Threshold (${draft.uom})`}
+                label={`Minimum Reorder (${draft.uom})`}
                 placeholder="e.g. 300"
                 value={draft.reorderLevel}
                 onChange={(e) => setDraft((prev) => ({ ...prev, reorderLevel: e.target.value }))}
@@ -291,115 +282,110 @@ export function ItemForm() {
                 type="number"
                 min={0}
               />
-              <p className="mt-1 text-xs text-muted-foreground">
-                Triggers Low Stock warning when stock falls below this quantity.
-              </p>
+
+              <Select
+                label="Stock Status"
+                value={draft.status}
+                onChange={(val) => setDraft((prev) => ({ ...prev, status: val as ItemStatus }))}
+                options={statusOptions}
+              />
             </div>
 
-            <Select
-              label="Stock Status"
-              value={draft.status}
-              onChange={(val) => setDraft((prev) => ({ ...prev, status: val as ItemStatus }))}
-              options={statusOptions}
-            />
-
-            {/* Calculated Stock Valuation Banner */}
-            <div className="sm:col-span-2 rounded-lg border border-border bg-muted/40 p-4">
-              <div className="flex flex-wrap items-center justify-between gap-4">
-                <div>
-                  <span className="text-xs uppercase tracking-wider text-muted-foreground font-semibold">
-                    Total Inventory Holding Value
-                  </span>
-                  <div className="text-xl font-bold text-foreground">
-                    {formatInr(totalStockValue)}
-                  </div>
-                </div>
-                <div className="text-xs text-muted-foreground">
-                  {numericStock > 0 ? (
-                    <span>
-                      {numericStock} {draft.uom} @ {formatInr(numericRate)} each
-                    </span>
-                  ) : (
-                    'Zero units currently holding'
-                  )}
-                </div>
-              </div>
+            <div className="rounded-lg border border-border bg-muted/40 p-3 flex items-center justify-between text-xs">
+              <span className="text-muted-foreground font-medium">Holding Value</span>
+              <span className="font-bold text-foreground">{formatInr(totalStockValue)}</span>
             </div>
           </div>
-        </section>
+        )}
 
-        {/* Section 3: Tax, Supplier & Storage Yard */}
-        <section className="rounded-xl border border-border bg-card p-6 shadow-xs">
-          <h2 className="text-base font-semibold text-foreground">Procurement & Storage Location</h2>
-          <p className="mt-1 text-xs text-muted-foreground">
-            HSN code for GST invoices, preferred vendor stockist, and storage shed or yard.
-          </p>
+        {step === 2 && (
+          <div className="rounded-xl border border-border bg-card p-5 shadow-xs space-y-4">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Input
+                label="HSN / SAC Code"
+                placeholder="e.g. 25232910"
+                value={draft.hsnCode}
+                onChange={(e) => setDraft((prev) => ({ ...prev, hsnCode: e.target.value }))}
+              />
 
-          <div className="mt-5 grid gap-4 sm:grid-cols-2">
-            <Input
-              label="HSN / SAC Code"
-              placeholder="e.g. 25232910"
-              value={draft.hsnCode}
-              onChange={(e) => setDraft((prev) => ({ ...prev, hsnCode: e.target.value }))}
-            />
+              <Select
+                label="Applicable GST Rate (%)"
+                value={draft.gstRate}
+                onChange={(val) => setDraft((prev) => ({ ...prev, gstRate: val }))}
+                options={gstOptions}
+              />
 
-            <Select
-              label="Applicable GST Rate (%)"
-              value={draft.gstRate}
-              onChange={(val) => setDraft((prev) => ({ ...prev, gstRate: val }))}
-              options={gstOptions}
-            />
+              <Select
+                label="Default / Preferred Supplier"
+                value={draft.supplierId}
+                onChange={(val) => setDraft((prev) => ({ ...prev, supplierId: val }))}
+                options={supplierOptions}
+              />
 
-            <Select
-              label="Default / Preferred Supplier"
-              value={draft.supplierId}
-              onChange={(val) => setDraft((prev) => ({ ...prev, supplierId: val }))}
-              options={supplierOptions}
-            />
+              <Input
+                label="Storage Yard / Shed Location"
+                placeholder="e.g. Central Warehouse Shed #2"
+                value={draft.storageLocation}
+                onChange={(e) => setDraft((prev) => ({ ...prev, storageLocation: e.target.value }))}
+              />
+            </div>
 
-            <Input
-              label="Storage Yard / Shed Location"
-              placeholder="e.g. Central Warehouse Shed #2, Kukatpally"
-              value={draft.storageLocation}
-              onChange={(e) => setDraft((prev) => ({ ...prev, storageLocation: e.target.value }))}
-            />
-          </div>
-        </section>
-
-        {/* Section 4: Specifications & Handling */}
-        <section className="rounded-xl border border-border bg-card p-6 shadow-xs">
-          <h2 className="text-base font-semibold text-foreground">Technical Specifications & Handling</h2>
-          <p className="mt-1 text-xs text-muted-foreground">
-            IS code standards, strength grades, batch test rules, and weather protection storage instructions.
-          </p>
-
-          <div className="mt-5 space-y-4">
             <TextArea
-              label="Technical Specifications & Grade Compliance"
-              placeholder="e.g. IS 12269:2013 compliant, 28-day compressive strength > 53 MPa, test certificate required..."
+              label="Technical Specifications"
+              placeholder="e.g. IS 12269:2013 compliant..."
               value={draft.specifications}
               onChange={(e) => setDraft((prev) => ({ ...prev, specifications: e.target.value }))}
               rows={2}
             />
 
             <TextArea
-              label="Handling, Stacking & Safety Notes"
-              placeholder="e.g. Keep elevated on wooden pallets, plastic wrap against rain, do not stack more than 10 bags high..."
+              label="Handling & Safety Notes"
+              placeholder="e.g. Keep elevated on wooden pallets..."
               value={draft.notes}
               onChange={(e) => setDraft((prev) => ({ ...prev, notes: e.target.value }))}
               rows={2}
             />
           </div>
-        </section>
+        )}
 
-        {/* Action Buttons */}
-        <div className="flex items-center justify-end gap-3 pt-4 border-t border-border">
-          <Button type="button" variant="secondary" onClick={() => navigate('/items')}>
-            Cancel
-          </Button>
-          <Button type="button" onClick={save}>
-            {isEdit ? 'Update Item' : 'Add to Catalog'}
-          </Button>
+        <div className="sticky bottom-0 z-20 -mx-4 -mb-4 mt-6 flex items-center gap-3 border-t border-border bg-card/95 px-4 py-3 backdrop-blur-md">
+          {step === 1 ? (
+            <>
+              <button
+                type="button"
+                onClick={() => navigate('/items')}
+                className="flex-1 h-11 rounded-xl border border-border bg-card font-medium text-xs sm:text-sm text-foreground transition hover:bg-muted active:scale-95 cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={nextStep}
+                className="flex-2 h-11 flex items-center justify-center gap-2 rounded-xl bg-primary px-5 font-medium text-xs sm:text-sm text-primary-foreground shadow-xs transition hover:opacity-90 active:scale-95 cursor-pointer"
+              >
+                <span>Continue</span>
+                <ArrowRight size={16} />
+              </button>
+            </>
+          ) : (
+            <>
+              <button
+                type="button"
+                onClick={() => setStep(1)}
+                className="flex-1 h-11 rounded-xl border border-border bg-card font-medium text-xs sm:text-sm text-foreground transition hover:bg-muted active:scale-95 cursor-pointer"
+              >
+                Back
+              </button>
+              <button
+                type="button"
+                onClick={save}
+                className="flex-2 h-11 flex items-center justify-center gap-2 rounded-xl bg-primary px-5 font-medium text-xs sm:text-sm text-primary-foreground shadow-xs transition hover:opacity-90 active:scale-95 cursor-pointer"
+              >
+                <span>{isEdit ? 'Update Item' : 'Add to Catalog'}</span>
+                <Check size={16} />
+              </button>
+            </>
+          )}
         </div>
       </div>
     </PageFrame>

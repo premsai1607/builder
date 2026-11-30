@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { ArrowLeft, Check, User } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Check, User } from 'lucide-react'
 import { toast } from 'sonner'
 import { ErrorState, PageFrame } from '@/components/ui/empty-state'
-import { DateField, Input, PhoneField, TextArea } from '@/components/ui/input'
+import { DateField, Input, PhoneField, StepProgress, TextArea } from '@/components/ui/input'
 import { Select } from '@/components/ui/select'
 import { useData } from '@/context/DataContext'
 import { peekCustomerCode } from '@/lib/db'
@@ -71,6 +71,7 @@ export function CustomerForm() {
   const existing = customers.find((c) => c.id === id)
   const [draft, setDraft] = useState<Draft>(() => (existing ? toDraft(existing) : emptyDraft))
   const [touched, setTouched] = useState(false)
+  const [step, setStep] = useState<1 | 2 | 3>(1)
 
   // Follow-up scheduling state
   const [scheduleFollowUp, setScheduleFollowUp] = useState(isNew)
@@ -173,45 +174,46 @@ export function CustomerForm() {
     navigate('/customers')
   }
 
+  function nextStep() {
+    setTouched(true)
+    if (step === 1 && (errors.name || errors.phone || errors.email)) return
+    if (step === 2 && (errors.city || errors.address || errors.referredPhone)) return
+    setTouched(false)
+    setStep((s) => (s === 1 ? 2 : 3))
+  }
+
   const code = existing?.customerCode ?? peekCustomerCode()
 
   return (
     <PageFrame>
-      <div className="flex items-center justify-between gap-3 mb-4">
-        <div className="flex items-center gap-3">
-          <button
-            type="button"
-            onClick={() => navigate('/customers')}
-            className="flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-card text-foreground transition hover:bg-muted active:scale-95 cursor-pointer"
-            aria-label="Back"
-          >
-            <ArrowLeft size={16} />
-          </button>
-          <div>
+      <div className="mx-auto max-w-xl space-y-5">
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => (step > 1 ? setStep((s) => (s === 3 ? 2 : 1)) : navigate('/customers'))}
+              className="flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-card text-foreground transition hover:bg-muted active:scale-95 cursor-pointer"
+              aria-label="Back"
+            >
+              <ArrowLeft size={16} />
+            </button>
             <h1 className="text-base sm:text-lg font-semibold tracking-tight text-foreground">
               {existing ? `Edit customer (${code})` : 'New customer'}
             </h1>
-            <p className="text-xs text-muted-foreground hidden sm:block">
-              Register contact details, referral channel, and location
-            </p>
           </div>
+          <span className="rounded-md bg-primary-soft px-2.5 py-1 font-mono text-xs font-medium text-primary">
+            {code}
+          </span>
         </div>
-        <span className="rounded-md bg-primary-soft px-2.5 py-1 font-mono text-xs font-medium text-primary">
-          {code}
-        </span>
-      </div>
 
-      <div className="mx-auto max-w-4xl space-y-4">
-        {/* Customer Identity and Primary Contact Card */}
-        <div className="rounded-xl border border-border bg-card p-4 sm:p-5 shadow-xs">
-          <div className="mb-4 flex items-center justify-between border-b border-border pb-2.5">
-            <div>
-              <h2 className="text-xs sm:text-sm font-medium text-foreground">Basic information</h2>
-              <p className="text-[11px] text-muted-foreground">Primary details and current lead stage.</p>
-            </div>
-          </div>
+        <StepProgress
+          currentStep={step}
+          totalSteps={3}
+          stepTitle={step === 1 ? 'Basic & contact' : step === 2 ? 'Address & referral' : 'Follow-up'}
+        />
 
-          <div className="grid gap-3 sm:grid-cols-2">
+        {step === 1 && (
+          <div className="rounded-xl border border-border bg-card p-5 shadow-xs space-y-4">
             <Input
               label="Customer Name"
               name="name"
@@ -251,169 +253,168 @@ export function CustomerForm() {
               onChange={(e) => setDraft((c) => ({ ...c, email: e.target.value }))}
             />
           </div>
-        </div>
+        )}
 
-        {/* Location & Address Card */}
-        <div className="rounded-xl border border-border bg-card p-4 sm:p-5 shadow-xs">
-          <div className="mb-4 border-b border-border pb-2.5">
-            <h2 className="text-xs sm:text-sm font-medium text-foreground">Address details</h2>
-            <p className="text-[11px] text-muted-foreground">Location and billing/site delivery address.</p>
-          </div>
+        {step === 2 && (
+          <div className="rounded-xl border border-border bg-card p-5 shadow-xs space-y-4">
+            <Input
+              label="City"
+              name="city"
+              placeholder="e.g. Bengaluru, Chennai, Hyderabad"
+              value={draft.city}
+              error={show('city')}
+              onChange={(e) => setDraft((c) => ({ ...c, city: e.target.value }))}
+              required
+            />
 
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div className="sm:col-span-2">
+            <TextArea
+              label="Address"
+              name="address"
+              placeholder="House / Flat No, Street, Landmark, Area"
+              value={draft.address}
+              error={show('address')}
+              onChange={(e) => setDraft((c) => ({ ...c, address: e.target.value }))}
+              rows={3}
+              required
+            />
+
+            <div className="grid gap-3 sm:grid-cols-2">
               <Input
-                label="City"
-                name="city"
-                placeholder="e.g. Bengaluru, Chennai, Hyderabad"
-                value={draft.city}
-                error={show('city')}
-                onChange={(e) => setDraft((c) => ({ ...c, city: e.target.value }))}
-                required
+                label="Referred By"
+                name="referredBy"
+                placeholder="e.g. Suresh Patel, Walk-in"
+                value={draft.referredBy}
+                onChange={(e) => setDraft((c) => ({ ...c, referredBy: e.target.value }))}
+              />
+
+              <Input
+                label="Referred Phone"
+                name="referredPhone"
+                type="tel"
+                placeholder="10-digit phone"
+                value={draft.referredPhone}
+                error={show('referredPhone')}
+                onChange={(e) =>
+                  setDraft((c) => ({ ...c, referredPhone: e.target.value.replace(/\D/g, '').slice(0, 10) }))
+                }
               />
             </div>
 
-            <div className="sm:col-span-2">
-              <TextArea
-                label="Address"
-                name="address"
-                placeholder="House / Flat No, Street, Landmark, Area"
-                value={draft.address}
-                error={show('address')}
-                onChange={(e) => setDraft((c) => ({ ...c, address: e.target.value }))}
-                rows={3}
-                required
-              />
-            </div>
-          </div>
-        </div>
-
-        {/* Referral and Additional Notes Card */}
-        <div className="rounded-xl border border-border bg-card p-4 sm:p-5 shadow-xs">
-          <div className="mb-4 border-b border-border pb-2.5">
-            <h2 className="text-xs sm:text-sm font-medium text-foreground">Referral & notes</h2>
-            <p className="text-[11px] text-muted-foreground">Source attribution and customer requirements.</p>
-          </div>
-
-          <div className="grid gap-3 sm:grid-cols-2">
-            <Input
-              label="Referred By"
-              name="referredBy"
-              placeholder="e.g. Suresh Patel, Social Media, Walk-in"
-              value={draft.referredBy}
-              onChange={(e) => setDraft((c) => ({ ...c, referredBy: e.target.value }))}
+            <TextArea
+              label="Additional Notes"
+              name="additionalNotes"
+              placeholder="Project preferences, budget range, timeline..."
+              value={draft.additionalNotes}
+              onChange={(e) => setDraft((c) => ({ ...c, additionalNotes: e.target.value }))}
+              rows={3}
             />
-
-            <Input
-              label="Referred Phone Number"
-              name="referredPhone"
-              type="tel"
-              placeholder="10-digit referrer phone"
-              value={draft.referredPhone}
-              error={show('referredPhone')}
-              onChange={(e) =>
-                setDraft((c) => ({ ...c, referredPhone: e.target.value.replace(/\D/g, '').slice(0, 10) }))
-              }
-            />
-
-            <div className="sm:col-span-2">
-              <TextArea
-                label="Additional Notes"
-                name="additionalNotes"
-                placeholder="Project preferences, budget range, timeline, discussion points..."
-                value={draft.additionalNotes}
-                onChange={(e) => setDraft((c) => ({ ...c, additionalNotes: e.target.value }))}
-                rows={4}
-              />
-            </div>
           </div>
-        </div>
+        )}
 
-        {/* Follow-up Scheduling Card */}
-        <div className="rounded-xl border border-border bg-card p-4 sm:p-5 shadow-xs">
-          <div className="mb-4 flex items-center justify-between border-b border-border pb-2.5">
-            <div>
+        {step === 3 && (
+          <div className="rounded-xl border border-border bg-card p-5 shadow-xs space-y-4">
+            <div className="flex items-center justify-between border-b border-border pb-3">
               <h2 className="text-xs sm:text-sm font-medium text-foreground">Follow-up schedule</h2>
-              <p className="text-[11px] text-muted-foreground">Plan the next interaction, call, or site meeting.</p>
-            </div>
-            <label className="flex items-center gap-2 cursor-pointer text-xs font-medium text-foreground">
-              <input
-                type="checkbox"
-                checked={scheduleFollowUp}
-                onChange={(e) => setScheduleFollowUp(e.target.checked)}
-                className="size-4 rounded border-border text-primary focus:ring-primary accent-primary"
-              />
-              <span>Schedule follow-up</span>
-            </label>
-          </div>
-
-          {scheduleFollowUp ? (
-            <div className="grid gap-3 sm:grid-cols-2 pt-1">
-              <DateField
-                label="Follow-up Date"
-                value={followUpDate}
-                onChange={setFollowUpDate}
-                required
-              />
-
-              <Input
-                label="Time"
-                name="followUpTime"
-                placeholder="e.g. 11:00 AM, 03:30 PM"
-                value={followUpTime}
-                onChange={(e) => setFollowUpTime(e.target.value)}
-              />
-
-              <Select
-                label="Interaction Type"
-                value={followUpType}
-                options={followUpTypeOptions}
-                onChange={(v) => setFollowUpType(v as FollowUpType)}
-              />
-
-              <Input
-                label="Next Action / Deliverable"
-                name="followUpNextAction"
-                placeholder="e.g. Send quotation, Share floor plans"
-                value={followUpNextAction}
-                onChange={(e) => setFollowUpNextAction(e.target.value)}
-              />
-
-              <div className="sm:col-span-2">
-                <TextArea
-                  label="Discussion Summary / Agenda"
-                  name="followUpDiscussion"
-                  placeholder="Key discussion points, customer questions, or meeting agenda..."
-                  value={followUpDiscussion}
-                  onChange={(e) => setFollowUpDiscussion(e.target.value)}
-                  rows={3}
+              <label className="flex items-center gap-2 cursor-pointer text-xs font-medium text-foreground">
+                <input
+                  type="checkbox"
+                  checked={scheduleFollowUp}
+                  onChange={(e) => setScheduleFollowUp(e.target.checked)}
+                  className="size-4 rounded border-border text-primary focus:ring-primary accent-primary"
                 />
-              </div>
+                <span>Schedule follow-up</span>
+              </label>
             </div>
-          ) : (
-            <p className="text-xs text-muted-foreground py-2">
-              No initial follow-up will be scheduled now. You can log one anytime from the customer profile or Follow-ups page.
-            </p>
-          )}
-        </div>
 
-        {/* Sticky Bottom Action Buttons */}
+            {scheduleFollowUp ? (
+              <div className="grid gap-3 sm:grid-cols-2 pt-1">
+                <DateField
+                  label="Follow-up Date"
+                  value={followUpDate}
+                  onChange={setFollowUpDate}
+                  required
+                />
+
+                <Input
+                  label="Time"
+                  name="followUpTime"
+                  placeholder="e.g. 11:00 AM"
+                  value={followUpTime}
+                  onChange={(e) => setFollowUpTime(e.target.value)}
+                />
+
+                <Select
+                  label="Interaction Type"
+                  value={followUpType}
+                  options={followUpTypeOptions}
+                  onChange={(v) => setFollowUpType(v as FollowUpType)}
+                />
+
+                <Input
+                  label="Next Action"
+                  name="followUpNextAction"
+                  placeholder="e.g. Send quotation"
+                  value={followUpNextAction}
+                  onChange={(e) => setFollowUpNextAction(e.target.value)}
+                />
+
+                <div className="sm:col-span-2">
+                  <TextArea
+                    label="Discussion Summary"
+                    name="followUpDiscussion"
+                    placeholder="Key discussion points..."
+                    value={followUpDiscussion}
+                    onChange={(e) => setFollowUpDiscussion(e.target.value)}
+                    rows={3}
+                  />
+                </div>
+              </div>
+            ) : (
+              <p className="text-xs text-muted-foreground py-2">
+                Skip scheduling a follow-up for now, or toggle above to schedule one.
+              </p>
+            )}
+          </div>
+        )}
+
         <div className="sticky bottom-0 z-20 -mx-4 -mb-4 mt-6 flex items-center gap-3 border-t border-border bg-card/95 px-4 py-3 backdrop-blur-md">
-          <button
-            type="button"
-            onClick={() => navigate('/customers')}
-            className="flex-1 h-10 sm:h-11 rounded-lg sm:rounded-xl border border-border bg-card font-medium text-xs sm:text-sm text-foreground transition hover:bg-muted active:scale-95 cursor-pointer"
-          >
-            Cancel
-          </button>
-          <button
-            type="button"
-            onClick={save}
-            className="flex-2 h-10 sm:h-11 items-center justify-center gap-2 rounded-lg sm:rounded-xl bg-primary px-5 font-medium text-xs sm:text-sm text-primary-foreground shadow-xs transition hover:opacity-90 active:scale-95 cursor-pointer flex"
-          >
-            <span>{existing ? 'Update customer' : 'Save customer'}</span>
-            <Check size={16} />
-          </button>
+          {step === 1 ? (
+            <button
+              type="button"
+              onClick={() => navigate('/customers')}
+              className="flex-1 h-11 rounded-xl border border-border bg-card font-medium text-xs sm:text-sm text-foreground transition hover:bg-muted active:scale-95 cursor-pointer"
+            >
+              Cancel
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setStep((s) => (s === 3 ? 2 : 1))}
+              className="flex-1 h-11 rounded-xl border border-border bg-card font-medium text-xs sm:text-sm text-foreground transition hover:bg-muted active:scale-95 cursor-pointer"
+            >
+              Back
+            </button>
+          )}
+
+          {step < 3 ? (
+            <button
+              type="button"
+              onClick={nextStep}
+              className="flex-2 h-11 flex items-center justify-center gap-2 rounded-xl bg-primary px-5 font-medium text-xs sm:text-sm text-primary-foreground shadow-xs transition hover:opacity-90 active:scale-95 cursor-pointer"
+            >
+              <span>Continue</span>
+              <ArrowRight size={16} />
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={save}
+              className="flex-2 h-11 flex items-center justify-center gap-2 rounded-xl bg-primary px-5 font-medium text-xs sm:text-sm text-primary-foreground shadow-xs transition hover:opacity-90 active:scale-95 cursor-pointer"
+            >
+              <span>{existing ? 'Update customer' : 'Save customer'}</span>
+              <Check size={16} />
+            </button>
+          )}
         </div>
       </div>
     </PageFrame>

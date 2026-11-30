@@ -1,10 +1,9 @@
+import { ArrowLeft, ArrowRight, Check } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { toast } from 'sonner'
-import { Button } from '@/components/ui/button'
 import { ErrorState, PageFrame } from '@/components/ui/empty-state'
-import { DateField, Input, TextArea } from '@/components/ui/input'
-import { PageHeader } from '@/components/ui/page-header'
+import { DateField, Input, StepProgress, TextArea } from '@/components/ui/input'
 import { Select } from '@/components/ui/select'
 import { useData } from '@/context/DataContext'
 import { peekContractorCode } from '@/lib/db'
@@ -107,6 +106,7 @@ export function ContractorForm() {
     return emptyDraft
   })
   const [touched, setTouched] = useState(false)
+  const [step, setStep] = useState<1 | 2 | 3>(1)
 
   if (isEdit && !existing) {
     return (
@@ -193,109 +193,116 @@ export function ContractorForm() {
     ...projects.map((p) => ({ value: p.id, label: `${p.name} (${p.status})` })),
   ]
 
+  function nextStep() {
+    setTouched(true)
+    if (step === 1 && (errors.companyName || errors.contactPerson || errors.phone || errors.email)) return
+    if (step === 2 && (errors.contractValue || errors.amountPaid)) return
+    setTouched(false)
+    setStep((s) => (s === 1 ? 2 : 3))
+  }
+
   const codePreview = existing ? existing.contractorCode : peekContractorCode()
 
   return (
     <PageFrame>
-      <PageHeader
-        title={isEdit ? `Edit Contractor • ${draft.companyName || 'Agency'}` : 'Register New Contractor'}
-        description={`System Code: ${codePreview} • Manage sub-contractor agreement and commercial scope`}
-      >
-        <div className="flex items-center gap-2">
-          <Button variant="secondary" onClick={() => navigate('/contractors')}>
-            Cancel
-          </Button>
-          <Button onClick={save}>
-            {isEdit ? 'Update Contractor' : 'Register Contractor'}
-          </Button>
+      <div className="mx-auto max-w-xl space-y-5">
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => (step > 1 ? setStep((s) => (s === 3 ? 2 : 1)) : navigate('/contractors'))}
+              className="flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-card text-foreground transition hover:bg-muted active:scale-95 cursor-pointer"
+              aria-label="Back"
+            >
+              <ArrowLeft size={16} />
+            </button>
+            <h1 className="text-base sm:text-lg font-semibold tracking-tight text-foreground">
+              {isEdit ? `Edit Contractor (${codePreview})` : 'Register Contractor'}
+            </h1>
+          </div>
+          <span className="rounded-md bg-primary-soft px-2.5 py-1 font-mono text-xs font-medium text-primary">
+            {codePreview}
+          </span>
         </div>
-      </PageHeader>
 
-      <div className="mx-auto mt-6 max-w-4xl space-y-6">
-        {/* Section 1: Agency & Contact Person */}
-        <section className="rounded-xl border border-border bg-card p-6 shadow-xs">
-          <h2 className="text-base font-semibold text-foreground">Agency & Contact Information</h2>
-          <p className="mt-1 text-xs text-muted-foreground">
-            Basic details of the sub-contractor firm, proprietor, and key contact person.
-          </p>
+        <StepProgress
+          currentStep={step}
+          totalSteps={3}
+          stepTitle={step === 1 ? 'Agency & contact' : step === 2 ? 'Work order & billing' : 'Compliance & timeline'}
+        />
 
-          <div className="mt-5 grid gap-4 sm:grid-cols-2">
-            <div className="sm:col-span-2">
+        {step === 1 && (
+          <div className="rounded-xl border border-border bg-card p-5 shadow-xs space-y-4">
+            <Input
+              label="Company / Agency Name"
+              placeholder="e.g. Apex RCC Infrastructure Pvt Ltd"
+              value={draft.companyName}
+              onChange={(e) => setDraft((prev) => ({ ...prev, companyName: e.target.value }))}
+              error={show('companyName')}
+              required
+            />
+
+            <div className="grid gap-4 sm:grid-cols-2">
               <Input
-                label="Company / Agency Name"
-                placeholder="e.g. Apex RCC Infrastructure Pvt Ltd"
-                value={draft.companyName}
-                onChange={(e) => setDraft((prev) => ({ ...prev, companyName: e.target.value }))}
-                error={show('companyName')}
+                label="Contact Person / Proprietor"
+                placeholder="e.g. Suresh Patel"
+                value={draft.contactPerson}
+                onChange={(e) => setDraft((prev) => ({ ...prev, contactPerson: e.target.value }))}
+                error={show('contactPerson')}
                 required
               />
+
+              <Select
+                label="Category / Specialization"
+                value={draft.category}
+                onChange={(val) => setDraft((prev) => ({ ...prev, category: val as ContractorCategory }))}
+                options={categoryOptions}
+              />
+
+              <Input
+                label="Mobile Number"
+                placeholder="e.g. 9823011223"
+                value={draft.phone}
+                onChange={(e) =>
+                  setDraft((prev) => ({ ...prev, phone: e.target.value.replace(/\D/g, '').slice(0, 10) }))
+                }
+                error={show('phone')}
+                type="tel"
+                maxLength={10}
+                required
+              />
+
+              <Input
+                label="Email Address"
+                placeholder="e.g. contact@agency.com"
+                value={draft.email}
+                onChange={(e) => setDraft((prev) => ({ ...prev, email: e.target.value }))}
+                error={show('email')}
+                type="email"
+              />
             </div>
-
-            <Input
-              label="Contact Person / Proprietor"
-              placeholder="e.g. Suresh Patel"
-              value={draft.contactPerson}
-              onChange={(e) => setDraft((prev) => ({ ...prev, contactPerson: e.target.value }))}
-              error={show('contactPerson')}
-              required
-            />
-
-            <Select
-              label="Category / Specialization"
-              value={draft.category}
-              onChange={(val) => setDraft((prev) => ({ ...prev, category: val as ContractorCategory }))}
-              options={categoryOptions}
-            />
-
-            <Input
-              label="Mobile Number"
-              placeholder="e.g. 9823011223"
-              value={draft.phone}
-              onChange={(e) =>
-                setDraft((prev) => ({ ...prev, phone: e.target.value.replace(/\D/g, '').slice(0, 10) }))
-              }
-              error={show('phone')}
-              type="tel"
-              maxLength={10}
-              required
-            />
-
-            <Input
-              label="Email Address"
-              placeholder="e.g. contact@agency.com (Optional)"
-              value={draft.email}
-              onChange={(e) => setDraft((prev) => ({ ...prev, email: e.target.value }))}
-              error={show('email')}
-              type="email"
-            />
           </div>
-        </section>
+        )}
 
-        {/* Section 2: Deployment & Commercials */}
-        <section className="rounded-xl border border-border bg-card p-6 shadow-xs">
-          <h2 className="text-base font-semibold text-foreground">Work Order & Commercial Terms</h2>
-          <p className="mt-1 text-xs text-muted-foreground">
-            Assigned project site, agreed contract value, running bills paid, and payment schedule.
-          </p>
+        {step === 2 && (
+          <div className="rounded-xl border border-border bg-card p-5 shadow-xs space-y-4">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Select
+                label="Assigned Construction Project"
+                value={draft.projectId}
+                onChange={(val) => setDraft((prev) => ({ ...prev, projectId: val }))}
+                options={projectOptions}
+              />
 
-          <div className="mt-5 grid gap-4 sm:grid-cols-2">
-            <Select
-              label="Assigned Construction Project"
-              value={draft.projectId}
-              onChange={(val) => setDraft((prev) => ({ ...prev, projectId: val }))}
-              options={projectOptions}
-            />
+              <Input
+                label="Deployed Labor Strength"
+                placeholder="e.g. 25"
+                value={draft.laborStrength}
+                onChange={(e) => setDraft((prev) => ({ ...prev, laborStrength: e.target.value }))}
+                type="number"
+                min={1}
+              />
 
-            <Input
-              label="Deployed Labor Strength (Workers)"
-              placeholder="e.g. 25"
-              value={draft.laborStrength}
-              onChange={(e) => setDraft((prev) => ({ ...prev, laborStrength: e.target.value }))}
-              type="number"
-              min={1}
-            />
-
-            <div>
               <Input
                 label="Total Contract Value (₹)"
                 placeholder="e.g. 4500000"
@@ -306,14 +313,7 @@ export function ContractorForm() {
                 min={0}
                 required
               />
-              {numericContractValue > 0 && (
-                <p className="mt-1 text-xs font-medium text-primary">
-                  {formatInr(numericContractValue)}
-                </p>
-              )}
-            </div>
 
-            <div>
               <Input
                 label="Amount Paid to Date (₹)"
                 placeholder="e.g. 3200000"
@@ -323,141 +323,127 @@ export function ContractorForm() {
                 type="number"
                 min={0}
               />
-              {numericAmountPaid > 0 && (
-                <p className="mt-1 text-xs font-medium text-emerald-600 dark:text-emerald-400">
-                  Paid: {formatInr(numericAmountPaid)}
-                </p>
-              )}
             </div>
 
-            {/* Calculated Balance Preview Banner */}
-            <div className="sm:col-span-2 rounded-lg border border-border bg-muted/40 p-4">
-              <div className="flex flex-wrap items-center justify-between gap-4">
-                <div>
-                  <span className="text-xs uppercase tracking-wider text-muted-foreground font-semibold">
-                    Outstanding Balance Due
-                  </span>
-                  <div className="text-xl font-bold text-foreground">
-                    {formatInr(balanceDue)}
-                  </div>
-                </div>
-                <div className="text-xs text-muted-foreground">
-                  {numericContractValue > 0 ? (
-                    <span>
-                      {Math.round((numericAmountPaid / numericContractValue) * 100)}% Settled •{' '}
-                      {Math.round((balanceDue / numericContractValue) * 100)}% Pending
-                    </span>
-                  ) : (
-                    'Enter contract value to calculate billing ratio'
-                  )}
-                </div>
-              </div>
+            <div className="rounded-lg border border-border bg-muted/40 p-3 flex items-center justify-between text-xs">
+              <span className="text-muted-foreground font-medium">Outstanding Balance Due</span>
+              <span className="font-bold text-foreground">{formatInr(balanceDue)}</span>
             </div>
 
-            <div className="sm:col-span-2">
+            <Input
+              label="Payment Terms / Milestone Schedule"
+              placeholder="e.g. Running Account (RA) Bills"
+              value={draft.paymentTerms}
+              onChange={(e) => setDraft((prev) => ({ ...prev, paymentTerms: e.target.value }))}
+            />
+          </div>
+        )}
+
+        {step === 3 && (
+          <div className="rounded-xl border border-border bg-card p-5 shadow-xs space-y-4">
+            <div className="grid gap-4 sm:grid-cols-2">
               <Input
-                label="Payment Terms / Milestone Schedule"
-                placeholder="e.g. Running Account (RA) Bills - Bi-weekly with 5% retention"
-                value={draft.paymentTerms}
-                onChange={(e) => setDraft((prev) => ({ ...prev, paymentTerms: e.target.value }))}
+                label="GSTIN Number"
+                placeholder="e.g. 36AABCA1234F1Z5"
+                value={draft.gstin}
+                onChange={(e) => setDraft((prev) => ({ ...prev, gstin: e.target.value.toUpperCase() }))}
+                maxLength={15}
+              />
+
+              <Input
+                label="PAN Number"
+                placeholder="e.g. AABCA1234F"
+                value={draft.pan}
+                onChange={(e) => setDraft((prev) => ({ ...prev, pan: e.target.value.toUpperCase() }))}
+                error={show('pan')}
+                maxLength={10}
+              />
+
+              <Input
+                label="City / Hub"
+                placeholder="e.g. Hyderabad"
+                value={draft.city}
+                onChange={(e) => setDraft((prev) => ({ ...prev, city: e.target.value }))}
+              />
+
+              <Select
+                label="Contractor Status"
+                value={draft.status}
+                onChange={(val) => setDraft((prev) => ({ ...prev, status: val as ContractorStatus }))}
+                options={statusOptions}
+              />
+
+              <DateField
+                label="Contract Start Date"
+                value={draft.startDate}
+                onChange={(val) => setDraft((prev) => ({ ...prev, startDate: val }))}
+                error={show('startDate')}
+                required
+              />
+
+              <DateField
+                label="Target Completion Date"
+                value={draft.completionDate}
+                onChange={(val) => setDraft((prev) => ({ ...prev, completionDate: val }))}
               />
             </div>
+
+            <TextArea
+              label="Office / Workshop Address"
+              placeholder="Office suite, industrial estate, or yard address"
+              value={draft.address}
+              onChange={(e) => setDraft((prev) => ({ ...prev, address: e.target.value }))}
+              rows={2}
+            />
+
+            <TextArea
+              label="Scope of Work / Special Contract Notes"
+              placeholder="Mention specific packages..."
+              value={draft.notes}
+              onChange={(e) => setDraft((prev) => ({ ...prev, notes: e.target.value }))}
+              rows={2}
+            />
           </div>
-        </section>
+        )}
 
-        {/* Section 3: Compliance & Office Location */}
-        <section className="rounded-xl border border-border bg-card p-6 shadow-xs">
-          <h2 className="text-base font-semibold text-foreground">Compliance & Legal Information</h2>
-          <p className="mt-1 text-xs text-muted-foreground">
-            Tax IDs (GSTIN & PAN) for invoicing, and registered office / workshop address.
-          </p>
+        <div className="sticky bottom-0 z-20 -mx-4 -mb-4 mt-6 flex items-center gap-3 border-t border-border bg-card/95 px-4 py-3 backdrop-blur-md">
+          {step === 1 ? (
+            <button
+              type="button"
+              onClick={() => navigate('/contractors')}
+              className="flex-1 h-11 rounded-xl border border-border bg-card font-medium text-xs sm:text-sm text-foreground transition hover:bg-muted active:scale-95 cursor-pointer"
+            >
+              Cancel
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setStep((s) => (s === 3 ? 2 : 1))}
+              className="flex-1 h-11 rounded-xl border border-border bg-card font-medium text-xs sm:text-sm text-foreground transition hover:bg-muted active:scale-95 cursor-pointer"
+            >
+              Back
+            </button>
+          )}
 
-          <div className="mt-5 grid gap-4 sm:grid-cols-2">
-            <Input
-              label="GSTIN Number (15 Characters)"
-              placeholder="e.g. 36AABCA1234F1Z5"
-              value={draft.gstin}
-              onChange={(e) => setDraft((prev) => ({ ...prev, gstin: e.target.value.toUpperCase() }))}
-              maxLength={15}
-            />
-
-            <Input
-              label="PAN Number (10 Characters)"
-              placeholder="e.g. AABCA1234F"
-              value={draft.pan}
-              onChange={(e) => setDraft((prev) => ({ ...prev, pan: e.target.value.toUpperCase() }))}
-              error={show('pan')}
-              maxLength={10}
-            />
-
-            <Input
-              label="City / Hub"
-              placeholder="e.g. Hyderabad"
-              value={draft.city}
-              onChange={(e) => setDraft((prev) => ({ ...prev, city: e.target.value }))}
-            />
-
-            <Select
-              label="Contractor Status"
-              value={draft.status}
-              onChange={(val) => setDraft((prev) => ({ ...prev, status: val as ContractorStatus }))}
-              options={statusOptions}
-            />
-
-            <div className="sm:col-span-2">
-              <TextArea
-                label="Office / Workshop Address"
-                placeholder="Office suite, industrial estate, or yard address"
-                value={draft.address}
-                onChange={(e) => setDraft((prev) => ({ ...prev, address: e.target.value }))}
-                rows={2}
-              />
-            </div>
-          </div>
-        </section>
-
-        {/* Section 4: Timeline & Notes */}
-        <section className="rounded-xl border border-border bg-card p-6 shadow-xs">
-          <h2 className="text-base font-semibold text-foreground">Contract Timeline & Scope Notes</h2>
-          <p className="mt-1 text-xs text-muted-foreground">
-            Contract commencement date, targeted handover, and special terms.
-          </p>
-
-          <div className="mt-5 grid gap-4 sm:grid-cols-2">
-            <DateField
-              label="Contract Start Date"
-              value={draft.startDate}
-              onChange={(val) => setDraft((prev) => ({ ...prev, startDate: val }))}
-              error={show('startDate')}
-              required
-            />
-
-            <DateField
-              label="Target Completion Date"
-              value={draft.completionDate}
-              onChange={(val) => setDraft((prev) => ({ ...prev, completionDate: val }))}
-            />
-
-            <div className="sm:col-span-2">
-              <TextArea
-                label="Scope of Work / Special Contract Notes"
-                placeholder="Mention specific packages, e.g. Tower A & B RCC casting up to 14th slab, material supply clause, machinery included..."
-                value={draft.notes}
-                onChange={(e) => setDraft((prev) => ({ ...prev, notes: e.target.value }))}
-                rows={3}
-              />
-            </div>
-          </div>
-        </section>
-
-        {/* Action Buttons */}
-        <div className="flex items-center justify-end gap-3 pt-4 border-t border-border">
-          <Button type="button" variant="secondary" onClick={() => navigate('/contractors')}>
-            Cancel
-          </Button>
-          <Button type="button" onClick={save}>
-            {isEdit ? 'Update Contractor' : 'Register Contractor'}
-          </Button>
+          {step < 3 ? (
+            <button
+              type="button"
+              onClick={nextStep}
+              className="flex-2 h-11 flex items-center justify-center gap-2 rounded-xl bg-primary px-5 font-medium text-xs sm:text-sm text-primary-foreground shadow-xs transition hover:opacity-90 active:scale-95 cursor-pointer"
+            >
+              <span>Continue</span>
+              <ArrowRight size={16} />
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={save}
+              className="flex-2 h-11 flex items-center justify-center gap-2 rounded-xl bg-primary px-5 font-medium text-xs sm:text-sm text-primary-foreground shadow-xs transition hover:opacity-90 active:scale-95 cursor-pointer"
+            >
+              <span>{isEdit ? 'Update Contractor' : 'Register Contractor'}</span>
+              <Check size={16} />
+            </button>
+          )}
         </div>
       </div>
     </PageFrame>
