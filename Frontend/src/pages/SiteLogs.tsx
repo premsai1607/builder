@@ -17,32 +17,7 @@ export interface SiteLog {
   status: 'Draft' | 'Submitted' | 'Approved'
 }
 
-export const initialSiteLogs: SiteLog[] = [
-  {
-    id: 'log-001',
-    logCode: 'DPR-0104',
-    date: '2026-11-28',
-    projectName: 'Skyline Residency',
-    supervisor: 'Vikram Joshi',
-    weather: 'Sunny',
-    workersCount: 24,
-    workSummary: '4th floor slab shuttering completed. Steel binding for columns underway.',
-    issues: 'None. Ready for concrete pour tomorrow.',
-    status: 'Submitted',
-  },
-  {
-    id: 'log-002',
-    logCode: 'DPR-0103',
-    date: '2026-11-27',
-    projectName: 'Green Meadows Villa',
-    supervisor: 'Rajesh Mehra',
-    weather: 'Cloudy',
-    workersCount: 16,
-    workSummary: 'Brick masonry on ground floor unit 4 & 5. Electrical conduit laying initiated.',
-    issues: 'Cement delivery delayed by 2 hours in the morning.',
-    status: 'Approved',
-  },
-]
+export const initialSiteLogs: SiteLog[] = []
 
 export function SiteLogs() {
   const navigate = useNavigate()

@@ -19,50 +19,7 @@ export interface Machine {
   nextServiceDate: string
 }
 
-export const initialMachinery: Machine[] = [
-  {
-    id: 'mch-001',
-    assetCode: 'EQ-010',
-    name: 'JCB 3DX Super Backhoe Loader',
-    category: 'Earthmoving',
-    model: 'JCB 2024 EcoMax',
-    regNo: 'KA-05-MH-8812',
-    assignedProject: 'Skyline Residency',
-    operator: 'Ramesh Gowda',
-    status: 'Active On-Site',
-    fuelType: 'Diesel',
-    dailyRate: 8500,
-    nextServiceDate: '2026-12-15',
-  },
-  {
-    id: 'mch-002',
-    assetCode: 'EQ-011',
-    name: 'Schwing Stetter Transit Mixer 6m³',
-    category: 'Concrete Equipment',
-    model: 'AM 6 FHC',
-    regNo: 'KA-01-AB-4501',
-    assignedProject: 'Green Meadows Villa',
-    operator: 'Suresh Patil',
-    status: 'Active On-Site',
-    fuelType: 'Diesel',
-    dailyRate: 12000,
-    nextServiceDate: '2026-12-05',
-  },
-  {
-    id: 'mch-003',
-    assetCode: 'EQ-012',
-    name: 'Kirloskar 125 kVA Silent DG Set',
-    category: 'Power & Generator',
-    model: 'KG1-125WS',
-    regNo: 'ASSET-GEN-04',
-    assignedProject: 'Skyline Residency',
-    operator: 'Anand Kumar',
-    status: 'Available',
-    fuelType: 'Diesel',
-    dailyRate: 4500,
-    nextServiceDate: '2027-01-10',
-  },
-]
+export const initialMachinery: Machine[] = []
 
 export function Machinery() {
   const navigate = useNavigate()

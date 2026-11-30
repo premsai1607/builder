@@ -48,36 +48,16 @@ export function Dashboard() {
 
   const stats = query.data
   const projectList = Array.isArray(projects) ? projects : []
-  const activeCount = projectList.filter((project) => project.status === 'Active' || project.status === 'In Progress').length || 12
+  const activeCount = projectList.filter((project) => project.status === 'Active' || project.status === 'In Progress').length
   const tasks = stats.tasks ?? []
   const cashflow = stats.cashflow ?? []
 
   // Dynamic values based on bookings and data
-  const totalBookedValue = bookings?.reduce((sum, b) => sum + (Number(b.totalAmount) || 0), 0) || 12400000
-  const totalCollected = bookings?.reduce((sum, b) => sum + (Number(b.bookingAmount) || 0), 0) || 6852000
-  const pendingDues = Math.max(0, totalBookedValue - totalCollected) || 3240000
+  const totalBookedValue = bookings?.reduce((sum, b) => sum + (Number(b.totalAmount) || 0), 0) || 0
+  const totalCollected = bookings?.reduce((sum, b) => sum + (Number(b.bookingAmount) || 0), 0) || 0
+  const pendingDues = Math.max(0, totalBookedValue - totalCollected)
 
-  // Default demo bookings if list is short to match exact visual
-  const sampleBookings = (bookings && bookings.length > 0)
-    ? bookings.slice(0, 4)
-    : [
-        {
-          id: 'demo-1',
-          customerName: 'Rahul Verma',
-          unitNumber: 'A - 204',
-          projectName: 'Skyline Residency',
-          bookingAmount: 120000,
-          status: 'Confirmed'
-        },
-        {
-          id: 'demo-2',
-          customerName: 'Anita Reddy',
-          unitNumber: 'Plot 17',
-          projectName: 'Green Meadows',
-          bookingAmount: 500000,
-          status: 'Pending'
-        }
-      ]
+  const sampleBookings = bookings?.slice(0, 4) ?? []
 
   return (
     <PageFrame>
@@ -209,7 +189,7 @@ export function Dashboard() {
           </div>
           <div className="min-w-0">
             <p className="text-lg sm:text-xl font-semibold font-mono tabular-nums text-foreground leading-tight">
-              <CountUp value={stats.followUpsToday || 8} format={(v) => String(Math.round(v))} />
+              <CountUp value={stats.followUpsToday || 0} format={(v) => String(Math.round(v))} />
             </p>
             <p className="truncate text-xs text-muted-foreground font-normal">Follow-ups today</p>
           </div>
@@ -225,7 +205,7 @@ export function Dashboard() {
           </div>
           <div className="min-w-0">
             <p className="text-lg sm:text-xl font-semibold font-mono tabular-nums text-foreground leading-tight">
-              <CountUp value={stats.pendingPurchaseRequests || 5} format={(v) => String(Math.round(v))} />
+              <CountUp value={stats.pendingPurchaseRequests || 0} format={(v) => String(Math.round(v))} />
             </p>
             <p className="truncate text-xs text-muted-foreground font-normal">Purchase requests</p>
           </div>
@@ -241,7 +221,7 @@ export function Dashboard() {
           </div>
           <div className="min-w-0">
             <p className="text-lg sm:text-xl font-semibold font-mono tabular-nums text-foreground leading-tight">
-              {compactInr(stats.paymentsDueAmount || 420000)}
+              {compactInr(stats.paymentsDueAmount || 0)}
             </p>
             <p className="truncate text-xs text-muted-foreground font-normal">Payments due</p>
           </div>
@@ -258,7 +238,11 @@ export function Dashboard() {
         </div>
 
         <div className="space-y-2">
-          {sampleBookings.map((b, idx) => {
+          {sampleBookings.length === 0 ? (
+            <div className="rounded-xl border border-border bg-card p-6 text-center text-xs text-muted-foreground">
+              No recent bookings yet.
+            </div>
+          ) : sampleBookings.map((b, idx) => {
             const initial = b.customerName?.charAt(0).toUpperCase() || 'C'
             const isConfirmed = b.status === 'Confirmed' || b.status === 'Agreement Done'
 
