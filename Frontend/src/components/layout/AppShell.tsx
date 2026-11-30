@@ -55,9 +55,6 @@ function screenTitle(pathname: string) {
   if (pathname === '/site-logs/new') return { title: 'New site log', backTo: '/site-logs' }
   if (pathname.startsWith('/site-logs/')) return { title: 'Site log details', backTo: '/site-logs' }
   if (pathname === '/site-logs') return { title: 'Daily Site Logs' }
-  if (pathname === '/machinery/new') return { title: 'Add machinery', backTo: '/machinery' }
-  if (pathname.startsWith('/machinery/')) return { title: 'Machinery details', backTo: '/machinery' }
-  if (pathname === '/machinery') return { title: 'Machinery & Fleet' }
   if (pathname === '/attendance') return { title: 'Worker Attendance' }
   if (pathname === '/profile') return { title: 'Profile' }
   if (pathname === '/company-admins') return { title: 'Company Admins & Team' }

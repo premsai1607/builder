@@ -14,7 +14,6 @@ import {
   Truck,
   UserPlus,
   Users,
-  Wrench,
   X,
 } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
@@ -31,7 +30,6 @@ const quickActions = [
 
 const moduleLinks = [
   { label: 'Reports', to: '/reports', icon: BarChart3 },
-  { label: 'Machinery', to: '/machinery', icon: Wrench },
   { label: 'Items & Stock', to: '/items', icon: Package },
   { label: 'Purchase Req', to: '/purchase-requests', icon: ClipboardList },
   { label: 'Stock In', to: '/stock-entries', icon: Package },

@@ -18,7 +18,6 @@ import {
   Truck,
   UserPlus,
   Users,
-  Wrench,
   X,
 } from 'lucide-react'
 import { NavLink, useLocation } from 'react-router-dom'
@@ -78,7 +77,6 @@ const sections: DrawerSection[] = [
     items: [
       { label: 'Daily Site Logs', to: '/site-logs', icon: ClipboardCheck },
       { label: 'Worker Attendance', to: '/attendance', icon: CalendarCheck2 },
-      { label: 'Machinery & Fleet', to: '/machinery', icon: Wrench },
     ],
   },
   {
