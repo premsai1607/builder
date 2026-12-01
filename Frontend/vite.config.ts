@@ -20,7 +20,7 @@ export default defineConfig({
     alias: {
       '@': path.resolve(root, 'src'),
     },
-    dedupe: ['react', 'react-dom'],
+    dedupe: ['react', 'react-dom', 'react-router', 'react-router-dom'],
   },
   build: {
     rolldownOptions: {
@@ -30,7 +30,9 @@ export default defineConfig({
           if (
             normalized.includes('/node_modules/react/') ||
             normalized.includes('/node_modules/react-dom/') ||
-            normalized.includes('/node_modules/scheduler/')
+            normalized.includes('/node_modules/scheduler/') ||
+            normalized.includes('/node_modules/react-router/') ||
+            normalized.includes('/node_modules/react-router-dom/')
           ) {
             return 'react-vendor'
           }
