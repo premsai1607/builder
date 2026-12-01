@@ -20,7 +20,14 @@ export default defineConfig({
     alias: {
       '@': path.resolve(root, 'src'),
     },
-    dedupe: ['react', 'react-dom', 'react-router', 'react-router-dom'],
+    dedupe: [
+      'react',
+      'react-dom',
+      'react-router',
+      'react-router-dom',
+      '@tanstack/react-query',
+      '@tanstack/query-core',
+    ],
   },
   build: {
     rolldownOptions: {
@@ -32,7 +39,9 @@ export default defineConfig({
             normalized.includes('/node_modules/react-dom/') ||
             normalized.includes('/node_modules/scheduler/') ||
             normalized.includes('/node_modules/react-router/') ||
-            normalized.includes('/node_modules/react-router-dom/')
+            normalized.includes('/node_modules/react-router-dom/') ||
+            normalized.includes('/node_modules/@tanstack/react-query/') ||
+            normalized.includes('/node_modules/@tanstack/query-core/')
           ) {
             return 'react-vendor'
           }
