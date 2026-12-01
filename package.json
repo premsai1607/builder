@@ -5,8 +5,7 @@
   "main": "app.js",
   "scripts": {
     "start": "node Backend/index.js",
-    "build": "npm run build --prefix Frontend",
-    "install:all": "npm install --prefix Backend && npm install --prefix Frontend --include=dev",
-    "postinstall": "npm install --prefix Backend && npm install --prefix Frontend --include=dev && npm run build --prefix Frontend"
+    "build": "node Frontend/node_modules/vite/bin/vite.js build Frontend",
+    "postinstall": "node scripts/setup.mjs"
   }
 }

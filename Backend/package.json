@@ -15,7 +15,7 @@
     "db:clean": "node src/scripts/cleanDatabase.js",
     "migrate:tenants": "node src/scripts/migrateAllTenants.js",
     "test": "node src/scripts/testTenantFlow.js",
-    "postinstall": "npm run prisma:generate"
+    "postinstall": "node ./node_modules/prisma/build/index.js generate --schema=./prisma/schema.prisma"
   },
   "dependencies": {
     "@prisma/client": "^5.22.0",
