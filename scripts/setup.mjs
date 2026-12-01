@@ -43,4 +43,13 @@ execFileSync(nodeBin, ['./node_modules/vite/bin/vite.js', 'build'], {
   stdio: 'inherit',
 });
 
+// Copy Frontend/dist/assets to root/assets so IIS static file handler serves them directly
+const distAssets = path.join(frontendDir, 'dist', 'assets');
+const rootAssets = path.join(rootDir, 'assets');
+if (fs.existsSync(distAssets)) {
+  fs.rmSync(rootAssets, { recursive: true, force: true });
+  fs.cpSync(distAssets, rootAssets, { recursive: true });
+  console.log('[Setup] Synced Frontend/dist/assets -> ./assets for IIS.');
+}
+
 console.log('[Setup] Complete.');
