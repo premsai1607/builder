@@ -2,7 +2,7 @@
   "name": "buildpro",
   "version": "1.0.0",
   "private": true,
-  "main": "server.cjs",
+  "main": "app.js",
   "scripts": {
     "start": "node Backend/index.js",
     "build": "npm run build --prefix Frontend",
