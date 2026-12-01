@@ -6,7 +6,7 @@
   "scripts": {
     "start": "node Backend/index.js",
     "build": "npm run build --prefix Frontend",
-    "install:all": "npm install --prefix Backend && npm install --prefix Frontend",
-    "postinstall": "npm install --prefix Backend && npm install --prefix Frontend && npm run build --prefix Frontend"
+    "install:all": "npm install --prefix Backend && npm install --prefix Frontend --include=dev",
+    "postinstall": "npm install --prefix Backend && npm install --prefix Frontend --include=dev && npm run build --prefix Frontend"
   }
 }
