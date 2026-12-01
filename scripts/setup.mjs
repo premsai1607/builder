@@ -24,15 +24,41 @@ function runNpm(args, cwd) {
   }
 }
 
-console.log('[Setup] Installing Backend dependencies...');
-runNpm(['install', '--no-audit', '--no-fund'], backendDir);
-
-console.log('[Setup] Generating Prisma Client...');
-execFileSync(
-  nodeBin,
-  ['./node_modules/prisma/build/index.js', 'generate', '--schema=./prisma/schema.prisma'],
-  { cwd: backendDir, stdio: 'inherit' }
+const prismaDll = path.join(
+  backendDir,
+  'node_modules',
+  '.prisma',
+  'client',
+  'query_engine-windows.dll.node'
 );
+const prismaAlreadyGenerated = fs.existsSync(prismaDll);
+
+console.log('[Setup] Installing Backend dependencies...');
+// Skip Backend postinstall if Prisma DLL already exists (it may be locked by running IISNode process)
+const backendInstallArgs = prismaAlreadyGenerated
+  ? ['install', '--ignore-scripts', '--no-audit', '--no-fund']
+  : ['install', '--no-audit', '--no-fund'];
+runNpm(backendInstallArgs, backendDir);
+
+if (!prismaAlreadyGenerated) {
+  console.log('[Setup] Generating Prisma Client...');
+  execFileSync(
+    nodeBin,
+    ['./node_modules/prisma/build/index.js', 'generate', '--schema=./prisma/schema.prisma'],
+    { cwd: backendDir, stdio: 'inherit' }
+  );
+} else {
+  try {
+    console.log('[Setup] Updating Prisma Client...');
+    execFileSync(
+      nodeBin,
+      ['./node_modules/prisma/build/index.js', 'generate', '--schema=./prisma/schema.prisma'],
+      { cwd: backendDir, stdio: 'inherit' }
+    );
+  } catch {
+    console.log('[Setup] Prisma DLL is locked by running app — keeping existing Prisma Client.');
+  }
+}
 
 console.log('[Setup] Installing Frontend dependencies...');
 runNpm(['install', '--include=dev', '--no-audit', '--no-fund'], frontendDir);
