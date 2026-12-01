@@ -1,6 +1,9 @@
-const API_BASE = typeof window !== 'undefined' && window.location.hostname
-  ? `http://${window.location.hostname}:5000`
-  : 'http://localhost:5000';
+const API_BASE = import.meta.env.VITE_API_URL
+  || (import.meta.env.PROD
+    ? ''
+    : (typeof window !== 'undefined' && window.location.hostname
+      ? `http://${window.location.hostname}:5000`
+      : 'http://localhost:5000'));
 
 function getAuthHeader(): Record<string, string> {
   const token = localStorage.getItem('superadmin.token') || sessionStorage.getItem('superadmin.token');
