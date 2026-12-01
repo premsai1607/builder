@@ -69,8 +69,9 @@ execFileSync(nodeBin, ['./node_modules/vite/bin/vite.js', 'build'], {
   stdio: 'inherit',
 });
 
-// Copy Frontend/dist/assets to ./assets and ./public/assets so IIS static file handler serves them directly
-const distAssets = path.join(frontendDir, 'dist', 'assets');
+// Copy Frontend/dist static files (assets, favicon.svg, etc.) to ./ and ./public/ so IIS static file handler serves them directly
+const distDir = path.join(frontendDir, 'dist');
+const distAssets = path.join(distDir, 'assets');
 const rootAssets = path.join(rootDir, 'assets');
 const publicAssets = path.join(rootDir, 'public', 'assets');
 if (fs.existsSync(distAssets)) {
@@ -79,6 +80,15 @@ if (fs.existsSync(distAssets)) {
   fs.rmSync(publicAssets, { recursive: true, force: true });
   fs.cpSync(distAssets, publicAssets, { recursive: true });
   console.log('[Setup] Synced Frontend/dist/assets -> ./assets and ./public/assets for IIS.');
+}
+for (const entry of fs.existsSync(distDir) ? fs.readdirSync(distDir) : []) {
+  if (entry === 'index.html' || entry === 'assets') continue;
+  const srcPath = path.join(distDir, entry);
+  if (fs.statSync(srcPath).isFile()) {
+    fs.copyFileSync(srcPath, path.join(rootDir, entry));
+    fs.mkdirSync(path.join(rootDir, 'public'), { recursive: true });
+    fs.copyFileSync(srcPath, path.join(rootDir, 'public', entry));
+  }
 }
 
 console.log('[Setup] Complete.');

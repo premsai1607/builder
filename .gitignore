@@ -2,6 +2,9 @@ node_modules
 dist
 assets/
 public/
+favicon.svg
+icons.svg
+_redirects
 dist-ssr
 .env
 .env.*
