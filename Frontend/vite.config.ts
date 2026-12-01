@@ -20,5 +20,22 @@ export default defineConfig({
     alias: {
       '@': path.resolve(root, 'src'),
     },
+    dedupe: ['react', 'react-dom'],
+  },
+  build: {
+    rolldownOptions: {
+      output: {
+        manualChunks(id) {
+          const normalized = id.replace(/\\/g, '/')
+          if (
+            normalized.includes('/node_modules/react/') ||
+            normalized.includes('/node_modules/react-dom/') ||
+            normalized.includes('/node_modules/scheduler/')
+          ) {
+            return 'react-vendor'
+          }
+        },
+      },
+    },
   },
 })
