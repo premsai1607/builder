@@ -5,9 +5,11 @@ import { Button } from '@/components/ui/button'
 import { ErrorState, PageFrame } from '@/components/ui/empty-state'
 import { DateField, Input, MoneyField, TextArea } from '@/components/ui/input'
 import { Select } from '@/components/ui/select'
+import { useAuth } from '@/context/AuthContext'
 import { useData } from '@/context/DataContext'
 import { formatNumber, parseDigits } from '@/lib/format'
 import { cn } from '@/lib/utils'
+import { tenantApi } from '@/services/tenantApi'
 import type { ProjectStatus, ProjectType } from '@/types'
 
 type Draft = {
@@ -38,20 +40,77 @@ export function ProjectForm() {
   const { id } = useParams()
   const isNew = !id
   const navigate = useNavigate()
+  const { isTenantUser, tenantSlug, tenantToken } = useAuth()
   const { projects, amenities, addAmenity, addProject, updateProject } = useData()
-  const existing = projects.find((project) => project.id === id)
+  const existing = isTenantUser ? undefined : projects.find((project) => project.id === id)
   const [draft, setDraft] = useState<Draft>(() => (existing ? toDraft(existing) : emptyDraft))
   const [touched, setTouched] = useState(false)
+  const [saving, setSaving] = useState(false)
+  const [loadingProject, setLoadingProject] = useState(Boolean(!isNew && isTenantUser))
+  const [loadError, setLoadError] = useState(false)
   const [adding, setAdding] = useState(false)
   const [amenityDraft, setAmenityDraft] = useState('')
 
   useEffect(() => {
+    if (isNew) {
+      setDraft(emptyDraft)
+      setTouched(false)
+      setLoadingProject(false)
+      setLoadError(false)
+      return
+    }
+    if (isTenantUser) {
+      if (!id || !tenantSlug || !tenantToken) return
+      let cancelled = false
+      setLoadingProject(true)
+      setLoadError(false)
+      tenantApi
+        .getProject(tenantSlug, tenantToken, id)
+        .then((item) => {
+          if (cancelled) return
+          setDraft(
+            toDraft({
+              type: item.projectType?.toLowerCase().includes('internal') ? 'internal' : 'client',
+              name: item.name,
+              about: item.about || '',
+              status: (item.status as ProjectStatus) || 'Pending',
+              expectedBudget: Number(item.budget) || 0,
+              pricePerSqft: Number(item.pricePerSqFt) || 0,
+              startDate: item.startDate ? item.startDate.slice(0, 10) : '',
+              address: item.address || '',
+              amenities: item.amenities
+                ? item.amenities.split(',').map((s) => s.trim()).filter(Boolean)
+                : [],
+            })
+          )
+          setTouched(false)
+        })
+        .catch(() => {
+          if (!cancelled) setLoadError(true)
+        })
+        .finally(() => {
+          if (!cancelled) setLoadingProject(false)
+        })
+      return () => {
+        cancelled = true
+      }
+    }
     const match = projects.find((project) => project.id === id)
     setDraft(match ? toDraft(match) : emptyDraft)
     setTouched(false)
-  }, [id, projects])
+  }, [id, isNew, isTenantUser, tenantSlug, tenantToken, projects])
 
-  if (!isNew && !existing) {
+  if (!isNew && loadingProject) {
+    return (
+      <PageFrame>
+        <div className="rounded-xl bg-card p-6 border border-border shadow-card text-sm text-muted-foreground">
+          Loading project...
+        </div>
+      </PageFrame>
+    )
+  }
+
+  if (!isNew && (isTenantUser ? loadError : !existing)) {
     return (
       <PageFrame>
         <ErrorState title="Project not found" description="This project is not in the workspace." onRetry={() => navigate('/projects')} />
@@ -72,9 +131,38 @@ export function ProjectForm() {
   }
   const show = (field: keyof typeof errors) => (touched ? errors[field] : null)
 
-  function save() {
+  async function save() {
     setTouched(true)
     if (Object.values(errors).some(Boolean) || !draft.status) return
+    if (isTenantUser) {
+      setSaving(true)
+      try {
+        const apiPayload = {
+          projectType: (draft.type === 'internal' ? 'Internal Project' : 'Client Project') as 'Internal Project' | 'Client Project',
+          name: draft.name.trim(),
+          about: draft.about.trim(),
+          status: draft.status,
+          budget: budgetValue,
+          pricePerSqFt: priceValue,
+          startDate: draft.startDate,
+          address: draft.address.trim(),
+          amenities: draft.amenities.join(', ') || undefined,
+        }
+        if (id) {
+          await tenantApi.updateProject(tenantSlug ?? undefined, tenantToken ?? undefined, id, apiPayload)
+          toast.success('Project updated')
+        } else {
+          await tenantApi.createProject(tenantSlug ?? undefined, tenantToken ?? undefined, apiPayload)
+          toast.success('Project saved')
+        }
+        navigate('/projects')
+      } catch (err: any) {
+        toast.error(err.message || 'Failed to save project')
+      } finally {
+        setSaving(false)
+      }
+      return
+    }
     const payload = {
       type: draft.type,
       name: draft.name.trim(),
@@ -104,7 +192,7 @@ export function ProjectForm() {
   return (
     <PageFrame>
       <div className="rounded-xl bg-card p-4 border border-border shadow-card sm:p-6">
-        <h1 className="text-xl font-semibold">{existing ? 'Edit project' : 'New project'}</h1>
+        <h1 className="text-xl font-semibold">{isNew ? 'New project' : 'Edit project'}</h1>
         <p className="mt-1 text-sm text-muted-foreground">Amenities are optional. Everything else is needed before the project can be saved.</p>
         <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2">
           <fieldset className="md:col-span-2">
@@ -183,8 +271,8 @@ export function ProjectForm() {
           <Button variant="secondary" onClick={() => navigate('/projects')}>
             Cancel
           </Button>
-          <Button className="flex-1" onClick={save}>
-            Save project
+          <Button className="flex-1" onClick={save} disabled={saving}>
+            {saving ? 'Saving...' : 'Save project'}
           </Button>
         </div>
       </div>

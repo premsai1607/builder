@@ -5,6 +5,11 @@ const API_BASE = import.meta.env.VITE_API_URL
       ? `http://${window.location.hostname}:5000`
       : 'http://localhost:5000'));
 
+function buildApiUrl(path: string): URL {
+  const base = API_BASE || (typeof window !== 'undefined' ? window.location.origin : 'http://localhost:5000');
+  return new URL(path, base);
+}
+
 export interface TenantUser {
   id: string;
   email: string;
@@ -240,7 +245,7 @@ export const tenantApi = {
    * List all admins and users belonging to this company (from isolated database)
    */
   async listUsers(slug?: string, token?: string, params: { search?: string; role?: string } = {}) {
-    const url = new URL(`${API_BASE}/api/v1/tenant/users`);
+    const url = buildApiUrl('/api/v1/tenant/users');
     if (params.search) url.searchParams.set('search', params.search);
     if (params.role) url.searchParams.set('role', params.role);
 
@@ -292,7 +297,7 @@ export const tenantApi = {
   // EMPLOYEES (Staff Reg - Exact image inputs)
   // ==========================================
   async listEmployees(slug?: string, token?: string, params: { search?: string } = {}) {
-    const url = new URL(`${API_BASE}/api/v1/tenant/employees`);
+    const url = buildApiUrl('/api/v1/tenant/employees');
     if (params.search) url.searchParams.set('search', params.search);
 
     const res = await fetch(url.toString(), {
@@ -328,7 +333,7 @@ export const tenantApi = {
   // CUSTOMERS (Exact image inputs)
   // ==========================================
   async listCustomers(slug?: string, token?: string, params: { search?: string } = {}) {
-    const url = new URL(`${API_BASE}/api/v1/tenant/customers`);
+    const url = buildApiUrl('/api/v1/tenant/customers');
     if (params.search) url.searchParams.set('search', params.search);
 
     const res = await fetch(url.toString(), {
@@ -364,7 +369,7 @@ export const tenantApi = {
   // PROJECTS (Exact image inputs)
   // ==========================================
   async listProjects(slug?: string, token?: string, params: { status?: string } = {}) {
-    const url = new URL(`${API_BASE}/api/v1/tenant/projects`);
+    const url = buildApiUrl('/api/v1/tenant/projects');
     if (params.status) url.searchParams.set('status', params.status);
 
     const res = await fetch(url.toString(), {
@@ -375,6 +380,15 @@ export const tenantApi = {
     return (data.data?.projects || []) as ProjectPayload[];
   },
 
+  async getProject(slug: string | undefined, token: string | undefined, id: string) {
+    const res = await fetch(`${API_BASE}/api/v1/tenant/projects/${id}`, {
+      headers: getTenantHeaders(slug, token)
+    });
+    const data = await res.json().catch(() => null);
+    if (!res.ok) throw new Error(data?.error?.message || 'Failed to load project');
+    return data.data.project as ProjectPayload;
+  },
+
   async createProject(slug: string | undefined, token: string | undefined, payload: ProjectPayload) {
     const res = await fetch(`${API_BASE}/api/v1/tenant/projects`, {
       method: 'POST',
@@ -383,6 +397,17 @@ export const tenantApi = {
     });
     const data = await res.json().catch(() => null);
     if (!res.ok) throw new Error(data?.error?.message || 'Failed to create project in company database');
+    return data.data.project as ProjectPayload;
+  },
+
+  async updateProject(slug: string | undefined, token: string | undefined, id: string, payload: Partial<ProjectPayload>) {
+    const res = await fetch(`${API_BASE}/api/v1/tenant/projects/${id}`, {
+      method: 'PATCH',
+      headers: getTenantHeaders(slug, token),
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json().catch(() => null);
+    if (!res.ok) throw new Error(data?.error?.message || 'Failed to update project in company database');
     return data.data.project as ProjectPayload;
   },
 
@@ -400,7 +425,7 @@ export const tenantApi = {
   // PROJECT ASSIGNMENTS (Exact Image 1 Inputs)
   // ==========================================
   async listAssignments(slug?: string, token?: string, params: { projectId?: string; employeeId?: string; status?: string } = {}) {
-    const url = new URL(`${API_BASE}/api/v1/tenant/assignments`);
+    const url = buildApiUrl('/api/v1/tenant/assignments');
     if (params.projectId) url.searchParams.set('projectId', params.projectId);
     if (params.employeeId) url.searchParams.set('employeeId', params.employeeId);
     if (params.status) url.searchParams.set('status', params.status);
@@ -449,7 +474,7 @@ export const tenantApi = {
   // SUPPLIERS (Exact Image 2 Inputs)
   // ==========================================
   async listSuppliers(slug?: string, token?: string, params: { search?: string; status?: string } = {}) {
-    const url = new URL(`${API_BASE}/api/v1/tenant/suppliers`);
+    const url = buildApiUrl('/api/v1/tenant/suppliers');
     if (params.search) url.searchParams.set('search', params.search);
     if (params.status) url.searchParams.set('status', params.status);
 
@@ -497,7 +522,7 @@ export const tenantApi = {
   // CONTRACTORS (Exact Image 3 Inputs)
   // ==========================================
   async listContractors(slug?: string, token?: string, params: { search?: string; status?: string } = {}) {
-    const url = new URL(`${API_BASE}/api/v1/tenant/contractors`);
+    const url = buildApiUrl('/api/v1/tenant/contractors');
     if (params.search) url.searchParams.set('search', params.search);
     if (params.status) url.searchParams.set('status', params.status);
 
@@ -545,7 +570,7 @@ export const tenantApi = {
   // ITEMS (Exact Image 4 Inputs)
   // ==========================================
   async listItems(slug?: string, token?: string, params: { search?: string; stockUnit?: string } = {}) {
-    const url = new URL(`${API_BASE}/api/v1/tenant/items`);
+    const url = buildApiUrl('/api/v1/tenant/items');
     if (params.search) url.searchParams.set('search', params.search);
     if (params.stockUnit) url.searchParams.set('stockUnit', params.stockUnit);
 

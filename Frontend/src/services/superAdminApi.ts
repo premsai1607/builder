@@ -5,6 +5,11 @@ const API_BASE = import.meta.env.VITE_API_URL
       ? `http://${window.location.hostname}:5000`
       : 'http://localhost:5000'));
 
+function buildApiUrl(path: string): URL {
+  const base = API_BASE || (typeof window !== 'undefined' ? window.location.origin : 'http://localhost:5000');
+  return new URL(path, base);
+}
+
 function getAuthHeader(): Record<string, string> {
   const token = localStorage.getItem('superadmin.token') || sessionStorage.getItem('superadmin.token');
   return token ? { Authorization: `Bearer ${token}` } : {};
@@ -151,7 +156,7 @@ export const superAdminApi = {
   },
 
   async listCompanies(params: { page?: number; limit?: number; search?: string; status?: string } = {}) {
-    const url = new URL(`${API_BASE}/api/v1/master/companies`);
+    const url = buildApiUrl('/api/v1/master/companies');
     if (params.page) url.searchParams.set('page', String(params.page));
     if (params.limit) url.searchParams.set('limit', String(params.limit));
     if (params.search) url.searchParams.set('search', params.search);
@@ -211,7 +216,7 @@ export const superAdminApi = {
 
   // ---------------- Super Admin Users CRUD ----------------
   async listAdmins(params: { page?: number; limit?: number; search?: string; role?: string; isActive?: boolean } = {}) {
-    const url = new URL(`${API_BASE}/api/v1/master/admins`);
+    const url = buildApiUrl('/api/v1/master/admins');
     if (params.page) url.searchParams.set('page', String(params.page));
     if (params.limit) url.searchParams.set('limit', String(params.limit));
     if (params.search) url.searchParams.set('search', params.search);
@@ -306,7 +311,7 @@ export const superAdminApi = {
   },
 
   async listAuditLogs(params: { page?: number; limit?: number; action?: string } = {}) {
-    const url = new URL(`${API_BASE}/api/v1/master/audit-logs`);
+    const url = buildApiUrl('/api/v1/master/audit-logs');
     if (params.page) url.searchParams.set('page', String(params.page));
     if (params.limit) url.searchParams.set('limit', String(params.limit));
     if (params.action) url.searchParams.set('action', params.action);
