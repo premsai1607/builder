@@ -308,6 +308,15 @@ export const tenantApi = {
     return (data.data?.items || []) as EmployeePayload[];
   },
 
+  async getEmployee(slug: string | undefined, token: string | undefined, id: string) {
+    const res = await fetch(`${API_BASE}/api/v1/tenant/employees/${id}`, {
+      headers: getTenantHeaders(slug, token)
+    });
+    const data = await res.json().catch(() => null);
+    if (!res.ok) throw new Error(data?.error?.message || 'Failed to load employee');
+    return data.data.employee as EmployeePayload;
+  },
+
   async createEmployee(slug: string | undefined, token: string | undefined, payload: EmployeePayload) {
     const res = await fetch(`${API_BASE}/api/v1/tenant/employees`, {
       method: 'POST',
@@ -342,6 +351,15 @@ export const tenantApi = {
     const data = await res.json().catch(() => null);
     if (!res.ok) throw new Error(data?.error?.message || 'Failed to load customers');
     return (data.data?.items || []) as CustomerPayload[];
+  },
+
+  async getCustomer(slug: string | undefined, token: string | undefined, id: string) {
+    const res = await fetch(`${API_BASE}/api/v1/tenant/customers/${id}`, {
+      headers: getTenantHeaders(slug, token)
+    });
+    const data = await res.json().catch(() => null);
+    if (!res.ok) throw new Error(data?.error?.message || 'Failed to load customer');
+    return data.data.customer as CustomerPayload;
   },
 
   async createCustomer(slug: string | undefined, token: string | undefined, payload: CustomerPayload) {
@@ -486,6 +504,15 @@ export const tenantApi = {
     return (data.data?.items || []) as SupplierPayload[];
   },
 
+  async getSupplier(slug: string | undefined, token: string | undefined, id: string) {
+    const res = await fetch(`${API_BASE}/api/v1/tenant/suppliers/${id}`, {
+      headers: getTenantHeaders(slug, token)
+    });
+    const data = await res.json().catch(() => null);
+    if (!res.ok) throw new Error(data?.error?.message || 'Failed to load supplier');
+    return data.data.supplier as SupplierPayload;
+  },
+
   async createSupplier(slug: string | undefined, token: string | undefined, payload: SupplierPayload) {
     const res = await fetch(`${API_BASE}/api/v1/tenant/suppliers`, {
       method: 'POST',
@@ -534,6 +561,15 @@ export const tenantApi = {
     return (data.data?.items || []) as ContractorPayload[];
   },
 
+  async getContractor(slug: string | undefined, token: string | undefined, id: string) {
+    const res = await fetch(`${API_BASE}/api/v1/tenant/contractors/${id}`, {
+      headers: getTenantHeaders(slug, token)
+    });
+    const data = await res.json().catch(() => null);
+    if (!res.ok) throw new Error(data?.error?.message || 'Failed to load contractor');
+    return data.data.contractor as ContractorPayload;
+  },
+
   async createContractor(slug: string | undefined, token: string | undefined, payload: ContractorPayload) {
     const res = await fetch(`${API_BASE}/api/v1/tenant/contractors`, {
       method: 'POST',
@@ -580,6 +616,15 @@ export const tenantApi = {
     const data = await res.json().catch(() => null);
     if (!res.ok) throw new Error(data?.error?.message || 'Failed to load items');
     return (data.data?.items || []) as ItemPayload[];
+  },
+
+  async getItem(slug: string | undefined, token: string | undefined, id: string) {
+    const res = await fetch(`${API_BASE}/api/v1/tenant/items/${id}`, {
+      headers: getTenantHeaders(slug, token)
+    });
+    const data = await res.json().catch(() => null);
+    if (!res.ok) throw new Error(data?.error?.message || 'Failed to load item');
+    return data.data.item as ItemPayload;
   },
 
   async createItem(slug: string | undefined, token: string | undefined, payload: ItemPayload) {

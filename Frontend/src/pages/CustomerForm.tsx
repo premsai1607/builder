@@ -5,9 +5,11 @@ import { toast } from 'sonner'
 import { ErrorState, PageFrame } from '@/components/ui/empty-state'
 import { DateField, Input, PhoneField, StepProgress, TextArea } from '@/components/ui/input'
 import { Select } from '@/components/ui/select'
+import { useAuth } from '@/context/AuthContext'
 import { useData } from '@/context/DataContext'
 import { peekCustomerCode } from '@/lib/db'
 import { isEmailValid, isPhoneValid } from '@/lib/validation'
+import { tenantApi } from '@/services/tenantApi'
 import type { Customer, CustomerStatus, FollowUpType } from '@/types'
 
 type Draft = {
@@ -67,11 +69,14 @@ export function CustomerForm() {
   const { id } = useParams()
   const isNew = !id
   const navigate = useNavigate()
+  const { isTenantUser, tenantSlug, tenantToken } = useAuth()
   const { customers, addCustomer, updateCustomer, addFollowUp } = useData()
-  const existing = customers.find((c) => c.id === id)
+  const existing = isTenantUser ? undefined : customers.find((c) => c.id === id)
   const [draft, setDraft] = useState<Draft>(() => (existing ? toDraft(existing) : emptyDraft))
   const [touched, setTouched] = useState(false)
   const [step, setStep] = useState<1 | 2 | 3>(1)
+  const [loadingRecord, setLoadingRecord] = useState(Boolean(!isNew && isTenantUser))
+  const [loadError, setLoadError] = useState(false)
 
   // Follow-up scheduling state
   const [scheduleFollowUp, setScheduleFollowUp] = useState(isNew)
@@ -82,12 +87,61 @@ export function CustomerForm() {
   const [followUpNextAction, setFollowUpNextAction] = useState('')
 
   useEffect(() => {
+    if (isNew) {
+      setDraft(emptyDraft)
+      setTouched(false)
+      setLoadingRecord(false)
+      setLoadError(false)
+      return
+    }
+    if (isTenantUser) {
+      if (!id || !tenantSlug || !tenantToken) return
+      let cancelled = false
+      setLoadingRecord(true)
+      setLoadError(false)
+      tenantApi
+        .getCustomer(tenantSlug, tenantToken, id)
+        .then((item) => {
+          if (cancelled) return
+          setDraft({
+            name: item.name || '',
+            email: item.email || '',
+            phone: item.phone || '',
+            address: item.address || '',
+            city: item.city || 'Hyderabad',
+            referredBy: item.referredBy || '',
+            referredPhone: item.referredPhone || '',
+            additionalNotes: item.additionalNotes || '',
+            status: emptyDraft.status,
+          })
+          setTouched(false)
+        })
+        .catch(() => {
+          if (!cancelled) setLoadError(true)
+        })
+        .finally(() => {
+          if (!cancelled) setLoadingRecord(false)
+        })
+      return () => {
+        cancelled = true
+      }
+    }
     const match = customers.find((c) => c.id === id)
     setDraft(match ? toDraft(match) : emptyDraft)
     setTouched(false)
-  }, [id, customers])
+  }, [id, isNew, isTenantUser, tenantSlug, tenantToken, customers])
 
-  if (!isNew && !existing) {
+  if (!isNew && loadingRecord) {
+    return (
+      <PageFrame>
+        <div className="rounded-xl bg-card p-6 border border-border shadow-card text-sm text-muted-foreground">
+          Loading customer...
+        </div>
+      </PageFrame>
+    )
+  }
+
+  if (!isNew && (isTenantUser ? loadError : !existing)) {
     return (
       <PageFrame>
         <ErrorState
@@ -117,9 +171,34 @@ export function CustomerForm() {
 
   const show = (field: keyof typeof errors) => (touched ? errors[field] : null)
 
-  function save() {
+  async function save() {
     setTouched(true)
     if (Object.values(errors).some(Boolean)) return
+
+    if (isTenantUser) {
+      if (!isNew) {
+        toast.info('Customer editing is not supported by the server API yet.')
+        navigate('/customers')
+        return
+      }
+      try {
+        await tenantApi.createCustomer(tenantSlug ?? undefined, tenantToken ?? undefined, {
+          name: draft.name.trim(),
+          email: draft.email.trim(),
+          phone: draft.phone.trim(),
+          address: draft.address.trim(),
+          city: draft.city.trim(),
+          referredBy: draft.referredBy.trim(),
+          referredPhone: draft.referredPhone.trim(),
+          additionalNotes: draft.additionalNotes.trim(),
+        })
+        toast.success('Customer added successfully')
+        navigate('/customers')
+      } catch (err: any) {
+        toast.error(err.message || 'Failed to add customer')
+      }
+      return
+    }
 
     const payload = {
       name: draft.name.trim(),

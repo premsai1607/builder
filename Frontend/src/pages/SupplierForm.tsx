@@ -1,14 +1,16 @@
 import { ArrowLeft, ArrowRight, Check } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import { ErrorState, PageFrame } from '@/components/ui/empty-state'
 import { Input, StepProgress, TextArea } from '@/components/ui/input'
 import { Select } from '@/components/ui/select'
+import { useAuth } from '@/context/AuthContext'
 import { useData } from '@/context/DataContext'
 import { peekSupplierCode } from '@/lib/db'
 import { formatInr } from '@/lib/format'
 import { isEmailValid, isPanValid, isPhoneValid } from '@/lib/validation'
+import { tenantApi } from '@/services/tenantApi'
 import type { SupplierCategory, SupplierStatus } from '@/types'
 
 type Draft = {
@@ -81,9 +83,10 @@ export function SupplierForm() {
   const { id } = useParams()
   const isEdit = Boolean(id)
   const navigate = useNavigate()
+  const { isTenantUser, tenantSlug, tenantToken } = useAuth()
   const { suppliers, projects, addSupplier, updateSupplier } = useData()
 
-  const existing = id ? suppliers.find((s) => s.id === id) : undefined
+  const existing = isTenantUser ? undefined : (id ? suppliers.find((s) => s.id === id) : undefined)
   const [draft, setDraft] = useState<Draft>(() => {
     if (existing) {
       return {
@@ -113,8 +116,52 @@ export function SupplierForm() {
   })
   const [touched, setTouched] = useState(false)
   const [step, setStep] = useState<1 | 2 | 3>(1)
+  const [loadingRecord, setLoadingRecord] = useState(Boolean(isEdit && isTenantUser))
+  const [loadError, setLoadError] = useState(false)
 
-  if (isEdit && !existing) {
+  useEffect(() => {
+    if (!isEdit || !isTenantUser || !id || !tenantSlug || !tenantToken) return
+    let cancelled = false
+    setLoadingRecord(true)
+    setLoadError(false)
+    tenantApi
+      .getSupplier(tenantSlug, tenantToken, id)
+      .then((item) => {
+        if (cancelled) return
+        setDraft({
+          ...emptyDraft,
+          vendorName: item.supplierFirmName || '',
+          contactPerson: item.name || '',
+          phone: item.mobileNumber || '',
+          email: item.email || '',
+          gstin: item.gstNumber || '',
+          address: item.address || '',
+          city: item.city || 'Hyderabad',
+          status: (item.status as SupplierStatus) || 'Active',
+        })
+      })
+      .catch(() => {
+        if (!cancelled) setLoadError(true)
+      })
+      .finally(() => {
+        if (!cancelled) setLoadingRecord(false)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [id, isEdit, isTenantUser, tenantSlug, tenantToken])
+
+  if (isEdit && loadingRecord) {
+    return (
+      <PageFrame>
+        <div className="rounded-xl bg-card p-6 border border-border shadow-card text-sm text-muted-foreground">
+          Loading supplier...
+        </div>
+      </PageFrame>
+    )
+  }
+
+  if (isEdit && (isTenantUser ? loadError : !existing)) {
     return (
       <PageFrame>
         <ErrorState
@@ -151,10 +198,36 @@ export function SupplierForm() {
 
   const show = (field: keyof typeof errors) => (touched ? errors[field] : null)
 
-  function save() {
+  async function save() {
     setTouched(true)
     if (Object.values(errors).some(Boolean)) {
       toast.error('Please resolve the highlighted form errors.')
+      return
+    }
+
+    if (isTenantUser) {
+      try {
+        const apiPayload = {
+          supplierFirmName: draft.vendorName.trim(),
+          name: draft.contactPerson.trim(),
+          email: draft.email.trim(),
+          mobileNumber: draft.phone.replace(/\D/g, '').slice(0, 10),
+          address: draft.address.trim() || '-',
+          city: draft.city.trim() || 'Hyderabad',
+          gstNumber: draft.gstin.trim().toUpperCase(),
+          status: draft.status,
+        }
+        if (id) {
+          await tenantApi.updateSupplier(tenantSlug ?? undefined, tenantToken ?? undefined, id, apiPayload)
+          toast.success(`Supplier ${draft.vendorName} updated successfully.`)
+        } else {
+          await tenantApi.createSupplier(tenantSlug ?? undefined, tenantToken ?? undefined, apiPayload)
+          toast.success(`Supplier ${draft.vendorName} registered successfully.`)
+        }
+        navigate('/suppliers')
+      } catch (err: any) {
+        toast.error(err.message || 'Failed to save supplier')
+      }
       return
     }
 

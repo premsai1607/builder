@@ -1,13 +1,15 @@
 import { ArrowLeft, ArrowRight, Check } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import { ErrorState, PageFrame } from '@/components/ui/empty-state'
 import { Input, StepProgress, TextArea } from '@/components/ui/input'
 import { Select } from '@/components/ui/select'
+import { useAuth } from '@/context/AuthContext'
 import { useData } from '@/context/DataContext'
 import { peekItemCode } from '@/lib/db'
 import { formatInr } from '@/lib/format'
+import { tenantApi } from '@/services/tenantApi'
 import type { ItemCategory, ItemStatus, ItemUom } from '@/types'
 
 type Draft = {
@@ -86,9 +88,10 @@ export function ItemForm() {
   const { id } = useParams()
   const isEdit = Boolean(id)
   const navigate = useNavigate()
+  const { isTenantUser, tenantSlug, tenantToken } = useAuth()
   const { items, suppliers, addItem, updateItem } = useData()
 
-  const existing = id ? items.find((i) => i.id === id) : undefined
+  const existing = isTenantUser ? undefined : (id ? items.find((i) => i.id === id) : undefined)
   const [draft, setDraft] = useState<Draft>(() => {
     if (existing) {
       return {
@@ -111,8 +114,49 @@ export function ItemForm() {
   })
   const [touched, setTouched] = useState(false)
   const [step, setStep] = useState<1 | 2>(1)
+  const [loadingRecord, setLoadingRecord] = useState(Boolean(isEdit && isTenantUser))
+  const [loadError, setLoadError] = useState(false)
 
-  if (isEdit && !existing) {
+  useEffect(() => {
+    if (!isEdit || !isTenantUser || !id || !tenantSlug || !tenantToken) return
+    let cancelled = false
+    setLoadingRecord(true)
+    setLoadError(false)
+    tenantApi
+      .getItem(tenantSlug, tenantToken, id)
+      .then((item) => {
+        if (cancelled) return
+        setDraft({
+          ...emptyDraft,
+          name: item.name || '',
+          uom: (item.stockUnit as ItemUom) || 'Bags',
+          reorderLevel: String(item.reorderLevel ?? '50'),
+          specifications: item.description || '',
+          standardRate: '1',
+        })
+      })
+      .catch(() => {
+        if (!cancelled) setLoadError(true)
+      })
+      .finally(() => {
+        if (!cancelled) setLoadingRecord(false)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [id, isEdit, isTenantUser, tenantSlug, tenantToken])
+
+  if (isEdit && loadingRecord) {
+    return (
+      <PageFrame>
+        <div className="rounded-xl bg-card p-6 border border-border shadow-card text-sm text-muted-foreground">
+          Loading item...
+        </div>
+      </PageFrame>
+    )
+  }
+
+  if (isEdit && (isTenantUser ? loadError : !existing)) {
     return (
       <PageFrame>
         <ErrorState
@@ -138,10 +182,32 @@ export function ItemForm() {
 
   const show = (field: keyof typeof errors) => (touched ? errors[field] : null)
 
-  function save() {
+  async function save() {
     setTouched(true)
     if (Object.values(errors).some(Boolean)) {
       toast.error('Please resolve the highlighted form errors.')
+      return
+    }
+
+    if (isTenantUser) {
+      try {
+        const apiPayload = {
+          name: draft.name.trim(),
+          stockUnit: draft.uom,
+          reorderLevel: numericReorder,
+          description: draft.specifications.trim() || draft.notes.trim() || undefined,
+        }
+        if (id) {
+          await tenantApi.updateItem(tenantSlug ?? undefined, tenantToken ?? undefined, id, apiPayload)
+          toast.success(`Item "${draft.name}" updated successfully.`)
+        } else {
+          await tenantApi.createItem(tenantSlug ?? undefined, tenantToken ?? undefined, apiPayload)
+          toast.success(`Item "${draft.name}" added to material catalog.`)
+        }
+        navigate('/items')
+      } catch (err: any) {
+        toast.error(err.message || 'Failed to save item')
+      }
       return
     }
 

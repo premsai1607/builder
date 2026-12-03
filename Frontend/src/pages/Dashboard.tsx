@@ -1,13 +1,15 @@
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { Link, useNavigate } from 'react-router-dom'
 import { useReducedMotion } from 'framer-motion'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { CountUp } from '@/components/count-up'
 import { ErrorState, PageFrame } from '@/components/ui/empty-state'
 import { DashboardSkeleton } from '@/components/ui/skeleton'
+import { useAuth } from '@/context/AuthContext'
 import { useData } from '@/context/DataContext'
 import { useDashboardQuery } from '@/lib/employee-api'
 import { formatInr } from '@/lib/format'
+import { tenantApi, type ProjectPayload } from '@/services/tenantApi'
 import {
   ArrowUp,
   Building2,
@@ -30,9 +32,16 @@ function compactInr(value: number) {
 export function Dashboard() {
   const navigate = useNavigate()
   const reduce = useReducedMotion()
+  const { isTenantUser, tenantSlug, tenantToken } = useAuth()
   const { projects, bookings } = useData()
   const query = useDashboardQuery()
   const [done, setDone] = useState<string[]>([])
+  const [tenantProjects, setTenantProjects] = useState<ProjectPayload[]>([])
+
+  useEffect(() => {
+    if (!isTenantUser || !tenantSlug || !tenantToken) return
+    tenantApi.listProjects(tenantSlug, tenantToken).then(setTenantProjects).catch(() => {})
+  }, [isTenantUser, tenantSlug, tenantToken])
 
   if (query.isPending) {
     return (
@@ -47,7 +56,7 @@ export function Dashboard() {
   }
 
   const stats = query.data
-  const projectList = Array.isArray(projects) ? projects : []
+  const projectList = isTenantUser ? tenantProjects : (Array.isArray(projects) ? projects : [])
   const activeCount = projectList.filter((project) => project.status === 'Active' || project.status === 'In Progress').length
   const tasks = stats.tasks ?? []
   const cashflow = stats.cashflow ?? []

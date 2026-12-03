@@ -1,14 +1,16 @@
 import { ArrowLeft, ArrowRight, Check } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import { ErrorState, PageFrame } from '@/components/ui/empty-state'
 import { DateField, Input, StepProgress, TextArea } from '@/components/ui/input'
 import { Select } from '@/components/ui/select'
+import { useAuth } from '@/context/AuthContext'
 import { useData } from '@/context/DataContext'
 import { peekContractorCode } from '@/lib/db'
 import { formatInr } from '@/lib/format'
 import { isEmailValid, isPanValid, isPhoneValid } from '@/lib/validation'
+import { tenantApi } from '@/services/tenantApi'
 import type { ContractorCategory, ContractorStatus } from '@/types'
 
 type Draft = {
@@ -77,9 +79,10 @@ export function ContractorForm() {
   const { id } = useParams()
   const isEdit = Boolean(id)
   const navigate = useNavigate()
+  const { isTenantUser, tenantSlug, tenantToken } = useAuth()
   const { contractors, projects, addContractor, updateContractor } = useData()
 
-  const existing = id ? contractors.find((c) => c.id === id) : undefined
+  const existing = isTenantUser ? undefined : (id ? contractors.find((c) => c.id === id) : undefined)
   const [draft, setDraft] = useState<Draft>(() => {
     if (existing) {
       return {
@@ -107,8 +110,52 @@ export function ContractorForm() {
   })
   const [touched, setTouched] = useState(false)
   const [step, setStep] = useState<1 | 2 | 3>(1)
+  const [loadingRecord, setLoadingRecord] = useState(Boolean(isEdit && isTenantUser))
+  const [loadError, setLoadError] = useState(false)
 
-  if (isEdit && !existing) {
+  useEffect(() => {
+    if (!isEdit || !isTenantUser || !id || !tenantSlug || !tenantToken) return
+    let cancelled = false
+    setLoadingRecord(true)
+    setLoadError(false)
+    tenantApi
+      .getContractor(tenantSlug, tenantToken, id)
+      .then((item) => {
+        if (cancelled) return
+        setDraft({
+          ...emptyDraft,
+          companyName: item.name || '',
+          contactPerson: item.name || '',
+          phone: item.phone || '',
+          email: item.email || '',
+          pan: item.panNumber || '',
+          address: item.address || '',
+          notes: item.description || '',
+          status: (item.status as ContractorStatus) || 'Active',
+        })
+      })
+      .catch(() => {
+        if (!cancelled) setLoadError(true)
+      })
+      .finally(() => {
+        if (!cancelled) setLoadingRecord(false)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [id, isEdit, isTenantUser, tenantSlug, tenantToken])
+
+  if (isEdit && loadingRecord) {
+    return (
+      <PageFrame>
+        <div className="rounded-xl bg-card p-6 border border-border shadow-card text-sm text-muted-foreground">
+          Loading contractor...
+        </div>
+      </PageFrame>
+    )
+  }
+
+  if (isEdit && (isTenantUser ? loadError : !existing)) {
     return (
       <PageFrame>
         <ErrorState
@@ -147,10 +194,35 @@ export function ContractorForm() {
 
   const show = (field: keyof typeof errors) => (touched ? errors[field] : null)
 
-  function save() {
+  async function save() {
     setTouched(true)
     if (Object.values(errors).some(Boolean)) {
       toast.error('Please resolve the highlighted form errors.')
+      return
+    }
+
+    if (isTenantUser) {
+      try {
+        const apiPayload = {
+          name: draft.companyName.trim(),
+          phone: draft.phone.replace(/\D/g, '').slice(0, 10),
+          email: draft.email.trim(),
+          panNumber: draft.pan.trim().toUpperCase(),
+          address: draft.address.trim() || '-',
+          description: draft.notes.trim() || undefined,
+          status: draft.status,
+        }
+        if (id) {
+          await tenantApi.updateContractor(tenantSlug ?? undefined, tenantToken ?? undefined, id, apiPayload)
+          toast.success(`Contractor ${draft.companyName} updated successfully.`)
+        } else {
+          await tenantApi.createContractor(tenantSlug ?? undefined, tenantToken ?? undefined, apiPayload)
+          toast.success(`Contractor ${draft.companyName} registered successfully.`)
+        }
+        navigate('/contractors')
+      } catch (err: any) {
+        toast.error(err.message || 'Failed to save contractor')
+      }
       return
     }
 
